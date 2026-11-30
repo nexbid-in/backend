@@ -12,6 +12,9 @@ import {
   adminCancelOrderSchema,
 } from "../../validators/AdminValidator";
 
+/**
+ * HTTP controller handling administrative order oversight, audit metrics, and order interventions.
+ */
 export class AdminOrderController {
   constructor(
     private readonly getOrdersUseCase: IGetAdminOrdersUseCase,

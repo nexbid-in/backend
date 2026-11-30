@@ -6,6 +6,9 @@ import {
   AdminOrdersQueryDTO,
 } from "../../../application/dto/admin/AdminOrderDTOs";
 
+/**
+ * Request validation schemas for administrative user management and order oversight.
+ */
 export const getUsersSchema: z.ZodType<GetUsersQueryDTO> = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(6),

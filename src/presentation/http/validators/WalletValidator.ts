@@ -2,6 +2,9 @@ import { z } from "zod";
 import { WalletTransactionType } from "../../../domain/entities/WalletTransaction";
 import { PaymentStatus } from "../../../domain/entities/PaymentOrder";
 
+/**
+ * Request validation schemas for wallet statements, top-up orders (min ₹10, max ₹1,00,000), and payment verifications.
+ */
 export type GetWalletStatementQueryParams = {
   page: number;
   limit: number;

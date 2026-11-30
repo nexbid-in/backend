@@ -3,6 +3,9 @@ import { watchlistController } from "../../../../di/watchlist/container";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * User custom stock watchlist management routes guarded by authentication.
+ */
 const router = Router();
 
 router.get(

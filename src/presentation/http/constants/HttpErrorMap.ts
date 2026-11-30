@@ -2,6 +2,9 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { HttpStatus } from "./HttpStatus";
 import { ErrorMessages } from "./ErrorMessages";
 
+/**
+ * Translation dictionary mapping internal domain `ErrorCodes` to HTTP response statuses and user-friendly error messages.
+ */
 export const HttpErrorMap: Record<
   ErrorCodes,
   { status: HttpStatus; message: string }

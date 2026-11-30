@@ -18,6 +18,9 @@ import {
   getTopupHistoryQuerySchema,
 } from "../../validators/WalletValidator";
 
+/**
+ * HTTP controller handling user virtual wallet operations, transaction statements, and Razorpay payment flows.
+ */
 export class WalletController {
   constructor(
     private readonly _getWalletOverview: IGetWalletOverviewUseCase,

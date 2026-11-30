@@ -13,6 +13,12 @@ import { ErrorCodes } from "../../shared/errors/ErrorCodes";
 
 
 
+/**
+ * Express application factory.
+ *
+ * Configures CORS, HTTP request logging (Morgan), body parser, cookie parser,
+ * root API route mounting, 404 fallback handler, and global error handling middleware.
+ */
 export const createApp = () => {
     const app = express();
 

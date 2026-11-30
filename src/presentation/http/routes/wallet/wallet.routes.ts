@@ -3,6 +3,9 @@ import { walletController } from "../../../../di/wallet/container";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * Virtual wallet balance, statement, top-up order, and payment verification routes guarded by authentication.
+ */
 const router = Router();
 
 router.get(

@@ -14,6 +14,12 @@ import { SuccessMessages } from "../../constants/SuccessMessages";
 import { AppError } from "../../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
 
+/**
+ * HTTP controller handling trading orders and market session status.
+ *
+ * Dispatches order placement (validating regular vs. AMO orders), order book retrieval,
+ * and order cancellations to application use cases.
+ */
 export class OrderController {
   constructor(
     private readonly placeOrderUseCase: IPlaceOrderUseCase,

@@ -6,6 +6,9 @@ import { SuccessMessages } from "../../constants/SuccessMessages";
 import { AppError } from "../../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
 
+/**
+ * HTTP controller delivering aggregated dashboard summaries (balances, active positions, recent orders).
+ */
 export class DashboardController {
   constructor(
     private readonly getDashboardOverviewUseCase: IGetDashboardOverviewUseCase

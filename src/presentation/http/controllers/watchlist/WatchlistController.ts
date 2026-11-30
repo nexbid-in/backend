@@ -9,6 +9,9 @@ import { SuccessMessages } from "../../constants/SuccessMessages";
 import { AppError } from "../../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
 
+/**
+ * HTTP controller handling user stock watchlist modifications and lookups.
+ */
 export class WatchlistController {
   constructor(
     private readonly _getUserWatchlist: IGetUserWatchlistUseCase,

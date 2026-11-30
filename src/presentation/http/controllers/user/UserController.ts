@@ -14,6 +14,9 @@ import {
 import { AppError } from "../../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
 
+/**
+ * HTTP controller handling user profile details, Cloudinary upload signatures, and security settings.
+ */
 export class UserController {
   constructor(
     private readonly _getUserProfile: IGetUserProfileUseCase,

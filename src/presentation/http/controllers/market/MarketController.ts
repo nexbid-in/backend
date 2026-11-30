@@ -8,6 +8,9 @@ import {
   getStockOverviewParamsSchema,
 } from "../../validators/MarketValidator";
 
+/**
+ * HTTP controller exposing market data, candlestick charts, and calculated stock overview statistics.
+ */
 export class MarketController {
   constructor(
     private readonly _getCandlesUseCase: IGetHistoricalCandlesUseCase,

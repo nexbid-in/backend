@@ -16,6 +16,9 @@ import { SuccessMessages } from "../../constants/SuccessMessages";
 import { AppError } from "../../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
 
+/**
+ * HTTP controller handling user portfolio positions, delivery holdings, P&L statements, and trade history.
+ */
 export class PortfolioController {
   constructor(
     private readonly getPositionsUseCase: IGetPositionsUseCase,
