@@ -12,9 +12,6 @@ export interface PositionFillResult {
   incrementalPnL: number;
 }
 
-/**
- * Applies an executed order fill to the user's position ledger and updates remaining blocked margin.
- */
 export class PositionFillService {
   constructor(
     private readonly positionRepo: IPositionRepository,

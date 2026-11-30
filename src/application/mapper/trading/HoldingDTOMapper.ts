@@ -1,9 +1,6 @@
 import { HoldingsValuationResult } from "../../../domain/services/trading/HoldingsValuationCalculator";
 import { GetHoldingsResponseDTO } from "../../dto/trading/HoldingDTOs";
 
-/**
- * Maps domain CNC holdings valuation results into GetHoldingsResponseDTO.
- */
 export class HoldingDTOMapper {
   static toDTO(result: HoldingsValuationResult): GetHoldingsResponseDTO {
     return {

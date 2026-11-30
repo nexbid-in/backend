@@ -12,10 +12,6 @@ import { DashboardOverviewDTOMapper } from "../../mapper/dashboard/DashboardOver
 import { MarketQuoteBatchService } from "../../services/market/MarketQuoteBatchService";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
 
-/**
- * Orchestrates user/wallet validation, concurrent portfolio data loading, single-batch
- * live quote retrieval, domain portfolio valuation, and dashboard DTO mapping.
- */
 export class GetDashboardOverviewUseCase
   implements IGetDashboardOverviewUseCase
 {

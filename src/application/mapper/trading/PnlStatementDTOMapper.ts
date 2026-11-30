@@ -9,10 +9,6 @@ import {
   PnlViewType,
 } from "../../dto/trading/PnlDTOs";
 
-/**
- * Projects pure domain P&L accounting data into the endpoint's read-model DTO,
- * including view filtering and heatmap day classification.
- */
 export class PnlStatementDTOMapper {
   static toDTO(params: {
     report: PnlCalculationReport;

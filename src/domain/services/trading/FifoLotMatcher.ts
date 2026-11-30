@@ -38,15 +38,7 @@ export interface FifoMatchingResult {
   openSymbols: string[];
 }
 
-/**
- * Pure domain service responsible for chronological FIFO trade lot matching
- * per "SYMBOL:PRODUCT_TYPE" bucket and accumulating realized trade legs.
- */
 export class FifoLotMatcher {
-  /**
-   * Matches trades chronologically in FIFO order, isolating product types (CNC vs MIS),
-   * and returns matched scrip ledgers, daily realized totals, and open symbols.
-   */
   static matchTrades(params: {
     trades: Trade[];
     positions: Position[];

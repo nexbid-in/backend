@@ -8,9 +8,6 @@ import {
 import { IGetCurrentUserUseCase } from "../../interface/use-cases/auth/IGetCurrentUserUseCase";
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 
-/**
- * Orchestrates retrieving the authenticated user's active session profile.
- */
 export class GetCurrentUserUseCase implements IGetCurrentUserUseCase {
   constructor(private readonly _userRepo: IUserRepository) {}
 

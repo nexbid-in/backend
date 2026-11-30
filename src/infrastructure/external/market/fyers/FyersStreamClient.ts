@@ -1,4 +1,3 @@
-// @ts-expect-error fyers-api-v3 does not ship with built-in typescript declarations
 import fyersPkg from "fyers-api-v3";
 import { IBrokerAuthService } from "../../../../application/interface/services/IBrokerAuthService";
 import { ILogger } from "../../../../application/interface/services/ILogger";
@@ -29,9 +28,6 @@ const FyersDataSocketClass = (
   fyersPkg as { fyersDataSocket: FyersDataSocketFactory }
 ).fyersDataSocket;
 
-/**
- * Manages the Fyers WebSocket feed connection, symbol subscriptions, and incoming tick normalization.
- */
 export class FyersStreamClient implements IMarketStreamService {
   private readonly tickCallbacks: Array<(tick: MarketTick) => void> = [];
   private readonly activeSubscriptions = new Set<string>();
@@ -239,7 +235,6 @@ export class FyersStreamClient implements IMarketStreamService {
     try {
       this.socket?.close();
     } catch {
-      /* ignore */
     }
     this.socket = null;
     this.isSocketConnected = false;

@@ -45,15 +45,7 @@ interface SymbolAccumulator {
   unrealizedPnL: Money;
 }
 
-/**
- * Pure domain service responsible for evaluating open-lot MTM unrealized P&L
- * and aggregating scrip ledgers across segments into symbol and portfolio totals.
- */
 export class PnlReportAggregator {
-  /**
-   * Computes unrealized MTM P&L for open lots and combines CNC/MIS ledgers
-   * into per-symbol and overall P&L summaries.
-   */
   static aggregate(params: {
     matching: FifoMatchingResult;
     stockExchangeMap: ReadonlyMap<string, string>;

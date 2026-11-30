@@ -8,10 +8,6 @@ import {
 } from "../../interface/services/IOtpSessionService";
 import { IRateLimiter } from "../../interface/services/IRateLimiter";
 
-/**
- * Enforces OTP rate limits, generates/hashes OTP codes, stores session payloads,
- * and dispatches OTP verification emails.
- */
 export class OtpDispatchService {
   constructor(
     private readonly otpSessionService: IOtpSessionService,

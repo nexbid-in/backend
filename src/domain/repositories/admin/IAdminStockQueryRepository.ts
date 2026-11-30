@@ -22,9 +22,6 @@ export interface AdminStockQueryResult {
   orderCounts: Record<string, number>;
 }
 
-/**
- * Dedicated admin read-model query repository for filtered stock listings, metrics, and order counts.
- */
 export interface IAdminStockQueryRepository {
   findAdminStocks(filters: AdminStockFilters): Promise<AdminStockQueryResult>;
 }

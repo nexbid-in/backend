@@ -26,9 +26,6 @@ interface FyersQuotesResponse {
   }>;
 }
 
-/**
- * Verifies instrument tickers against live cached ticks or Fyers REST quotes API.
- */
 export class FyersSymbolVerifier implements IMarketSymbolVerifier {
   constructor(
     private readonly brokerAuthService: IBrokerAuthService,

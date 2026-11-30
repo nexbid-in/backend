@@ -14,10 +14,6 @@ import { OrderPricingService } from "../../services/trading/OrderPricingService"
 import { OrderRejectionService } from "../../services/trading/OrderRejectionService";
 import { TradeValidationService } from "../../services/trading/TradeValidationService";
 
-/**
- * Orchestrates placing a trading order across validation, pricing, margin holding,
- * persistence, execution dispatch, and failure compensation.
- */
 export class PlaceOrderUseCase implements IPlaceOrderUseCase {
   constructor(
     private readonly orderRepo: IOrderRepository,

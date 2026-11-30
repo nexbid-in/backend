@@ -7,9 +7,6 @@ import { IPasswordHashService } from "../../interface/services/IPasswordHashServ
 import { IVerifyOtpAndResetPasswordUseCase } from "../../interface/use-cases/auth/IVerifyOtpAndResetPasswordUseCase";
 import { OtpVerificationService } from "../../services/auth/OtpVerificationService";
 
-/**
- * Orchestrates reset-password OTP verification, password hashing/update, and OTP cleanup.
- */
 export class VerifyOtpAndResetPasswordUseCase
   implements IVerifyOtpAndResetPasswordUseCase
 {

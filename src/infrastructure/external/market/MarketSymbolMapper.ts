@@ -1,7 +1,3 @@
-/**
- * Stateful bi-directional symbol mapper converting between internal instrument symbols
- * and exchange/broker feed symbols.
- */
 export class MarketSymbolMapper {
   private readonly symbolToFeedMap = new Map<string, string>();
   private readonly feedToSymbolMap = new Map<string, string>();

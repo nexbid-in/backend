@@ -7,9 +7,6 @@ import { IPasswordHashService } from "../../interface/services/IPasswordHashServ
 import { IRegisterUserUseCase } from "../../interface/use-cases/auth/IRegisterUserUseCase";
 import { OtpDispatchService } from "../../services/auth/OtpDispatchService";
 
-/**
- * Orchestrates registration eligibility checks, password hashing, and OTP dispatch.
- */
 export class RegisterUserUseCase implements IRegisterUserUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

@@ -10,10 +10,6 @@ import { ILoginUserUseCase } from "../../interface/use-cases/auth/ILoginUserUseC
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 
-/**
- * Orchestrates login rate-limit enforcement, credential/portal verification,
- * activity tracking, and session token issuance.
- */
 export class LoginUserUseCase implements ILoginUserUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

@@ -16,10 +16,6 @@ import {
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 
-/**
- * Orchestrates Google ID token verification, account linking or creation,
- * and session token issuance.
- */
 export class GoogleAuthUseCase implements IGoogleAuthUseCase {
   constructor(
     private readonly _googleAuthService: IGoogleAuthService,

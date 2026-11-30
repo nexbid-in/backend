@@ -5,9 +5,6 @@ import {
   PaginatedAdminStocksResponseDTO,
 } from "../../dto/admin/AdminStockDTOs";
 
-/**
- * Maps Stock domain entities and query metadata into admin stock response DTOs.
- */
 export class AdminStockDTOMapper {
   static toItemDTO(stock: Stock, canDelete: boolean): AdminStockItemDTO {
     return {

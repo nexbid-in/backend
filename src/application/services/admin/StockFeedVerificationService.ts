@@ -5,10 +5,6 @@ import { VerifyStockSymbolResponseDTO } from "../../dto/admin/AdminStockDTOs";
 import { IMarketSymbolVerifier } from "../../interface/services/IMarketDataService";
 import { IMarketSymbolRegistry } from "../../interface/services/IMarketSymbolRegistry";
 
-/**
- * Validates broker feed symbol uniqueness and verifies ticker availability
- * against the configured market symbol verifier.
- */
 export class StockFeedVerificationService {
   constructor(
     private readonly stockRepo: IStockRepository,

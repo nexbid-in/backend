@@ -1,9 +1,6 @@
 import { IMarketSymbolRegistry } from "../../../application/interface/services/IMarketSymbolRegistry";
 import { MarketSymbolMapper } from "./MarketSymbolMapper";
 
-/**
- * Injectable infrastructure symbol registry backed by a dedicated MarketSymbolMapper instance.
- */
 export class MarketSymbolRegistry implements IMarketSymbolRegistry {
   constructor(private readonly mapper: MarketSymbolMapper = new MarketSymbolMapper()) {}
 

@@ -9,10 +9,6 @@ import { ILogger } from "../../interface/services/ILogger";
 import { OrderWalletSettlementService } from "./OrderWalletSettlementService";
 import { PositionFillService } from "./PositionFillService";
 
-/**
- * Coordinates atomic-sequence execution of a matched order: marking the order filled,
- * updating positions, recording the trade & charges, and settling the wallet ledger.
- */
 export class OrderTradeExecutionService {
   constructor(
     private readonly orderRepo: IOrderRepository,

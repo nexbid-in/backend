@@ -5,9 +5,6 @@ import { DeleteStockDTO } from "../../dto/admin/AdminStockDTOs";
 import { IMarketSymbolRegistry } from "../../interface/services/IMarketSymbolRegistry";
 import { IDeleteStockUseCase } from "../../interface/use-cases/admin/IDeleteStockUseCase";
 
-/**
- * Orchestrates deleting an unused instrument and unregistering its feed mapping.
- */
 export class DeleteStockUseCase implements IDeleteStockUseCase {
   constructor(
     private readonly stockRepo: IStockRepository,

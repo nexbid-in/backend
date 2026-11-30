@@ -13,11 +13,6 @@ import { FifoLotMatcher } from "../../../domain/services/trading/FifoLotMatcher"
 import { PnlReportAggregator } from "../../../domain/services/trading/PnlReportAggregator";
 import { PnlStatementDTOMapper } from "../../mapper/trading/PnlStatementDTOMapper";
 
-/**
- * Orchestrates normalizing statement query filters, loading trades/positions/stocks,
- * matching FIFO trade lots, resolving live quotes for open inventory, aggregating P&L,
- * and projecting the response via PnlStatementDTOMapper.
- */
 export class GetPnlStatementUseCase implements IGetPnlStatementUseCase {
   constructor(
     private readonly tradeRepo: ITradeRepository,

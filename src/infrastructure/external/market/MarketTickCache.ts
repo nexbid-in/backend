@@ -1,9 +1,6 @@
 import { MarketQuote } from "../../../domain/entities/market/MarketQuote";
 import { MarketTick } from "../../../domain/entities/market/MarketTick";
 
-/**
- * In-memory latest tick store shared across market quote readers, depth fetchers, and stream clients.
- */
 export class MarketTickCache {
   private readonly latestTicks = new Map<string, MarketTick>();
 

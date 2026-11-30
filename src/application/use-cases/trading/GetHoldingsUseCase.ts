@@ -6,10 +6,6 @@ import { HoldingDTOMapper } from "../../mapper/trading/HoldingDTOMapper";
 import { MarketQuoteBatchService } from "../../services/market/MarketQuoteBatchService";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
 
-/**
- * Orchestrates fetching CNC delivery holdings, batch-loading live market quotes,
- * delegating valuation math to HoldingsValuationCalculator, and mapping the DTO response.
- */
 export class GetHoldingsUseCase implements IGetHoldingsUseCase {
   constructor(
     private readonly positionRepo: IPositionRepository,

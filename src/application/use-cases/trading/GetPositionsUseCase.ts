@@ -7,10 +7,6 @@ import { PositionDTOMapper } from "../../mapper/trading/PositionDTOMapper";
 import { MarketQuoteBatchService } from "../../services/market/MarketQuoteBatchService";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
 
-/**
- * Orchestrates fetching intraday MIS positions and today's trades, batch-loading
- * deduplicated live quotes, delegating P&L valuation, and filtering/mapping the response.
- */
 export class GetPositionsUseCase implements IGetPositionsUseCase {
   constructor(
     private readonly positionRepo: IPositionRepository,

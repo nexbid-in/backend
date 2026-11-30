@@ -11,9 +11,6 @@ import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 import { OtpVerificationService } from "../../services/auth/OtpVerificationService";
 
-/**
- * Orchestrates OTP verification, account creation, OTP consumption, and session issuance.
- */
 export class VerifyEmailAndCreateAccountUseCase
   implements IVerifyEmailAndCreateAccountUseCase
 {

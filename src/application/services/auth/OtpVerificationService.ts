@@ -6,10 +6,6 @@ import {
   OtpSessionData,
 } from "../../interface/services/IOtpSessionService";
 
-/**
- * Validates OTP codes against active OTP sessions, enforces attempt limits,
- * and deletes consumed OTP sessions.
- */
 export class OtpVerificationService {
   private static readonly MAX_ATTEMPTS = 5;
 

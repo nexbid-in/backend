@@ -56,9 +56,6 @@ export class TradeCharges {
   get totalCharges(): Money { return this.props.totalCharges; }
   get total(): Money { return this.props.totalCharges; }
 
-  /**
-   * Returns a new TradeCharges instance representing the sum of this and another instance.
-   */
   add(other: TradeCharges): TradeCharges {
     return new TradeCharges({
       brokerage: this.props.brokerage.add(other.brokerage),
@@ -73,9 +70,6 @@ export class TradeCharges {
     });
   }
 
-  /**
-   * Returns a new TradeCharges instance representing the difference of this minus another instance.
-   */
   subtract(other: TradeCharges): TradeCharges {
     return new TradeCharges({
       brokerage: this.props.brokerage.subtract(other.brokerage),
@@ -90,9 +84,6 @@ export class TradeCharges {
     });
   }
 
-  /**
-   * Scales all charge components by a numeric factor.
-   */
   multiply(factor: number): TradeCharges {
     return new TradeCharges({
       brokerage: this.props.brokerage.multiply(factor),
@@ -105,10 +96,6 @@ export class TradeCharges {
     });
   }
 
-  /**
-   * Allocates a proportional share from remaining charges while ensuring the final
-   * matched lot consumes the exact remaining balance without 1-paisa rounding drift.
-   */
   allocateShare(params: {
     original: TradeCharges;
     matchedQty: number;

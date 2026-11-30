@@ -6,9 +6,6 @@ import { ForgotPasswordDTO } from "../../dto/auth/ForgotPasswordDTO";
 import { ISendPasswordResetOtpUseCase } from "../../interface/use-cases/auth/ISendPasswordResetOtpUseCase";
 import { OtpDispatchService } from "../../services/auth/OtpDispatchService";
 
-/**
- * Orchestrates user existence validation and password-reset OTP dispatch.
- */
 export class SendPasswordResetOtpUseCase
   implements ISendPasswordResetOtpUseCase
 {

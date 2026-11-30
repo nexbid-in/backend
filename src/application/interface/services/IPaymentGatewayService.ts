@@ -6,7 +6,7 @@ export interface GatewayOrderResult {
 
 export interface GatewayPaymentItem {
   id: string;
-  status: string; // 'captured' | 'failed' | 'authorized' | 'created'
+  status: string;
   amount: number;
 }
 
@@ -16,4 +16,3 @@ export interface IPaymentGatewayService {
   getKeyId(): string;
   getOrderPayments(orderId: string): Promise<GatewayPaymentItem[]>;
 }
-

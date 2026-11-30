@@ -18,10 +18,6 @@ interface ClientWsMessage {
   symbol: string;
 }
 
-/**
- * WebSocket gateway managing client subscriptions on /ws/market-feed
- * and fanning out normalized broker market ticks.
- */
 export class MarketWebSocketGateway {
   private readonly wss: WebSocketServer;
   private readonly subscriptions = new Map<WebSocket, Set<string>>();
@@ -142,7 +138,6 @@ export class MarketWebSocketGateway {
         ws.send(serializeMarketTickPayload(quote));
       }
     } catch {
-      /* ignore snapshot errors */
     }
   }
 

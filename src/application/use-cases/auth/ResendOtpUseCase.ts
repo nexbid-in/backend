@@ -6,9 +6,6 @@ import { IOtpSessionService } from "../../interface/services/IOtpSessionService"
 import { IResendOtpUseCase } from "../../interface/use-cases/auth/IResendOtpUseCase";
 import { OtpDispatchService } from "../../services/auth/OtpDispatchService";
 
-/**
- * Orchestrates resending a registration OTP for an existing active OTP session.
- */
 export class ResendOtpUseCase implements IResendOtpUseCase {
   constructor(
     private readonly _otpSessionService: IOtpSessionService,

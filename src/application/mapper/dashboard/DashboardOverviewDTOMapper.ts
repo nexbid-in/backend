@@ -5,9 +5,6 @@ import { PositionsValuationSummary } from "../../../domain/services/trading/Posi
 import { DashboardOverviewResponseDTO } from "../../dto/dashboard/DashboardOverviewDTO";
 import { MarketStatusInfo } from "../../services/trading/MarketHoursService";
 
-/**
- * Maps user, wallet, market status, and portfolio summaries into DashboardOverviewResponseDTO.
- */
 export class DashboardOverviewDTOMapper {
   static toDTO(params: {
     user: User;

@@ -7,9 +7,6 @@ import { IAdminCancelOrderUseCase } from "../../interface/use-cases/admin/IAdmin
 import { OrderResponseMapper } from "../../mapper/trading/OrderResponseMapper";
 import { OrderCancellationService } from "../../services/trading/OrderCancellationService";
 
-/**
- * Orchestrates administrator-initiated cancellation of a pending order.
- */
 export class AdminCancelOrderUseCase implements IAdminCancelOrderUseCase {
   constructor(
     private readonly orderRepo: IOrderRepository,

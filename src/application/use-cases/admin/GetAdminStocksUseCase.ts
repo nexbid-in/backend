@@ -6,9 +6,6 @@ import {
 import { IGetAdminStocksUseCase } from "../../interface/use-cases/admin/IGetAdminStocksUseCase";
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 
-/**
- * Orchestrates querying paginated admin stocks and projecting them to DTOs.
- */
 export class GetAdminStocksUseCase implements IGetAdminStocksUseCase {
   constructor(private readonly stockQueryRepo: IAdminStockQueryRepository) {}
 

@@ -11,10 +11,6 @@ import { IUpdateStockUseCase } from "../../interface/use-cases/admin/IUpdateStoc
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 import { StockFeedVerificationService } from "../../services/admin/StockFeedVerificationService";
 
-/**
- * Orchestrates instrument metadata updates, feed verification, symbol registry sync,
- * and DTO mapping.
- */
 export class UpdateStockUseCase implements IUpdateStockUseCase {
   constructor(
     private readonly stockRepo: IStockRepository,

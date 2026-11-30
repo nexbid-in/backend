@@ -14,9 +14,6 @@ import { FyersMarketDepthClient } from "./fyers/FyersMarketDepthClient";
 import { FyersStreamClient } from "./fyers/FyersStreamClient";
 import { FyersSymbolVerifier } from "./fyers/FyersSymbolVerifier";
 
-/**
- * Facade composing specialized Fyers market stream, quote, depth, candle, and verification clients.
- */
 export class FyersMarketService implements IMarketDataService {
   private readonly tickCache: MarketTickCache;
   private readonly streamClient: FyersStreamClient;

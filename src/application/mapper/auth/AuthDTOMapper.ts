@@ -2,9 +2,6 @@ import { User } from "../../../domain/entities/User";
 import { AuthResponseDTO } from "../../dto/auth/AuthResponseDTO";
 import { GetCurrentUserResponseDTO } from "../../dto/auth/GetCurrentUserDTO";
 
-/**
- * Maps User domain entities and issued tokens into authentication response DTOs.
- */
 export class AuthDTOMapper {
   static toUserSummary(user: User): GetCurrentUserResponseDTO {
     return {

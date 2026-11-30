@@ -1,9 +1,6 @@
 import { MarketQuote } from "../../domain/entities/market/MarketQuote";
 import { MarketTick } from "../../domain/entities/market/MarketTick";
 
-/**
- * Serializes live ticks and initial quote snapshots into the unified /ws/market-feed frame format.
- */
 export function serializeMarketTickPayload(
   tick: MarketTick | MarketQuote
 ): string {

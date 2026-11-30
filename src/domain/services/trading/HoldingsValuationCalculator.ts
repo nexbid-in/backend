@@ -36,14 +36,7 @@ export interface HoldingsValuationResult {
   summary: HoldingsValuationSummary;
 }
 
-/**
- * Pure domain service responsible for CNC delivery holdings selection,
- * live mark-to-market valuation, day P&L rules, and portfolio summary totals.
- */
 export class HoldingsValuationCalculator {
-  /**
-   * Selects active CNC holdings (qty > 0) and today-exited CNC positions.
-   */
   static selectHoldings(
     positions: Position[],
     startOfTodayIst: Date
@@ -62,9 +55,6 @@ export class HoldingsValuationCalculator {
     return { active, exitedToday };
   }
 
-  /**
-   * Evaluates active and exited CNC holdings against live quotes and computes summary totals.
-   */
   static evaluate(params: {
     positions: Position[];
     quotesBySymbol: ReadonlyMap<string, MarketQuote | null>;

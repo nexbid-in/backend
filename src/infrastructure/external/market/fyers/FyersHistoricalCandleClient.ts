@@ -20,9 +20,6 @@ interface CandleChunkRange {
   to: number;
 }
 
-/**
- * Fetches, chunks, caches (with stale fallback), and normalizes historical OHLCV candles from Fyers.
- */
 export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader {
   constructor(
     private readonly brokerAuthService: IBrokerAuthService,

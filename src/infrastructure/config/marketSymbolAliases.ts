@@ -1,7 +1,3 @@
-/**
- * Bidirectional symbol rename/alias groups surfaced during live feed matching
- * so renamed corporate tickers remain backward-compatible without editing gateway code.
- */
 export const DEFAULT_SYMBOL_ALIAS_GROUPS: ReadonlyArray<readonly string[]> = [
   ["TATAMOTORS", "TMCV"],
   ["TMPV", "TATAMOTORSPASSENGER"],

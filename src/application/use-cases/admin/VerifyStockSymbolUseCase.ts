@@ -5,9 +5,6 @@ import {
 import { IVerifyStockSymbolUseCase } from "../../interface/use-cases/admin/IVerifyStockSymbolUseCase";
 import { StockFeedVerificationService } from "../../services/admin/StockFeedVerificationService";
 
-/**
- * Orchestrates verifying an instrument ticker against the exchange market feed.
- */
 export class VerifyStockSymbolUseCase implements IVerifyStockSymbolUseCase {
   constructor(
     private readonly feedVerificationService: StockFeedVerificationService

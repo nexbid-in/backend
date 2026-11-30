@@ -11,10 +11,6 @@ import { ICreateStockUseCase } from "../../interface/use-cases/admin/ICreateStoc
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 import { StockFeedVerificationService } from "../../services/admin/StockFeedVerificationService";
 
-/**
- * Orchestrates instrument creation, uniqueness/feed validation, persistence,
- * symbol registry registration, and DTO mapping.
- */
 export class CreateStockUseCase implements ICreateStockUseCase {
   constructor(
     private readonly stockRepo: IStockRepository,

@@ -8,9 +8,6 @@ import {
 import { IUpdateStockStatusUseCase } from "../../interface/use-cases/admin/IUpdateStockStatusUseCase";
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 
-/**
- * Orchestrates toggling instrument active/tradable status and mapping the updated item.
- */
 export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
   constructor(private readonly stockRepo: IStockRepository) {}
 

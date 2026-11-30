@@ -6,10 +6,6 @@ import { OrderTradeExecutionService } from "../../../application/services/tradin
 import { Order, OrderSide } from "../../../domain/entities/trading/Order";
 import { MarketTick } from "../../../domain/entities/market/MarketTick";
 
-/**
- * In-memory limit order book and real-time tick matcher.
- * Delegates matched or immediate order fulfillment to OrderTradeExecutionService.
- */
 export class OrderMatchingEngine implements IOrderMatchingEngine {
   private orderBook = new Map<string, Order[]>();
   private executingOrderIds = new Set<string>();

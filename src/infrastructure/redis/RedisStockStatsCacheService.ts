@@ -3,9 +3,6 @@ import { StockOverviewStats } from "../../domain/services/market/StockPerformanc
 import redis from "../config/redis";
 import { logger } from "../logging/logger";
 
-/**
- * Redis-backed implementation of daily stock overview statistics caching.
- */
 export class RedisStockStatsCacheService implements IStockStatsCacheService {
   private static readonly CACHE_TTL_SECONDS = 43200;
 

@@ -48,7 +48,8 @@ export default defineConfig([
       ],
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-floating-promises": "error",
-      "@typescript-eslint/explicit-function-return-type": "off"
+      "@typescript-eslint/explicit-function-return-type": "off",
+      "no-empty": ["error", { "allowEmptyCatch": true }]
     }
   }
 ]);

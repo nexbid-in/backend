@@ -1,9 +1,6 @@
 import { User } from "../../../domain/entities/User";
 import { IAuthTokenService } from "../../interface/services/ITokenService";
 
-/**
- * Issues access and refresh JWT token pairs for authenticated user entities.
- */
 export class AuthSessionService {
   constructor(private readonly tokenService: IAuthTokenService) {}
 

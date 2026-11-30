@@ -16,9 +16,6 @@ import {
   ProductType,
 } from "../../../domain/entities/trading/Order";
 
-/**
- * Read-only Prisma query repository for admin order listings, aggregate metrics, and order detail projections.
- */
 export class AdminOrderQueryRepository implements IAdminOrderQueryRepository {
   async findManyWithFilters(
     options: AdminOrderFilterOptions

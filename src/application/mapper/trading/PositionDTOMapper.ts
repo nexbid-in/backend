@@ -7,9 +7,6 @@ import {
   PositionResponseDTO,
 } from "../../dto/trading/PositionDTOs";
 
-/**
- * Projects evaluated MIS positions and summary metrics into GetPositionsResponseDTO.
- */
 export class PositionDTOMapper {
   static toDTO(
     result: PositionsValuationResult,

@@ -3,9 +3,6 @@ import { IMarketStreamService } from "../../interface/services/IMarketDataServic
 import { IOrderMatchingEngine } from "../../interface/services/IOrderMatchingEngine";
 import { MarketStatusInfo } from "./MarketHoursService";
 
-/**
- * Dispatches validated orders for immediate market execution or resting order-book placement.
- */
 export class OrderExecutionService {
   constructor(
     private readonly matchingEngine: IOrderMatchingEngine,

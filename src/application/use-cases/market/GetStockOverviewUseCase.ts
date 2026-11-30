@@ -22,9 +22,6 @@ import { StockOverviewDTOMapper } from "../../mapper/market/StockOverviewDTOMapp
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
-/**
- * Orchestrates fetching stock metadata, live market feeds, and cached/historical overview analytics.
- */
 export class GetStockOverviewUseCase implements IGetStockOverviewUseCase {
   private static readonly DAY_MS = 24 * 60 * 60 * 1000;
 

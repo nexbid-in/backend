@@ -8,9 +8,6 @@ import {
 } from "../../../domain/repositories/admin/IAdminStockQueryRepository";
 import { StockPersistenceMapper } from "../../../application/mapper/stock/StockPersistenceMapper";
 
-/**
- * Read-only Prisma query repository for admin stock listings, counts, and order aggregations.
- */
 export class AdminStockQueryRepository implements IAdminStockQueryRepository {
   async findAdminStocks(
     filters: AdminStockFilters

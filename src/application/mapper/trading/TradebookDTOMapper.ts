@@ -5,9 +5,6 @@ import {
   TradebookItemDTO,
 } from "../../dto/trading/TradebookDTOs";
 
-/**
- * Maps paginated trades and macro summary totals into GetTradebookResponseDTO.
- */
 export class TradebookDTOMapper {
   static toDTO(params: {
     paginatedTrades: Trade[];

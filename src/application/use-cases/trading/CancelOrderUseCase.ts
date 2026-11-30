@@ -9,9 +9,6 @@ import { ICancelOrderUseCase } from "../../interface/use-cases/trading/ICancelOr
 import { OrderResponseMapper } from "../../mapper/trading/OrderResponseMapper";
 import { OrderCancellationService } from "../../services/trading/OrderCancellationService";
 
-/**
- * Orchestrates user-initiated cancellation of an owned pending order.
- */
 export class CancelOrderUseCase implements ICancelOrderUseCase {
   constructor(
     private readonly orderRepo: IOrderRepository,

@@ -6,9 +6,6 @@ export const DEFAULT_PRODUCT_LEVERAGES: Readonly<Record<ProductType, number>> = 
   [ProductType.MIS]: 5,
 };
 
-/**
- * Calculates required margin per product type using an extensible leverage policy map.
- */
 export class MarginCalculatorService {
   constructor(
     private readonly leverageByProduct: Readonly<Record<ProductType, number>> = DEFAULT_PRODUCT_LEVERAGES
@@ -48,4 +45,3 @@ export class MarginCalculatorService {
     return totalOrderValue.divide(leverage);
   }
 }
-

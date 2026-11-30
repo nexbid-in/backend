@@ -17,10 +17,6 @@ import { MarketHoursService } from "../../services/trading/MarketHoursService";
 import { OrderExecutionService } from "../../services/trading/OrderExecutionService";
 import { OrderPricingService } from "../../services/trading/OrderPricingService";
 
-/**
- * Orchestrates closing an open position via an opposing market order,
- * dispatching execution, and returning the updated position snapshot.
- */
 export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
   constructor(
     private readonly positionRepo: IPositionRepository,

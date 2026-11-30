@@ -9,9 +9,6 @@ import {
 } from "../../interface/use-cases/wallet/IReconcilePendingOrdersUseCase";
 import { WalletTopupSettlementService } from "../../services/wallet/WalletTopupSettlementService";
 
-/**
- * Reconciles stale pending top-up payment orders against the payment gateway.
- */
 export class ReconcilePendingOrdersUseCase
   implements IReconcilePendingOrdersUseCase
 {

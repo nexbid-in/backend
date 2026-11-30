@@ -32,9 +32,6 @@ interface FyersDepthResponse {
   >;
 }
 
-/**
- * Fetches market depth snapshots from Fyers with short-TTL Redis caching and tick warm-up.
- */
 export class FyersMarketDepthClient implements IMarketDepthReader {
   constructor(
     private readonly brokerAuthService: IBrokerAuthService,

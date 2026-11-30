@@ -37,14 +37,7 @@ export interface PositionsValuationResult {
   summary: PositionsValuationSummary;
 }
 
-/**
- * Pure domain service responsible for intraday MIS session position selection,
- * today's realized P&L aggregation, and live unrealized MTM valuation.
- */
 export class PositionsValuationCalculator {
-  /**
-   * Selects MIS positions that are currently open or were updated in today's session.
-   */
   static selectSessionPositions(
     positions: Position[],
     startOfTodayIst: Date
@@ -56,9 +49,6 @@ export class PositionsValuationCalculator {
     );
   }
 
-  /**
-   * Evaluates intraday MIS positions and aggregates session realized/unrealized P&L.
-   */
   static evaluate(params: {
     sessionPositions: Position[];
     todayTrades: Trade[];
@@ -105,9 +95,6 @@ export class PositionsValuationCalculator {
     };
   }
 
-  /**
-   * Evaluates a single position against its today's realized trades and a resolved LTP.
-   */
   static evaluateSinglePosition(
     pos: Position,
     todayTrades: Trade[],

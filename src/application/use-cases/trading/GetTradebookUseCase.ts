@@ -11,10 +11,6 @@ import {
 import { IGetTradebookUseCase } from "../../interface/use-cases/trading/IGetTradebookUseCase";
 import { TradebookDTOMapper } from "../../mapper/trading/TradebookDTOMapper";
 
-/**
- * Orchestrates normalizing tradebook query filters, fetching trades and stock exchanges,
- * delegating macro summary calculation, paginating, and mapping the DTO response.
- */
 export class GetTradebookUseCase implements IGetTradebookUseCase {
   constructor(
     private readonly tradeRepo: ITradeRepository,

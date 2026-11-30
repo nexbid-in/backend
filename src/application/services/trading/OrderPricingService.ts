@@ -4,9 +4,6 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { PlaceOrderRequestDTO } from "../../dto/trading/OrderDTOs";
 import { IMarketQuoteReader } from "../../interface/services/IMarketDataService";
 
-/**
- * Resolves reference and execution prices for market and limit orders from live quotes.
- */
 export class OrderPricingService {
   constructor(private readonly quoteReader: IMarketQuoteReader) {}
 
@@ -34,10 +31,6 @@ export class OrderPricingService {
     return referencePrice;
   }
 
-  /**
-   * Resolves the executable market price using best ask (BUY) or best bid (SELL),
-   * falling back to LTP and an optional caller-provided fallback price.
-   */
   async resolveMarketPrice(
     symbol: string,
     side: OrderSide,

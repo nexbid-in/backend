@@ -98,9 +98,6 @@ export interface PaginatedAdminOrdersResult {
   total: number;
 }
 
-/**
- * Dedicated admin read-model query repository for filtered orders, order metrics, and order detail projections.
- */
 export interface IAdminOrderQueryRepository {
   findManyWithFilters(
     options: AdminOrderFilterOptions

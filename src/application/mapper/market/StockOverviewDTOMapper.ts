@@ -6,9 +6,6 @@ import {
 } from "../../../domain/services/market/StockPerformanceCalculator";
 import { StockOverviewResponseDTO } from "../../dto/market/StockOverviewDTO";
 
-/**
- * Maps stock domain entities and calculated market analytics to StockOverviewResponseDTO.
- */
 export class StockOverviewDTOMapper {
   static toDTO(params: {
     stock: Stock;

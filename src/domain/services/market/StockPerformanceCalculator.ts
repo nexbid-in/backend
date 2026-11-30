@@ -51,18 +51,12 @@ export interface StockOverviewStats {
   fallbackClose: number | null;
 }
 
-/**
- * Pure domain calculator for stock vitals, 52-week ranges, and historical return metrics.
- */
 export class StockPerformanceCalculator {
   private static readonly IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
   private static readonly DAY_MS = 24 * 60 * 60 * 1000;
   static readonly LOOKBACK_DAYS = 400;
   private static readonly YEAR_DAYS = 365;
 
-  /**
-   * Merges live quote and market depth feeds into normalized stock vitals.
-   */
   static buildVitals(
     quote: MarketQuote | null,
     depth: Partial<MarketQuote> | null
@@ -103,16 +97,10 @@ export class StockPerformanceCalculator {
     };
   }
 
-  /**
-   * Converts a UTC millisecond timestamp into an IST calendar date key (YYYY-MM-DD).
-   */
   static toIstDateKey(tsMs: number): string {
     return new Date(tsMs + this.IST_OFFSET_MS).toISOString().slice(0, 10);
   }
 
-  /**
-   * Builds fallback overview stats when historical candles are unavailable.
-   */
   static buildDefaultStats(vitals: StockVitals): StockOverviewStats {
     return {
       range52W: {
@@ -132,9 +120,6 @@ export class StockPerformanceCalculator {
     };
   }
 
-  /**
-   * Computes 52-week range, performance anchors, and fallback close from historical daily candles.
-   */
   static calculateStatsFromCandles(
     candles: Candle[],
     vitals: StockVitals,
@@ -175,9 +160,6 @@ export class StockPerformanceCalculator {
     };
   }
 
-  /**
-   * Combines cached or freshly computed baseline stats with live intraday vitals.
-   */
   static applyLiveVitalsToStats(
     stats: StockOverviewStats,
     vitals: StockVitals

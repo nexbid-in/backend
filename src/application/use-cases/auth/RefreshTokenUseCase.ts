@@ -9,9 +9,6 @@ import { IAuthTokenService } from "../../interface/services/ITokenService";
 import { IRefreshTokenUseCase } from "../../interface/use-cases/auth/IRefreshTokenUseCase";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 
-/**
- * Orchestrates refresh-token validation, active user checks, and token rotation.
- */
 export class RefreshTokenUseCase implements IRefreshTokenUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

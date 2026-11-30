@@ -10,10 +10,6 @@ export interface TradebookSummary {
   charges: TradeCharges;
 }
 
-/**
- * Pure domain service responsible for aggregating macro turnover and charge
- * breakdown totals across executed trades.
- */
 export class TradebookCalculator {
   static summarize(trades: Trade[]): TradebookSummary {
     let totalBuyTurnover = Money.zero();

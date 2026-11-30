@@ -26,10 +26,6 @@ type ProductSettlementHandler = (
   context: ExecutedOrderSettlementContext
 ) => Promise<void>;
 
-/**
- * Settles cash, blocked margin, realized P&L, and transaction charges against user wallets
- * using product-type settlement strategies.
- */
 export class OrderWalletSettlementService {
   private readonly settlementHandlers: Record<ProductType, ProductSettlementHandler>;
 
