@@ -11,6 +11,14 @@ import { ICreateStockUseCase } from "../../interface/use-cases/admin/ICreateStoc
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 import { StockFeedVerificationService } from "../../services/admin/StockFeedVerificationService";
 
+/**
+ * Creates a new tradable instrument in the directory, verifying symbol uniqueness
+ * and broker feed availability.
+ * 
+ * @throws {STOCK_SYMBOL_ALREADY_EXISTS} If an instrument with the same ticker exists.
+ * @throws {STOCK_FEED_SYMBOL_ALREADY_EXISTS} If the broker feed ticker is already bound to another instrument.
+ * @throws {INVALID_BROKER_FEED_SYMBOL} If the ticker is not recognized by the live market feed.
+ */
 export class CreateStockUseCase implements ICreateStockUseCase {
   constructor(
     private readonly stockRepo: IStockRepository,

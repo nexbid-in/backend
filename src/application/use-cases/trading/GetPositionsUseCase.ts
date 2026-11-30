@@ -7,6 +7,10 @@ import { PositionDTOMapper } from "../../mapper/trading/PositionDTOMapper";
 import { MarketQuoteBatchService } from "../../services/market/MarketQuoteBatchService";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
 
+/**
+ * Retrieves the user's evaluated intraday (MIS) session positions, realized session P&L,
+ * and live Mark-to-Market (MTM) metrics.
+ */
 export class GetPositionsUseCase implements IGetPositionsUseCase {
   constructor(
     private readonly positionRepo: IPositionRepository,

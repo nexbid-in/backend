@@ -26,6 +26,10 @@ type ProductSettlementHandler = (
   context: ExecutedOrderSettlementContext
 ) => Promise<void>;
 
+/**
+ * Application service managing wallet balance updates, margin release,
+ * and ledger transaction creation upon trade execution.
+ */
 export class OrderWalletSettlementService {
   private readonly settlementHandlers: Record<ProductType, ProductSettlementHandler>;
 

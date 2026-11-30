@@ -16,6 +16,13 @@ import {
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 
+/**
+ * Authenticates users via Google OAuth ID tokens, provisioning accounts on first login
+ * and issuing platform authentication tokens.
+ * 
+ * @throws {INVALID_CREDENTIALS} If Google token verification fails.
+ * @throws {USER_BLOCKED} If the linked account is suspended.
+ */
 export class GoogleAuthUseCase implements IGoogleAuthUseCase {
   constructor(
     private readonly _googleAuthService: IGoogleAuthService,

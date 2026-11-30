@@ -7,6 +7,13 @@ import { IAdminCancelOrderUseCase } from "../../interface/use-cases/admin/IAdmin
 import { OrderResponseMapper } from "../../mapper/trading/OrderResponseMapper";
 import { OrderCancellationService } from "../../services/trading/OrderCancellationService";
 
+/**
+ * Cancels any active pending order on behalf of administration,
+ * withdrawing it from the matching book and unlocking user margin.
+ * 
+ * @throws {ORDER_NOT_FOUND} If order does not exist.
+ * @throws {ORDER_CANNOT_BE_CANCELLED} If order has already executed or been cancelled.
+ */
 export class AdminCancelOrderUseCase implements IAdminCancelOrderUseCase {
   constructor(
     private readonly orderRepo: IOrderRepository,

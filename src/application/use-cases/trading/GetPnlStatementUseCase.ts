@@ -13,6 +13,10 @@ import { FifoLotMatcher } from "../../../domain/services/trading/FifoLotMatcher"
 import { PnlReportAggregator } from "../../../domain/services/trading/PnlReportAggregator";
 import { PnlStatementDTOMapper } from "../../mapper/trading/PnlStatementDTOMapper";
 
+/**
+ * Generates a FIFO-matched P&L statement, daily heatmap calendar,
+ * and itemized statutory charges summary across requested date ranges.
+ */
 export class GetPnlStatementUseCase implements IGetPnlStatementUseCase {
   constructor(
     private readonly tradeRepo: ITradeRepository,

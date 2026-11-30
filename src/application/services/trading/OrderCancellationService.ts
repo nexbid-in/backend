@@ -5,6 +5,10 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { IOrderMatchingEngine } from "../../interface/services/IOrderMatchingEngine";
 import { OrderMarginService } from "./OrderMarginService";
 
+/**
+ * Application service for cancelling pending orders, removing them from
+ * the matching engine order book, and releasing blocked margin collateral.
+ */
 export class OrderCancellationService {
   constructor(
     private readonly orderRepo: IOrderRepository,

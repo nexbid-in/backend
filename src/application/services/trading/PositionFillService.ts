@@ -12,6 +12,10 @@ export interface PositionFillResult {
   incrementalPnL: number;
 }
 
+/**
+ * Application service for updating position lot quantities, weighted average prices,
+ * and realized P&L when an order execution fill occurs.
+ */
 export class PositionFillService {
   constructor(
     private readonly positionRepo: IPositionRepository,

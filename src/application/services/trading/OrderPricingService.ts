@@ -4,6 +4,9 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { PlaceOrderRequestDTO } from "../../dto/trading/OrderDTOs";
 import { IMarketQuoteReader } from "../../interface/services/IMarketDataService";
 
+/**
+ * Resolves executable reference prices for market and limit orders from live broker quote feeds.
+ */
 export class OrderPricingService {
   constructor(private readonly quoteReader: IMarketQuoteReader) {}
 

@@ -5,6 +5,11 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { IGetHistoricalCandlesUseCase } from "../../interface/use-cases/market/IGetHistoricalCandlesUseCase";
 import { GetHistoricalCandlesRequestDTO } from "../../dto/market/GetHistoricalCandlesDTO";
 
+/**
+ * Retrieves historical OHLCV candle charts across specified time horizons and bar resolutions.
+ * 
+ * @throws {VALIDATION_FAILED} If instrument symbol is omitted.
+ */
 export class GetHistoricalCandlesUseCase implements IGetHistoricalCandlesUseCase {
     constructor(private readonly historicalDataReader: IHistoricalMarketDataReader) { }
 

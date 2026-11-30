@@ -9,6 +9,10 @@ import {
   PnlViewType,
 } from "../../dto/trading/PnlDTOs";
 
+/**
+ * Projects pure domain FIFO P&L accounting calculations into the response read-model DTO,
+ * handling view filtering (Realized / Unrealized / Combined) and heatmap classification.
+ */
 export class PnlStatementDTOMapper {
   static toDTO(params: {
     report: PnlCalculationReport;

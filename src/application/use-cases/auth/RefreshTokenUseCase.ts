@@ -9,6 +9,11 @@ import { IAuthTokenService } from "../../interface/services/ITokenService";
 import { IRefreshTokenUseCase } from "../../interface/use-cases/auth/IRefreshTokenUseCase";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 
+/**
+ * Validates a JWT refresh token, confirms user active status, and issues a fresh access token.
+ * 
+ * @throws {UNAUTHORIZED} If token signature is invalid, expired, or user is suspended.
+ */
 export class RefreshTokenUseCase implements IRefreshTokenUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

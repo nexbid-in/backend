@@ -10,6 +10,14 @@ import { ILoginUserUseCase } from "../../interface/use-cases/auth/ILoginUserUseC
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 
+/**
+ * Authenticates user credentials for the specified portal (USER or ADMIN),
+ * enforces rate limits, and issues JWT access and refresh token pairs.
+ * 
+ * @throws {LOGIN_RATE_LIMIT_EXCEEDED} When brute-force attempt limits are exceeded.
+ * @throws {INVALID_CREDENTIALS} When credentials do not match or portal role is unauthorized.
+ * @throws {USER_BLOCKED} If the user account has been suspended by administration.
+ */
 export class LoginUserUseCase implements ILoginUserUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

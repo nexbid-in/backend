@@ -11,6 +11,10 @@ import {
 import { IGetTradebookUseCase } from "../../interface/use-cases/trading/IGetTradebookUseCase";
 import { TradebookDTOMapper } from "../../mapper/trading/TradebookDTOMapper";
 
+/**
+ * Retrieves the user's paginated trade execution ledger with aggregate turnover
+ * and statutory charges totals across filtered timeframes.
+ */
 export class GetTradebookUseCase implements IGetTradebookUseCase {
   constructor(
     private readonly tradeRepo: ITradeRepository,

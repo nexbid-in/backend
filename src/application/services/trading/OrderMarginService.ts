@@ -7,6 +7,9 @@ import { MarginCalculatorService } from "./MarginCalculatorService";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Validates wallet margin collateral availability and blocks collateral before order placement.
+ */
 export class OrderMarginService {
   constructor(
     private readonly positionRepo: IPositionRepository,

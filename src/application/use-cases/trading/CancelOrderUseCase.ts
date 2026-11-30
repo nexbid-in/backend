@@ -9,6 +9,13 @@ import { ICancelOrderUseCase } from "../../interface/use-cases/trading/ICancelOr
 import { OrderResponseMapper } from "../../mapper/trading/OrderResponseMapper";
 import { OrderCancellationService } from "../../services/trading/OrderCancellationService";
 
+/**
+ * Cancels a pending order, removes it from the order matching book,
+ * and releases blocked wallet margin collateral back to available balance.
+ * 
+ * @throws {ORDER_NOT_FOUND} If order does not exist or belongs to another user.
+ * @throws {ORDER_CANNOT_BE_CANCELLED} If the order has already been executed, rejected, or cancelled.
+ */
 export class CancelOrderUseCase implements ICancelOrderUseCase {
   constructor(
     private readonly orderRepo: IOrderRepository,

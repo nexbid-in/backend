@@ -5,6 +5,12 @@ import { DeleteStockDTO } from "../../dto/admin/AdminStockDTOs";
 import { IMarketSymbolRegistry } from "../../interface/services/IMarketSymbolRegistry";
 import { IDeleteStockUseCase } from "../../interface/use-cases/admin/IDeleteStockUseCase";
 
+/**
+ * Deletes an instrument from the stock directory if it has no associated trade or order history.
+ * 
+ * @throws {STOCK_NOT_FOUND} If instrument is not found.
+ * @throws {CANNOT_DELETE_STOCK_WITH_ORDERS} If the instrument has existing order references.
+ */
 export class DeleteStockUseCase implements IDeleteStockUseCase {
   constructor(
     private readonly stockRepo: IStockRepository,

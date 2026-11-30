@@ -8,6 +8,10 @@ import { PlaceOrderRequestDTO } from "../../dto/trading/OrderDTOs";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Validates pre-trade compliance checks: instrument tradability, market session operating hours,
+ * and delivery holdings inventory for sell orders.
+ */
 export class TradeValidationService {
   constructor(
     private readonly stockRepo: IStockRepository,

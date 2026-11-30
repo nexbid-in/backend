@@ -12,6 +12,12 @@ import { DashboardOverviewDTOMapper } from "../../mapper/dashboard/DashboardOver
 import { MarketQuoteBatchService } from "../../services/market/MarketQuoteBatchService";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
 
+/**
+ * Aggregates user profile, wallet balances, active portfolio holdings,
+ * intraday positions, and current market operating state into the unified trader dashboard.
+ * 
+ * @throws {USER_NOT_FOUND} If user profile does not exist.
+ */
 export class GetDashboardOverviewUseCase
   implements IGetDashboardOverviewUseCase
 {

@@ -6,6 +6,10 @@ import { HoldingDTOMapper } from "../../mapper/trading/HoldingDTOMapper";
 import { MarketQuoteBatchService } from "../../services/market/MarketQuoteBatchService";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
 
+/**
+ * Retrieves the user's delivery (CNC) equity holdings portfolio and live valuation summary,
+ * combining active inventory with delivery shares liquidated today.
+ */
 export class GetHoldingsUseCase implements IGetHoldingsUseCase {
   constructor(
     private readonly positionRepo: IPositionRepository,

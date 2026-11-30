@@ -9,6 +9,10 @@ import { ILogger } from "../../interface/services/ILogger";
 import { OrderWalletSettlementService } from "./OrderWalletSettlementService";
 import { PositionFillService } from "./PositionFillService";
 
+/**
+ * Orchestrates trade execution fulfillment, calculating itemized statutory charges,
+ * creating Trade fill records, and coordinating position updates and wallet settlements.
+ */
 export class OrderTradeExecutionService {
   constructor(
     private readonly orderRepo: IOrderRepository,

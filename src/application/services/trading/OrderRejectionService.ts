@@ -6,6 +6,10 @@ import { IErrorMessageResolver } from "../../interface/services/IErrorMessageRes
 import { IIdGenerator } from "../../interface/services/IIdGenerator";
 import { OrderMarginService } from "./OrderMarginService";
 
+/**
+ * Handles failed order placements by recording audit rejection records
+ * and releasing any pre-blocked margin collateral.
+ */
 export class OrderRejectionService {
   constructor(
     private readonly orderRepo: IOrderRepository,

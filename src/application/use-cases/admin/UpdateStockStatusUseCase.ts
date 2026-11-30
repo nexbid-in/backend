@@ -8,6 +8,11 @@ import {
 import { IUpdateStockStatusUseCase } from "../../interface/use-cases/admin/IUpdateStockStatusUseCase";
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 
+/**
+ * Updates an instrument's active listing and trading permissions.
+ * 
+ * @throws {STOCK_NOT_FOUND} If instrument is not found.
+ */
 export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
   constructor(private readonly stockRepo: IStockRepository) {}
 

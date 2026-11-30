@@ -1,6 +1,9 @@
 import { MarketQuote } from "../../../domain/entities/market/MarketQuote";
 import { IMarketQuoteReader } from "../../interface/services/IMarketDataService";
 
+/**
+ * Concurrently fetches live market quotes for deduplicated ticker symbols.
+ */
 export class MarketQuoteBatchService {
   constructor(private readonly quoteReader: IMarketQuoteReader) {}
 

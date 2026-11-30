@@ -11,6 +11,14 @@ import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 import { OtpVerificationService } from "../../services/auth/OtpVerificationService";
 
+/**
+ * Verifies registration OTP against the active session, generates a unique user ID,
+ * creates the persistent User entity, and issues authentication tokens.
+ * 
+ * @throws {INVALID_OTP} If the supplied code does not match the active session hash.
+ * @throws {OTP_MAX_ATTEMPTS_EXCEEDED} If verification attempts exceed the allowed threshold.
+ * @throws {VALIDATION_FAILED} If required registration session payload is incomplete.
+ */
 export class VerifyEmailAndCreateAccountUseCase
   implements IVerifyEmailAndCreateAccountUseCase
 {

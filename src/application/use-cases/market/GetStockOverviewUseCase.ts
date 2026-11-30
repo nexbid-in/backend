@@ -22,6 +22,12 @@ import { StockOverviewDTOMapper } from "../../mapper/market/StockOverviewDTOMapp
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Retrieves full instrument market overview: live quote vitals, market depth,
+ * 52-week price range, and multi-period performance returns with Redis caching.
+ * 
+ * @throws {STOCK_NOT_FOUND} If instrument is not registered in the platform database.
+ */
 export class GetStockOverviewUseCase implements IGetStockOverviewUseCase {
   private static readonly DAY_MS = 24 * 60 * 60 * 1000;
 

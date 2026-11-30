@@ -7,6 +7,13 @@ import { IPasswordHashService } from "../../interface/services/IPasswordHashServ
 import { IRegisterUserUseCase } from "../../interface/use-cases/auth/IRegisterUserUseCase";
 import { OtpDispatchService } from "../../services/auth/OtpDispatchService";
 
+/**
+ * Initiates user registration by validating email uniqueness, hashing credentials,
+ * checking OTP dispatch rate limits, and emailing a verification code.
+ * 
+ * @throws {EMAIL_ALREADY_EXISTS} If the email is registered to an existing account.
+ * @throws {OTP_RATE_LIMIT_EXCEEDED} If the rate limit of 5 requests per 15 minutes is breached.
+ */
 export class RegisterUserUseCase implements IRegisterUserUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

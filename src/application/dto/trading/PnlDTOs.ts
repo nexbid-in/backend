@@ -20,6 +20,7 @@ export interface PnlChargesBreakdownDTO {
 }
 
 export interface PnlHeatmapDayDTO {
+  // Calendar date formatted as 'YYYY-MM-DD' in Indian Standard Time
   date: string;
   grossPnL: number;
   netPnL: number;
@@ -35,7 +36,9 @@ export interface PnlHeatmapSummaryDTO {
 export interface PnlSummaryDTO {
   realizedPnL: number;
   charges: number;
+  // Net realized P&L after deducting all statutory taxes and brokerage
   netRealizedPnL: number;
+  // Mark-to-Market (MTM) P&L on active unclosed lots
   unrealizedPnL: number;
   chargesBreakdown: PnlChargesBreakdownDTO;
 }
@@ -43,6 +46,7 @@ export interface PnlSummaryDTO {
 export interface PnlSymbolSummaryDTO {
   symbol: string;
   exchange: string;
+  // Matched closed lot quantity
   quantity: number;
   buyAvg: number;
   buyValue: number;
@@ -50,6 +54,7 @@ export interface PnlSymbolSummaryDTO {
   sellValue: number;
   netRealizedPnL: number;
   unrealizedPnL: number;
+  // Residual open inventory still held
   openQuantity: number;
 }
 

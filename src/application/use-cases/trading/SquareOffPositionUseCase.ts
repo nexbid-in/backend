@@ -17,6 +17,13 @@ import { MarketHoursService } from "../../services/trading/MarketHoursService";
 import { OrderExecutionService } from "../../services/trading/OrderExecutionService";
 import { OrderPricingService } from "../../services/trading/OrderPricingService";
 
+/**
+ * Squares off an open position by placing an opposing market order (SELL for LONG, BUY for SHORT)
+ * to close out net quantity exposure.
+ * 
+ * @throws {POSITION_NOT_FOUND} If position does not exist or belongs to another user.
+ * @throws {POSITION_ALREADY_CLOSED} If net open quantity is already zero.
+ */
 export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
   constructor(
     private readonly positionRepo: IPositionRepository,

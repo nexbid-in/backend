@@ -11,6 +11,17 @@ import { PaymentStatus } from "../../../domain/entities/PaymentOrder";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Verifies gateway payment signatures and credits virtual funds to the user's wallet.
+ * 
+ * @remarks
+ * Implements idempotent processing: if the payment order was already marked successful,
+ * it returns current wallet balances without duplicating fund credits.
+ * 
+ * @throws {PAYMENT_ORDER_NOT_FOUND} If the referenced payment order ID is invalid.
+ * @throws {UNAUTHORIZED} If the payment order belongs to a different user.
+ * @throws {PAYMENT_SIGNATURE_VERIFICATION_FAILED} If the gateway cryptographic signature does not verify.
+ */
 export class VerifyTopupPaymentUseCase implements IVerifyTopupPaymentUseCase {
   constructor(
     private readonly _walletRepo: IWalletRepository,

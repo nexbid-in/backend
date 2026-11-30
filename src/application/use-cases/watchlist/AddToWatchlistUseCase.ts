@@ -8,6 +8,13 @@ import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { WatchlistDTOMapper } from "../../mapper/watchlist/WatchlistDTOMapper";
 
+/**
+ * Adds an instrument to the user's custom watchlist, enforcing maximum instrument limits.
+ * 
+ * @throws {STOCK_NOT_FOUND} If instrument is missing or delisted.
+ * @throws {ALREADY_IN_WATCHLIST} If instrument is already pinned to user watchlist.
+ * @throws {WATCHLIST_LIMIT_EXCEEDED} If the user reaches the 100 instruments limit.
+ */
 export class AddToWatchlistUseCase implements IAddToWatchlistUseCase {
     private static readonly MAX_WATCHLIST_LIMIT = 100;
 

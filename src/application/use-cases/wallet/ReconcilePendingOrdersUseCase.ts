@@ -9,6 +9,10 @@ import {
 } from "../../interface/use-cases/wallet/IReconcilePendingOrdersUseCase";
 import { WalletTopupSettlementService } from "../../services/wallet/WalletTopupSettlementService";
 
+/**
+ * Cron reconciliation use case querying the payment gateway for stale pending orders
+ * older than a specified duration, settling successful transactions and failing abandoned attempts.
+ */
 export class ReconcilePendingOrdersUseCase
   implements IReconcilePendingOrdersUseCase
 {
