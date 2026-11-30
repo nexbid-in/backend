@@ -1,6 +1,12 @@
 import { MarketQuote } from "../../../domain/entities/market/MarketQuote";
 import { MarketTick } from "../../../domain/entities/market/MarketTick";
 
+/**
+ * In-memory thread-safe tick store holding the latest market state for each active symbol.
+ *
+ * Provides O(1) reads for quote lookups, order matching engine validation, and
+ * fallback seeding during historical candle or depth requests.
+ */
 export class MarketTickCache {
   private readonly latestTicks = new Map<string, MarketTick>();
 

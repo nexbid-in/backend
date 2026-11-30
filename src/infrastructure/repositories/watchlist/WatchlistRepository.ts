@@ -4,6 +4,11 @@ import { WatchlistItem } from "../../../domain/entities/WatchlistItem";
 import { WatchlistPersistenceMapper } from "../../../application/mapper/watchlist/WatchlistPersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IWatchlistRepository`.
+ *
+ * Manages user stock watchlists with custom display ordering.
+ */
 export class WatchlistRepository implements IWatchlistRepository {
   async findByUserId(userId: string): Promise<WatchlistItem[]> {
     try {

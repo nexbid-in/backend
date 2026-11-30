@@ -10,6 +10,12 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
 
+/**
+ * Prisma persistence adapter for `IUserRepository`.
+ *
+ * Persists user identities, translates unique constraint violations (`P2002`) into
+ * `EMAIL_ALREADY_EXISTS` domain errors, and provides paginated user lookups for administration.
+ */
 export class UserRepository extends BaseRepository<UserPersistenceDTO, Prisma.UserDelegate> implements IUserRepository {
     constructor() {
         super(prisma.user);

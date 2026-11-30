@@ -20,6 +20,17 @@ interface CandleChunkRange {
   to: number;
 }
 
+/**
+ * Client for fetching and aggregating OHLCV historical candlestick data from Fyers API v3.
+ *
+ * Implements chunked window querying to bypass Fyers API maximum date span limitations:
+ * - Second resolution: 30-day max chunk (max 30 days history)
+ * - Minute/intraday resolution: 100-day max chunk (max 365 days history)
+ * - Daily/EOD resolution: 365-day max chunk (max 5 years history)
+ *
+ * Employs a tiered caching strategy with a fast primary cache (300s/86400s) and a resilient
+ * 7-day stale cache to guarantee chart availability during broker downtime or weekend maintenance.
+ */
 export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader {
   constructor(
     private readonly brokerAuthService: IBrokerAuthService,
@@ -28,6 +39,11 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
     private readonly logger: ILogger
   ) {}
 
+  /**
+   * Retrieves historical candles for an instrument, checking Redis cache first.
+   * On cache miss or broker 401 error, attempts an in-flight token refresh and retry.
+   * If upstream fails completely, gracefully falls back to resilient stale cached data.
+   */
   async getHistoricalCandles(
     symbol: string,
     resolution: string,
@@ -118,6 +134,10 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
     }
   }
 
+  /**
+   * Partitions a wide epoch timestamp range into discrete date chunks compatible
+   * with Fyers API query window limits and resolution constraints.
+   */
   private buildChunkRanges(
     fyersResolution: string,
     isEOD: boolean,
@@ -238,6 +258,10 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
     );
   }
 
+  /**
+   * Seeds `MarketTickCache` with the closing price and calculated session change
+   * from the latest candle if real-time ticks have not yet arrived for this symbol.
+   */
   private seedLatestTickFromCandles(
     symbol: string,
     candles: Candle[],

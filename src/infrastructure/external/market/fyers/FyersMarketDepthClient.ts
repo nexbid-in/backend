@@ -32,6 +32,14 @@ interface FyersDepthResponse {
   >;
 }
 
+/**
+ * Client for fetching real-time Level 2 market depth and circuit limits from Fyers API v3.
+ *
+ * Provides best bid/ask, total market quantities, circuit limits (upper/lower), and average traded price (ATP).
+ * - Immediately skips index symbols (e.g., `-INDEX`), which do not possess order book depth.
+ * - Caches depth responses in Redis with a 15-second TTL (`market:depth:v2:{symbol}`).
+ * - Warms `MarketTickCache` if no live streaming tick has been recorded yet.
+ */
 export class FyersMarketDepthClient implements IMarketDepthReader {
   constructor(
     private readonly brokerAuthService: IBrokerAuthService,

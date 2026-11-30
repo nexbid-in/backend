@@ -7,6 +7,12 @@ import { OrderPersistenceDTO } from "../../../application/dto/internal/OrderPers
 import { OrderPersistenceMapper } from "../../../application/mapper/trading/OrderPersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IOrderRepository`.
+ *
+ * Persists and queries order state transitions, supporting pending order hydration for the matching engine,
+ * morning AMO dispatch queries, and EOD Day order cancellation scans.
+ */
 export class OrderRepository
   extends BaseRepository<OrderPersistenceDTO, Prisma.OrderDelegate>
   implements IOrderRepository

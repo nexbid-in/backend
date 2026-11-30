@@ -2,6 +2,10 @@ import cron from "node-cron";
 import { IBrokerAuthService } from "../../application/interface/services/IBrokerAuthService";
 import { logger } from "../logging/logger";
 
+/**
+ * Scheduled cron job executing at 06:15 AM IST on trading days (Monday - Friday).
+ * Refreshes the Fyers broker OAuth2 access token before pre-market opening so data feeds have valid auth.
+ */
 export class FyersTokenRefreshCron {
   private _isExecuting = false;
 

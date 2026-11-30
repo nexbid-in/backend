@@ -12,6 +12,12 @@ import { StockPersistenceMapper } from "../../../application/mapper/stock/StockP
 import { handlePrismaError } from "../../database/handlePrismaError";
 import { DEFAULT_PRIORITY_BENCHMARKS } from "../../config/stockSearchConfig";
 
+/**
+ * Prisma persistence adapter for `IStockRepository`.
+ *
+ * Implements catalog searches with priority benchmark ranking (NIFTY 50, SENSEX, etc.)
+ * and symbol / feedSymbol lookups.
+ */
 export class StockRepository
   extends BaseRepository<StockPersistenceDTO, Prisma.StockDelegate>
   implements IStockRepository

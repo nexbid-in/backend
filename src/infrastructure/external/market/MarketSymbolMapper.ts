@@ -1,3 +1,13 @@
+/**
+ * Bidirectional translator between internal ticker symbols and exchange feed identifiers.
+ *
+ * Normalizes ticker symbols across various formats:
+ * - Internal symbol: e.g. `RELIANCE`, `TCS`, `NIFTY 50`
+ * - Exchange feed symbol: e.g. `NSE:RELIANCE-EQ`, `NSE:NIFTY50-INDEX`
+ *
+ * Handles stripping exchange prefixes (`NSE:`, `BSE:`), instrument series (`-EQ`),
+ * and spaces to ensure consistent caching and order execution keys.
+ */
 export class MarketSymbolMapper {
   private readonly symbolToFeedMap = new Map<string, string>();
   private readonly feedToSymbolMap = new Map<string, string>();

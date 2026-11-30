@@ -1,6 +1,12 @@
 import crypto from "crypto";
 import { IIdGenerator, IdPrefix } from "../../../application/interface/services/IIdGenerator";
 
+/**
+ * Generates human-readable, unambiguous business identifiers in the format: `{PREFIX}-{YYMMDD}-{RANDOM}`.
+ *
+ * Uses a Crockford-inspired Base32 character set excluding ambiguous characters (0, 1, I, O)
+ * to ensure readability across printed receipts and customer communication channels.
+ */
 export class BusinessIdGenerator implements IIdGenerator {
   private readonly alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 

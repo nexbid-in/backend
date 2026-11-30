@@ -1,3 +1,7 @@
+/**
+ * Groups of interchangeable symbol aliases representing corporate actions, rebrandings,
+ * or exchange listing alterations (e.g., TATAMOTORS demerger/renaming).
+ */
 export const DEFAULT_SYMBOL_ALIAS_GROUPS: ReadonlyArray<readonly string[]> = [
   ["TATAMOTORS", "TMCV"],
   ["TMPV", "TATAMOTORSPASSENGER"],

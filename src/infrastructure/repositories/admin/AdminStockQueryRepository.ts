@@ -8,6 +8,12 @@ import {
 } from "../../../domain/repositories/admin/IAdminStockQueryRepository";
 import { StockPersistenceMapper } from "../../../application/mapper/stock/StockPersistenceMapper";
 
+/**
+ * Read-optimized Prisma query repository for administrative stock catalog management.
+ *
+ * Implements catalog searches, active/tradability filtering, catalog metrics,
+ * and joins aggregated order placement counts per stock.
+ */
 export class AdminStockQueryRepository implements IAdminStockQueryRepository {
   async findAdminStocks(
     filters: AdminStockFilters

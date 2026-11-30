@@ -5,6 +5,11 @@ import { OrderCancellationService } from "../../application/services/trading/Ord
 import { IOrderRepository } from "../../domain/repositories/trading/IOrderRepository";
 import { logger } from "../logging/logger";
 
+/**
+ * Scheduled cron job managing end-of-day order cleanup:
+ * 1. Cancels unfulfilled Day orders at 15:31 IST (1 minute after regular exchange close).
+ * 2. Sweeps stale orders at 00:00 IST midnight rollover.
+ */
 export class EodOrderExpiryCron {
   private isExecuting = false;
 

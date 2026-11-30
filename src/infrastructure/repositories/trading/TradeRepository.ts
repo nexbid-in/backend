@@ -10,6 +10,12 @@ import { TradePersistenceDTO } from "../../../application/dto/internal/TradePers
 import { TradePersistenceMapper } from "../../../application/mapper/trading/TradePersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `ITradeRepository`.
+ *
+ * Persists immutable execution trade ledger records with detailed regulatory fee breakdowns
+ * (brokerage, STT, exchange turnover, SEBI charges, stamp duty, GST) and realized P&L.
+ */
 export class TradeRepository
   extends BaseRepository<TradePersistenceDTO, Prisma.TradeDelegate>
   implements ITradeRepository

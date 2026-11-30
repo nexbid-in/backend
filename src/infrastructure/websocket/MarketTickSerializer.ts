@@ -1,6 +1,10 @@
 import { MarketQuote } from "../../domain/entities/market/MarketQuote";
 import { MarketTick } from "../../domain/entities/market/MarketTick";
 
+/**
+ * Serializes market tick and quote domain entities into the standardized JSON payload
+ * expected by connected client WebSocket subscribers.
+ */
 export function serializeMarketTickPayload(
   tick: MarketTick | MarketQuote
 ): string {

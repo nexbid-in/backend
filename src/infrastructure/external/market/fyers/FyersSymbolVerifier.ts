@@ -26,6 +26,13 @@ interface FyersQuotesResponse {
   }>;
 }
 
+/**
+ * Validates stock ticker symbols against live exchange data.
+ *
+ * Checks in-memory `MarketTickCache` first for an instant cache hit, falling back to
+ * the Fyers `/data/quotes` REST endpoint to verify that the instrument is active,
+ * tradable, and retrieve its official exchange metadata.
+ */
 export class FyersSymbolVerifier implements IMarketSymbolVerifier {
   constructor(
     private readonly brokerAuthService: IBrokerAuthService,

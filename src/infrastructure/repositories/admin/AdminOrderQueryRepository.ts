@@ -16,6 +16,12 @@ import {
   ProductType,
 } from "../../../domain/entities/trading/Order";
 
+/**
+ * Read-optimized Prisma query repository for administrative order management.
+ *
+ * Implements multi-dimensional filtering (status, side, productType, AMO, date range, user search)
+ * and aggregates order volume metrics across the platform.
+ */
 export class AdminOrderQueryRepository implements IAdminOrderQueryRepository {
   async findManyWithFilters(
     options: AdminOrderFilterOptions

@@ -4,6 +4,12 @@ import { env } from "../../config/env";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Google OAuth 2.0 token verification service.
+ *
+ * Validates Google ID tokens against the application's client ID audience,
+ * extracting verified claims (subject, email, name, and avatar picture).
+ */
 export class GoogleAuthService implements IGoogleAuthService {
   private readonly client: OAuth2Client;
 

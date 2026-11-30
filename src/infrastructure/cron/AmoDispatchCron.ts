@@ -5,6 +5,10 @@ import { OrderType } from "../../domain/entities/trading/Order";
 import { IOrderRepository } from "../../domain/repositories/trading/IOrderRepository";
 import { logger } from "../logging/logger";
 
+/**
+ * Scheduled cron job executing at 09:15 IST on Indian market trading days (Monday - Friday).
+ * Submits pending After Market Orders (AMO) into the live matching engine upon market opening.
+ */
 export class AmoDispatchCron {
   private isExecuting = false;
 

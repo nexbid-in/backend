@@ -3,6 +3,12 @@ import { StockOverviewStats } from "../../domain/services/market/StockPerformanc
 import redis from "../config/redis";
 import { logger } from "../logging/logger";
 
+/**
+ * Redis cache for calculated stock overview statistics (52-week high/low, session anchors).
+ *
+ * Caches computationally expensive multi-month candle aggregations with a 12-hour TTL
+ * (`market:stats:overview:v2:{symbol}:{dateKey}`), invalidating naturally at session boundaries.
+ */
 export class RedisStockStatsCacheService implements IStockStatsCacheService {
   private static readonly CACHE_TTL_SECONDS = 43200;
 

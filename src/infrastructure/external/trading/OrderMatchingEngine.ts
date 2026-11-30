@@ -6,6 +6,17 @@ import { OrderTradeExecutionService } from "../../../application/services/tradin
 import { Order, OrderSide } from "../../../domain/entities/trading/Order";
 import { MarketTick } from "../../../domain/entities/market/MarketTick";
 
+/**
+ * In-memory virtual order matching engine for resting limit orders.
+ *
+ * Maintains a live limit order book hydrated from persistent storage on startup:
+ * - Listens to incoming real-time market ticks and evaluates limit price crossing triggers.
+ * - Enforces best-execution price improvement:
+ *   - BUY limit: fills at `min(limitPrice, tickLtp)` when `tickLtp <= limitPrice`
+ *   - SELL limit: fills at `max(limitPrice, tickLtp)` when `tickLtp >= limitPrice`
+ * - Employs `executingOrderIds` as an in-memory concurrency mutex to prevent double-execution
+ *   races during burst tick arrivals while an asynchronous database transaction is pending.
+ */
 export class OrderMatchingEngine implements IOrderMatchingEngine {
   private orderBook = new Map<string, Order[]>();
   private executingOrderIds = new Set<string>();
@@ -17,6 +28,10 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
     private readonly logger: ILogger
   ) {}
 
+  /**
+   * Hydrates resting pending orders from the database, subscribes to market feeds,
+   * and attaches the tick evaluation listener.
+   */
   public async start(): Promise<void> {
     try {
       const pendingOrders = await this.orderRepo.findPendingOrders();
@@ -89,6 +104,10 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
     return executedOrder;
   }
 
+  /**
+   * Evaluates incoming price ticks against resting limit orders for the symbol.
+   * Utilizes `executingOrderIds` to ensure atomicity and prevent race conditions.
+   */
   public async processTick(tick: MarketTick): Promise<void> {
     const sym = tick.symbol.toUpperCase().trim();
     const orders = this.orderBook.get(sym);

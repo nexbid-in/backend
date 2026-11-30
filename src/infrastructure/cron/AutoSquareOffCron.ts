@@ -3,6 +3,10 @@ import { IPositionRepository } from "../../domain/repositories/trading/IPosition
 import { ISquareOffPositionUseCase } from "../../application/interface/use-cases/trading/ISquareOffPositionUseCase";
 import { logger } from "../logging/logger";
 
+/**
+ * Scheduled cron job executing at 15:20 IST on Indian market trading days (Monday - Friday).
+ * Liquidates all remaining open intraday (MIS) positions 10 minutes prior to regular NSE market close (15:30 IST).
+ */
 export class AutoSquareOffCron {
   private isExecuting = false;
 

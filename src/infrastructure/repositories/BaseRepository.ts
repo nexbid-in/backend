@@ -7,6 +7,9 @@ export interface IRepositoryMethods<TEntity> {
     delete(args: { where: { id: string } }): Promise<TEntity>;
 }
 
+/**
+ * Generic abstract base repository encapsulating common Prisma delegate CRUD operations.
+ */
 export abstract class BaseRepository<TEntity, TDelegate> {
     constructor(protected readonly model: TDelegate) {}
 

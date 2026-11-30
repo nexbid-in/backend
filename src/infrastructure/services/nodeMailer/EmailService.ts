@@ -5,6 +5,9 @@ import { env } from "../../config/env";
 import { logger } from "../../logging/logger";
 import { mailTransporter } from "./NodeMailerTransport";
 
+/**
+ * Email dispatch service utilizing Nodemailer for SMTP transport.
+ */
 export class EmailService implements IEmailService {
   async sendOtp(email: string, subject: string, otp: string): Promise<void> {
     const mailOptions = {

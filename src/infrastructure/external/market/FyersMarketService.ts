@@ -14,6 +14,16 @@ import { FyersMarketDepthClient } from "./fyers/FyersMarketDepthClient";
 import { FyersStreamClient } from "./fyers/FyersStreamClient";
 import { FyersSymbolVerifier } from "./fyers/FyersSymbolVerifier";
 
+/**
+ * Facade adapter implementing `IMarketDataService` over the Fyers API v3 ecosystem.
+ *
+ * Decomposes market data operations across dedicated sub-clients:
+ * - Streaming & subscriptions (`FyersStreamClient`)
+ * - In-memory live tick cache (`MarketTickCache`)
+ * - OHLCV historical time-series candles (`FyersHistoricalCandleClient`)
+ * - Real-time Level 2 market depth snapshots (`FyersMarketDepthClient`)
+ * - Symbol validation and trading status verification (`FyersSymbolVerifier`)
+ */
 export class FyersMarketService implements IMarketDataService {
   private readonly tickCache: MarketTickCache;
   private readonly streamClient: FyersStreamClient;

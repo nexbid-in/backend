@@ -7,6 +7,12 @@ import { PositionPersistenceDTO } from "../../../application/dto/internal/Positi
 import { PositionPersistenceMapper } from "../../../application/mapper/trading/PositionPersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IPositionRepository`.
+ *
+ * Persists and updates user open positions, enforcing unique compound constraints
+ * over `(userId, symbol, productType)` and supporting 15:20 IST auto-square-off queries for open MIS positions.
+ */
 export class PositionRepository
   extends BaseRepository<PositionPersistenceDTO, Prisma.PositionDelegate>
   implements IPositionRepository

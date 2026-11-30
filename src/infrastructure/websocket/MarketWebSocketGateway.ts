@@ -18,6 +18,14 @@ interface ClientWsMessage {
   symbol: string;
 }
 
+/**
+ * Gateway managing `/ws/market-feed` WebSocket client connections.
+ *
+ * Multiplexes frontend browser subscriptions to the upstream market data stream:
+ * - Immediately dispatches an initial quote snapshot upon subscription to eliminate initial render latency.
+ * - Suppresses rapid ghost unsubscriptions (<1500ms) caused by frontend framework remount cycles (e.g. React StrictMode).
+ * - Debounces upstream broker unsubscriptions by 5000ms to preserve connection stability across rapid route transitions.
+ */
 export class MarketWebSocketGateway {
   private readonly wss: WebSocketServer;
   private readonly subscriptions = new Map<WebSocket, Set<string>>();

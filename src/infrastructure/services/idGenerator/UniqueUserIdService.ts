@@ -4,6 +4,9 @@ import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
 
+/**
+ * Generates collision-free user account identifiers, executing up to 5 uniqueness retries against storage.
+ */
 export class UniqueUserIdService implements IUniqueUserIdService {
     private MAX_RETRIES = 5;
 

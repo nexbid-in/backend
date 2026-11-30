@@ -28,6 +28,15 @@ const FyersDataSocketClass = (
   fyersPkg as { fyersDataSocket: FyersDataSocketFactory }
 ).fyersDataSocket;
 
+/**
+ * Manages the live exchange WebSocket tick stream from Fyers API v3 (`fyersDataSocket`).
+ *
+ * Implements lazy connection lifecycle:
+ * - Automatically connects when client subscriptions are requested.
+ * - Idles and tears down socket connections when all client sessions unsubscribe to conserve server resources.
+ * - Handles automatic socket re-establishment on access token rotation or network disconnects.
+ * - Normalizes heterogeneous raw broker packet payloads into domain `MarketTick` models.
+ */
 export class FyersStreamClient implements IMarketStreamService {
   private readonly tickCallbacks: Array<(tick: MarketTick) => void> = [];
   private readonly activeSubscriptions = new Set<string>();
@@ -44,6 +53,9 @@ export class FyersStreamClient implements IMarketStreamService {
     private readonly logger: ILogger
   ) {}
 
+  /**
+   * Registers symbols for live real-time price updates, initiating socket connection if idle.
+   */
   async subscribe(symbols: string[]): Promise<void> {
     symbols.forEach((sym) => {
       const clean = this.symbolRegistry.fromFeedSymbol(sym.toUpperCase().trim());
@@ -74,6 +86,9 @@ export class FyersStreamClient implements IMarketStreamService {
     }
   }
 
+  /**
+   * Unsubscribes symbols from live updates, closing the broker socket if no active subscriptions remain.
+   */
   unsubscribe(symbols: string[]): Promise<void> {
     const toRemove: string[] = [];
 
@@ -235,12 +250,16 @@ export class FyersStreamClient implements IMarketStreamService {
     try {
       this.socket?.close();
     } catch {
+      // Swallowed: socket might already be terminated by remote host
     }
     this.socket = null;
     this.isSocketConnected = false;
     this.subscribedToBroker.clear();
   }
 
+  /**
+   * Transforms raw Fyers socket payload into the strongly typed domain `MarketTick` entity.
+   */
   private parseRawTick(msg: unknown): MarketTick | null {
     if (typeof msg !== "object" || msg === null) {
       return null;

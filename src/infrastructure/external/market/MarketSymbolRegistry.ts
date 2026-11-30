@@ -1,6 +1,10 @@
 import { IMarketSymbolRegistry } from "../../../application/interface/services/IMarketSymbolRegistry";
 import { MarketSymbolMapper } from "./MarketSymbolMapper";
 
+/**
+ * Application registry for instrument ticker resolution.
+ * Delegates symbol mapping between internal domain entities and external exchange feeds.
+ */
 export class MarketSymbolRegistry implements IMarketSymbolRegistry {
   constructor(private readonly mapper: MarketSymbolMapper = new MarketSymbolMapper()) {}
 
