@@ -50,6 +50,11 @@ export interface OrderProps {
   updatedAt?: Date;
 }
 
+/**
+ * Order aggregate root representing an instruction to buy or sell an instrument.
+ * Enforces trading validation invariants and order lifecycle state transitions
+ * (PENDING -> EXECUTED, CANCELLED, or REJECTED).
+ */
 export class Order {
   private constructor(
     private readonly props: {

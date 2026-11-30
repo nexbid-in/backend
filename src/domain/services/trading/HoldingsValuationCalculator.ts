@@ -36,7 +36,14 @@ export interface HoldingsValuationResult {
   summary: HoldingsValuationSummary;
 }
 
+/**
+ * Evaluates CNC delivery equity portfolio inventory against current live market quotes.
+ */
 export class HoldingsValuationCalculator {
+  /**
+   * Partitions positions into active long-term equity inventory and delivery positions
+   * liquidated during the current trading session.
+   */
   static selectHoldings(
     positions: Position[],
     startOfTodayIst: Date

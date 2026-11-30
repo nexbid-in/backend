@@ -22,6 +22,10 @@ export interface AdminStockQueryResult {
   orderCounts: Record<string, number>;
 }
 
+/**
+ * Read-model query port for administrative stock directory oversight, status filtering,
+ * and instrument order activity metrics.
+ */
 export interface IAdminStockQueryRepository {
   findAdminStocks(filters: AdminStockFilters): Promise<AdminStockQueryResult>;
 }

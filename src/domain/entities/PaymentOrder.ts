@@ -21,6 +21,10 @@ export interface PaymentOrderProps {
   updatedAt?: Date;
 }
 
+/**
+ * Payment gateway order lifecycle entity tracking real fiat payment status
+ * and credited virtual wallet amounts.
+ */
 export class PaymentOrder {
   private constructor(private readonly props: {
     id: string;

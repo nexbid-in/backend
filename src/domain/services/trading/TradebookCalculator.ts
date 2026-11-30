@@ -10,6 +10,10 @@ export interface TradebookSummary {
   charges: TradeCharges;
 }
 
+/**
+ * Aggregates macro trading statistics across executed trades, including gross buy/sell turnover
+ * and cumulative statutory transaction fees.
+ */
 export class TradebookCalculator {
   static summarize(trades: Trade[]): TradebookSummary {
     let totalBuyTurnover = Money.zero();

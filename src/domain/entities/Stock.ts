@@ -23,6 +23,9 @@ export interface StockProps {
   updatedAt?: Date;
 }
 
+/**
+ * Tradable financial instrument entity representing an equity stock or market benchmark index.
+ */
 export class Stock {
   private constructor(
     private readonly props: {

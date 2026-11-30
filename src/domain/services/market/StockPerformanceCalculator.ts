@@ -51,7 +51,12 @@ export interface StockOverviewStats {
   fallbackClose: number | null;
 }
 
+/**
+ * Calculates stock vitals, 52-week price extremes, and multi-period calendar returns
+ * anchored to Indian Standard Time (UTC+05:30) trading sessions.
+ */
 export class StockPerformanceCalculator {
+  // Indian Standard Time (UTC+05:30) offset in milliseconds for midnight session boundary calculations.
   private static readonly IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
   private static readonly DAY_MS = 24 * 60 * 60 * 1000;
   static readonly LOOKBACK_DAYS = 400;

@@ -96,6 +96,13 @@ export class TradeCharges {
     });
   }
 
+  /**
+   * Proportionally allocates charges across matched trade execution lots.
+   * 
+   * @remarks
+   * When closing out the final remaining quantity, all residual charges are consumed
+   * to guarantee that the sum of all fragmented lot charges exactly matches original order charges.
+   */
   allocateShare(params: {
     original: TradeCharges;
     matchedQty: number;

@@ -4,6 +4,10 @@ import { ErrorCodes } from "../../shared/errors/ErrorCodes";
 
 export type MoneyInput = Money | Decimal | number | string | { toString(): string };
 
+/**
+ * Immutable financial value object backed by Decimal.js to eliminate IEEE 754
+ * binary floating-point rounding errors. All amounts are rounded half-up to 2 decimal places (paise).
+ */
 export class Money {
   private readonly _amount: Decimal;
 

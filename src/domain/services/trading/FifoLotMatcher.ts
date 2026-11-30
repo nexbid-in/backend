@@ -38,6 +38,11 @@ export interface FifoMatchingResult {
   openSymbols: string[];
 }
 
+/**
+ * Pure domain service executing First-In, First-Out (FIFO) trade lot matching.
+ * Implements standard capital gains tax and realized turnover accounting compliant with Section 45
+ * of the Indian Income Tax Act.
+ */
 export class FifoLotMatcher {
   static matchTrades(params: {
     trades: Trade[];

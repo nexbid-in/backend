@@ -98,6 +98,10 @@ export interface PaginatedAdminOrdersResult {
   total: number;
 }
 
+/**
+ * Read-model query port for administrative order oversight, aggregate volume metrics,
+ * and filtered multi-criteria audit listings.
+ */
 export interface IAdminOrderQueryRepository {
   findManyWithFilters(
     options: AdminOrderFilterOptions

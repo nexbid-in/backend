@@ -45,6 +45,10 @@ interface SymbolAccumulator {
   unrealizedPnL: Money;
 }
 
+/**
+ * Aggregates FIFO-matched trade ledgers into scrip-level summaries, calendar day P&L heatmaps,
+ * and net turnover/statutory charges totals.
+ */
 export class PnlReportAggregator {
   static aggregate(params: {
     matching: FifoMatchingResult;

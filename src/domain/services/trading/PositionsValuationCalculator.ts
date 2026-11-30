@@ -37,7 +37,15 @@ export interface PositionsValuationResult {
   summary: PositionsValuationSummary;
 }
 
+/**
+ * Evaluates real-time Mark-to-Market (MTM) and realized performance for intraday (MIS) trading positions.
+ */
 export class PositionsValuationCalculator {
+  /**
+   * Filters positions belonging to today's active trading session.
+   * Includes all currently open positions plus positions closed today (after 00:00 IST),
+   * excluding historical closed positions from prior sessions.
+   */
   static selectSessionPositions(
     positions: Position[],
     startOfTodayIst: Date

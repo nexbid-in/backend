@@ -16,6 +16,10 @@ export interface WalletProps {
   updatedAt?: Date;
 }
 
+/**
+ * Financial ledger aggregate root managing unencumbered account balance,
+ * blocked margin collateral for pending/open orders, and trade settlements.
+ */
 export class Wallet {
   private constructor(private readonly props: {
     id: string;

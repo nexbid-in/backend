@@ -7,10 +7,19 @@ export interface IWalletRepository {
   findByUserId(userId: string): Promise<Wallet | null>;
   findOrCreateByUserId(userId: string): Promise<Wallet>;
   update(wallet: Wallet): Promise<void>;
+  /**
+   * Persists wallet balance mutations and audit ledger transactions atomically
+   * within a database transaction boundary to prevent financial drift or double-spending.
+   */
   saveWithTransaction(
     wallet: Wallet,
     transaction: WalletTransaction
   ): Promise<void>;
+
+  /**
+   * Persists top-up balance credit, audit ledger transaction, and payment order state
+   * atomically within a single database transaction boundary.
+   */
   saveTopupWithTransaction(
     wallet: Wallet,
     transaction: WalletTransaction,
