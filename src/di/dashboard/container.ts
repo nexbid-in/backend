@@ -7,6 +7,11 @@ import { env } from "../../infrastructure/config/env";
 import { GetDashboardOverviewUseCase } from "../../application/use-cases/dashboard/GetDashboardOverviewUseCase";
 import { DashboardController } from "../../presentation/http/controllers/dashboard/DashboardController";
 
+/**
+ * Composition root for User Dashboard aggregation.
+ *
+ * Joins user, wallet, position, and trade repositories with live market quote aggregators to serve dashboard summaries.
+ */
 const userRepository = new UserRepository();
 const walletRepository = new WalletRepository();
 const positionRepository = new PositionRepository();

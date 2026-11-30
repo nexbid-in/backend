@@ -14,6 +14,12 @@ import { GetHistoricalCandlesUseCase } from "../../application/use-cases/market/
 import { GetStockOverviewUseCase } from "../../application/use-cases/market/GetStockOverviewUseCase";
 import { MarketController } from "../../presentation/http/controllers/market/MarketController";
 
+/**
+ * Composition root for the Market Data domain.
+ *
+ * Configures the live exchange provider (`FyersMarketService`) or sandbox simulator (`MockMarketService`),
+ * symbol mapping registry, token refresh schedule, and market data query use cases.
+ */
 export const marketSymbolRegistry = new MarketSymbolRegistry();
 export const fyersAuthService: IBrokerAuthService = new FyersAuthService();
 export const fyersTokenRefreshCron = new FyersTokenRefreshCron(

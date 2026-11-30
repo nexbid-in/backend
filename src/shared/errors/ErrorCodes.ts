@@ -1,4 +1,7 @@
 
+/**
+ * Central registry of application domain error codes across auth, trading, wallet, and market boundaries.
+ */
 export const ErrorCodes = {
   INVALID_EMAIL: "INVALID_EMAIL",
   EMAIL_ALREADY_EXISTS: "EMAIL_ALREADY_EXISTS",

@@ -7,6 +7,11 @@ import { CloudinarySignatureService } from "../../infrastructure/services/cloudi
 import { PasswordHashService } from "../../infrastructure/services/hashing/PasswordHashService";
 import { UserController } from "../../presentation/http/controllers/user/UserController";
 
+/**
+ * Composition root for User Profile operations.
+ *
+ * Wires user persistence, Cloudinary upload signature generation, password update workflows, and `UserController`.
+ */
 const userRepository = new UserRepository();
 const getUserProfileUseCase = new GetUserProfileUseCase(userRepository);
 const updateUserProfileUseCase = new UpdateUserProfileUseCase(userRepository);

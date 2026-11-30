@@ -19,6 +19,12 @@ import { WalletController } from "../../presentation/http/controllers/wallet/Wal
 import { WalletTopupSettlementService } from "../../application/services/wallet/WalletTopupSettlementService";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
 
+/**
+ * Composition root for the Wallet and Payment domain.
+ *
+ * Wires wallet persistence repositories, Razorpay gateway adapters, top-up settlement services,
+ * background payment reconciliation cron, use cases, and `WalletController`.
+ */
 const walletRepository = new WalletRepository();
 const walletTransactionRepository = new WalletTransactionRepository();
 const paymentOrderRepository = new PaymentOrderRepository();

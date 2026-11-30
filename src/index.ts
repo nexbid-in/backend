@@ -19,6 +19,17 @@ import {
 } from "./di/trading/container";
 import { MarketWebSocketGateway } from "./infrastructure/websocket/MarketWebSocketGateway";
 
+/**
+ * Application entry point and server bootstrapping orchestrator.
+ *
+ * Coordinates initialization in deterministic sequence:
+ * 1. Establishes PostgreSQL (Prisma) and Redis connections.
+ * 2. Hydrates the in-memory `marketSymbolRegistry` from active database stocks.
+ * 3. Mounts the real-time `MarketWebSocketGateway` on the HTTP server.
+ * 4. Expires any stale day orders left pending from previous market sessions.
+ * 5. Hydrates resting limit orders and starts the virtual `OrderMatchingEngine`.
+ * 6. Binds the HTTP listener and starts all periodic background cron jobs.
+ */
 const startServer = async () => {
     try {
         const app = createApp();

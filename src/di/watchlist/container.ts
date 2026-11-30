@@ -7,6 +7,11 @@ import { RemoveFromWatchlistUseCase } from "../../application/use-cases/watchlis
 import { StockController } from "../../presentation/http/controllers/stock/StockController";
 import { WatchlistController } from "../../presentation/http/controllers/watchlist/WatchlistController";
 
+/**
+ * Composition root for Watchlists and Stock Discovery.
+ *
+ * Wires stock and watchlist repositories, discovery use cases, and respective controllers.
+ */
 const stockRepository = new StockRepository();
 const watchlistRepository = new WatchlistRepository();
 

@@ -24,6 +24,12 @@ import { DeleteStockUseCase } from "../../application/use-cases/admin/DeleteStoc
 import { VerifyStockSymbolUseCase } from "../../application/use-cases/admin/VerifyStockSymbolUseCase";
 import { AdminStockController } from "../../presentation/http/controllers/admin/AdminStockController";
 
+/**
+ * Composition root for the Administrative domain.
+ *
+ * Wires administrative query repositories, order cancellation workflows, stock catalog management,
+ * and admin HTTP controllers.
+ */
 const userRepository = new UserRepository();
 const getUsersUseCase = new GetUsersUseCase(userRepository);
 const updateUserStatusUseCase = new UpdateUserStatusUseCase(userRepository);

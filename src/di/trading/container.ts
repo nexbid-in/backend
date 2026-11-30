@@ -34,6 +34,12 @@ import { OrderController } from "../../presentation/http/controllers/trading/Ord
 import { PortfolioController } from "../../presentation/http/controllers/trading/PortfolioController";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
 
+/**
+ * Composition root for the Trading domain.
+ *
+ * Wires persistence repositories, margin and settlement domain services,
+ * in-memory order matching engine, scheduled trading cron jobs, use cases, and controllers.
+ */
 export const orderRepository = new OrderRepository();
 export const positionRepository = new PositionRepository();
 export const tradeRepository = new TradeRepository();

@@ -27,6 +27,12 @@ import { GoogleAuthUseCase } from "../../application/use-cases/auth/GoogleAuthUs
 import { AuthController } from "../../presentation/http/controllers/auth/AuthController";
 import { createAuthMiddleware } from "../../presentation/http/middlewares/authMiddleware";
 
+/**
+ * Composition root for the Authentication and Identity domain.
+ *
+ * Wires user persistence, cryptographic hashing, JWT token services, Redis OTP sessions,
+ * Google OAuth, authentication use cases, `AuthController`, and `authMiddleware`.
+ */
 const userRepository = new UserRepository();
 const redisOtpSessionService = new RedisOtpSessionService();
 const otpService = new OtpService();
