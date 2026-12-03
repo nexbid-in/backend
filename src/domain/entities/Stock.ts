@@ -43,6 +43,11 @@ export class Stock {
     }
   ) {}
 
+  /**
+   * Factory method creating a `Stock` entity while enforcing core domain invariants:
+   * - Market indices (`INDEX`) are never tradable.
+   * - Inactive instruments (`isActive === false`) cannot be tradable.
+   */
   static create(props: StockProps): Stock {
     if (!props.symbol || !props.name) {
       throw new AppError(ErrorCodes.VALIDATION_FAILED);
@@ -50,6 +55,11 @@ export class Stock {
 
     const id = props.id ?? crypto.randomUUID();
     const type = props.type ?? InstrumentType.EQUITY;
+    const isActive = props.isActive ?? true;
+    const isTradable =
+      type === InstrumentType.INDEX || !isActive
+        ? false
+        : (props.isTradable ?? true);
 
     return new Stock({
       id,
@@ -59,8 +69,8 @@ export class Stock {
       sector: props.sector ?? null,
       type,
       feedSymbol: props.feedSymbol ? props.feedSymbol.toUpperCase().trim() : null,
-      isActive: props.isActive ?? true,
-      isTradable: type === InstrumentType.INDEX ? false : (props.isTradable ?? true),
+      isActive,
+      isTradable,
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),
     });
@@ -78,16 +88,41 @@ export class Stock {
   get createdAt(): Date { return this.props.createdAt; }
   get updatedAt(): Date { return this.props.updatedAt; }
 
+  /**
+   * Updates the instrument's catalog visibility (`isActive`) and trading eligibility (`isTradable`).
+   *
+   * Coupled state invariants:
+   * - `INDEX` instruments cannot be marked tradable (`INDEX_CANNOT_BE_TRADABLE`).
+   * - Deactivating an instrument (`isActive = false`) automatically sets `isTradable = false`.
+   * - Activating an `EQUITY` instrument (`isActive = true`) automatically sets `isTradable = true`
+   *   unless `isTradable` is explicitly provided as `false`.
+   * - `isTradable` cannot be enabled while `isActive` remains `false`.
+   */
   updateStatus(isActive?: boolean, isTradable?: boolean): void {
     if (this.props.type === InstrumentType.INDEX && isTradable === true) {
       throw new AppError(ErrorCodes.INDEX_CANNOT_BE_TRADABLE);
     }
+
     if (isActive !== undefined) {
       this.props.isActive = isActive;
+
+      if (!isActive) {
+        this.props.isTradable = false;
+      } else if (
+        this.props.type === InstrumentType.EQUITY &&
+        isTradable === undefined
+      ) {
+        this.props.isTradable = true;
+      }
     }
+
     if (isTradable !== undefined) {
-      this.props.isTradable = this.props.type === InstrumentType.INDEX ? false : isTradable;
+      this.props.isTradable =
+        this.props.type === InstrumentType.INDEX || !this.props.isActive
+          ? false
+          : isTradable;
     }
+
     this.props.updatedAt = new Date();
   }
 

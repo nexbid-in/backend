@@ -94,6 +94,21 @@ export class OrderRepository
     }
   }
 
+  async findPendingOrdersByStockId(stockId: string): Promise<Order[]> {
+    try {
+      const raw = await prisma.order.findMany({
+        where: {
+          stockId,
+          status: OrderStatus.PENDING,
+        },
+        orderBy: { createdAt: "asc" },
+      });
+      return raw.map((r) => OrderPersistenceMapper.toDomain(r));
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
   async findPendingAmoOrders(): Promise<Order[]> {
     try {
       const raw = await prisma.order.findMany({

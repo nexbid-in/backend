@@ -26,9 +26,11 @@ export class TradeValidationService {
   ): Promise<Stock> {
     const stock =
       existingStock ?? (await this.stockRepo.findBySymbol(cleanSymbol));
-    if (!stock || !stock.isActive) {
+    if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
+    // Trading eligibility relies solely on `isTradable`; Stock domain invariants ensure
+    // inactive instruments (`isActive === false`) always have `isTradable === false`.
     if (!stock.isTradable) {
       throw new AppError(ErrorCodes.STOCK_NOT_TRADABLE);
     }

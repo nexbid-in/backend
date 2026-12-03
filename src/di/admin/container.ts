@@ -23,6 +23,7 @@ import { UpdateStockUseCase } from "../../application/use-cases/admin/UpdateStoc
 import { DeleteStockUseCase } from "../../application/use-cases/admin/DeleteStockUseCase";
 import { VerifyStockSymbolUseCase } from "../../application/use-cases/admin/VerifyStockSymbolUseCase";
 import { AdminStockController } from "../../presentation/http/controllers/admin/AdminStockController";
+import { logger } from "../../infrastructure/logging/logger";
 
 /**
  * Composition root for the Administrative domain.
@@ -68,7 +69,12 @@ const createStockUseCase = new CreateStockUseCase(
   stockFeedVerificationService,
   marketSymbolRegistry
 );
-const updateStockStatusUseCase = new UpdateStockStatusUseCase(stockRepository);
+const updateStockStatusUseCase = new UpdateStockStatusUseCase(
+  stockRepository,
+  orderRepository,
+  orderCancellationService,
+  logger
+);
 const updateStockUseCase = new UpdateStockUseCase(
   stockRepository,
   stockFeedVerificationService,

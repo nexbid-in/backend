@@ -148,8 +148,10 @@ export const autoSquareOffCron = new AutoSquareOffCron(
 
 export const amoDispatchCron = new AmoDispatchCron(
   orderRepository,
+  stockRepository,
   orderPricingService,
-  orderMatchingEngine
+  orderMatchingEngine,
+  orderCancellationService
 );
 
 export const eodOrderExpiryCron = new EodOrderExpiryCron(

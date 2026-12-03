@@ -18,7 +18,8 @@ import { TradeValidationService } from "../../services/trading/TradeValidationSe
  * Orchestrates order validation, reference price resolution, wallet margin hold,
  * and dispatching to the order matching engine or limit order book.
  * 
- * @throws {STOCK_NOT_FOUND} If the instrument does not exist or is marked inactive.
+ * @throws {STOCK_NOT_FOUND} If the instrument does not exist in the directory.
+ * @throws {STOCK_NOT_TRADABLE} If the instrument is not eligible for trading (`isTradable === false`).
  * @throws {MARKET_CLOSED} If trading outside regular exchange operating hours (when enforceMarketHours is enabled).
  * @throws {MIS_NOT_ALLOWED} If placing an intraday MIS order past the 15:20 IST cutoff.
  * @throws {INSUFFICIENT_FUNDS} If user available wallet collateral is less than required margin.
@@ -44,7 +45,7 @@ export class PlaceOrderUseCase implements IPlaceOrderUseCase {
     );
 
     const stock = await this.stockRepo.findBySymbol(cleanSymbol);
-    if (!stock || !stock.isActive) {
+    if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
 
