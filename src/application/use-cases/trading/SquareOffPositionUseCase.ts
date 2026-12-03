@@ -46,9 +46,9 @@ export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
     }
 
     const marketStatus = MarketHoursService.getMarketStatus(
-      this.enforceMarketHours
+      dto.forceImmediate ? false : this.enforceMarketHours
     );
-    const isAmo = this.enforceMarketHours ? !marketStatus.isOpen : false;
+    const isAmo = marketStatus.enforceMarketHours ? !marketStatus.isOpen : false;
     const opposingSide =
       position.side === PositionSide.LONG ? OrderSide.SELL : OrderSide.BUY;
 

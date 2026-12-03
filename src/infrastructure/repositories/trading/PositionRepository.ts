@@ -66,9 +66,18 @@ export class PositionRepository
   }
 
   async findAllOpenMisPositions(): Promise<Position[]> {
+    return this.findOpenMisPositions();
+  }
+
+  async findOpenMisPositionsByStockId(stockId: string): Promise<Position[]> {
+    return this.findOpenMisPositions(stockId);
+  }
+
+  private async findOpenMisPositions(stockId?: string): Promise<Position[]> {
     try {
       const raw = await prisma.position.findMany({
         where: {
+          ...(stockId ? { stockId } : {}),
           productType: ProductType.MIS,
           side: { not: PositionSide.CLOSED },
           quantity: { gt: 0 },

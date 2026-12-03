@@ -7,6 +7,8 @@ import { UpdateUserStatusUseCase } from "../../application/use-cases/admin/Updat
 import {
   orderRepository,
   orderCancellationService,
+  positionRepository,
+  squareOffPositionUseCase,
   stockRepository,
 } from "../trading/container";
 import { marketDataService, marketSymbolRegistry } from "../market/container";
@@ -72,7 +74,9 @@ const createStockUseCase = new CreateStockUseCase(
 const updateStockStatusUseCase = new UpdateStockStatusUseCase(
   stockRepository,
   orderRepository,
+  positionRepository,
   orderCancellationService,
+  squareOffPositionUseCase,
   logger
 );
 const updateStockUseCase = new UpdateStockUseCase(

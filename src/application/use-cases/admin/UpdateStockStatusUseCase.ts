@@ -1,5 +1,6 @@
 import { IStockRepository } from "../../../domain/repositories/stock/IStockRepository";
 import { IOrderRepository } from "../../../domain/repositories/trading/IOrderRepository";
+import { IPositionRepository } from "../../../domain/repositories/trading/IPositionRepository";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import {
@@ -8,15 +9,18 @@ import {
 } from "../../dto/admin/AdminStockDTOs";
 import { ILogger } from "../../interface/services/ILogger";
 import { IUpdateStockStatusUseCase } from "../../interface/use-cases/admin/IUpdateStockStatusUseCase";
+import { ISquareOffPositionUseCase } from "../../interface/use-cases/trading/ISquareOffPositionUseCase";
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 import { OrderCancellationService } from "../../services/trading/OrderCancellationService";
 
 /**
  * Updates an instrument's active listing and trading permissions.
  *
- * Enforces coupled domain invariants on `Stock` and automatically cancels
- * all pending Limit/AMO orders (releasing blocked margin and clearing the matching book)
- * whenever an instrument transitions from tradable to non-tradable.
+ * Enforces coupled domain invariants on `Stock`, and whenever an instrument transitions
+ * from tradable to non-tradable:
+ * 1. Cancels all pending Limit/AMO orders (releasing blocked margin and clearing the matching book).
+ * 2. Immediately squares off all open intraday (MIS) positions to prevent stranded leveraged margin
+ *    (delivery CNC holdings remain untouched).
  * 
  * @throws {STOCK_NOT_FOUND} If instrument is not found.
  * @throws {INDEX_CANNOT_BE_TRADABLE} If attempting to mark an `INDEX` instrument as tradable.
@@ -25,7 +29,9 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
   constructor(
     private readonly stockRepo: IStockRepository,
     private readonly orderRepo: IOrderRepository,
+    private readonly positionRepo: IPositionRepository,
     private readonly orderCancellationService: OrderCancellationService,
+    private readonly squareOffUseCase: ISquareOffPositionUseCase,
     private readonly logger: ILogger
   ) {}
 
@@ -44,6 +50,10 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
         updated.id,
         updated.symbol,
         updated.isActive
+      );
+      await this.squareOffOpenMisPositionsForInstrument(
+        updated.id,
+        updated.symbol
       );
     }
 
@@ -82,6 +92,39 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     this.logger.info(
       { stockId, symbol, totalPending: pendingOrders.length, cancelledCount },
       "Processed pending order cancellations after instrument trading disablement"
+    );
+  }
+
+  private async squareOffOpenMisPositionsForInstrument(
+    stockId: string,
+    symbol: string
+  ): Promise<void> {
+    const openMisPositions =
+      await this.positionRepo.findOpenMisPositionsByStockId(stockId);
+    if (openMisPositions.length === 0) {
+      return;
+    }
+
+    let squaredOffCount = 0;
+    for (const position of openMisPositions) {
+      try {
+        await this.squareOffUseCase.execute({
+          userId: position.userId,
+          positionId: position.id,
+          forceImmediate: true,
+        });
+        squaredOffCount++;
+      } catch (err) {
+        this.logger.error(
+          { err, positionId: position.id, userId: position.userId, symbol },
+          "Failed to auto-square-off open MIS position after instrument trading halt"
+        );
+      }
+    }
+
+    this.logger.info(
+      { stockId, symbol, totalOpenMis: openMisPositions.length, squaredOffCount },
+      "Processed open MIS position square-offs after instrument trading disablement"
     );
   }
 }

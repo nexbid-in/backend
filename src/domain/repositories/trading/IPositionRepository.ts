@@ -9,6 +9,11 @@ export interface IPositionRepository {
    * invoked during the scheduled 15:20 IST auto-square-off procedure prior to market close.
    */
   findAllOpenMisPositions(): Promise<Position[]>;
+  /**
+   * Retrieves all open intraday (MIS) positions for a specific instrument,
+   * invoked when an instrument is deactivated or halted for trading.
+   */
+  findOpenMisPositionsByStockId(stockId: string): Promise<Position[]>;
   save(position: Position): Promise<Position>;
   update(position: Position): Promise<Position>;
 }
