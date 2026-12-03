@@ -43,7 +43,12 @@ export class FailTopupPaymentUseCase implements IFailTopupPaymentUseCase {
       };
     }
 
-    paymentOrder.markAsFailed(data.paymentId);
+    const auditRemark =
+      data.reason && data.reason.trim() !== ""
+        ? data.reason.trim()
+        : "Payment cancelled or failed during checkout";
+
+    paymentOrder.markAsFailed(data.paymentId, auditRemark);
     await this._paymentOrderRepo.save(paymentOrder);
 
     this._logger.info(

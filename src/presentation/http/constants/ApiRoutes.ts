@@ -36,6 +36,11 @@ export const ApiRoutes = {
     UPDATE_STOCK_STATUS: "/stocks/:stockId/status",
     UPDATE_STOCK: "/stocks/:stockId",
     DELETE_STOCK: "/stocks/:stockId",
+    FUNDS_METRICS: "/funds/metrics",
+    FUNDS_PAYMENTS: "/funds/payments",
+    RECONCILE_PAYMENT: "/funds/payments/:paymentOrderId/reconcile",
+    FUNDS_WALLETS: "/funds/wallets",
+    UPDATE_WALLET_STATUS: "/funds/wallets/:userId/status",
   },
 
   WALLET: {

@@ -123,6 +123,7 @@ model PaymentOrder {
   realAmount    Decimal       @db.Decimal(12, 2)
   virtualAmount Decimal       @db.Decimal(15, 2)
   status        PaymentStatus @default(PENDING)
+  auditRemark   String?
 
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt

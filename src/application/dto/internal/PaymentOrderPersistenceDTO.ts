@@ -9,6 +9,7 @@ export type PaymentOrderPersistenceDTO = {
   realAmount: DecimalLike;
   virtualAmount: DecimalLike;
   status: PaymentStatus;
+  auditRemark?: string | null;
   createdAt: Date;
   updatedAt: Date;
 };

@@ -3,6 +3,7 @@ import {
   adminUserController,
   adminOrderController,
   adminStockController,
+  adminFundsController,
 } from "../../../../di/admin/container";
 import { requireRole } from "../../middlewares/roleMiddleware";
 import { authMiddleware } from "../../../../di/auth/container";
@@ -95,6 +96,41 @@ router.delete(
   authMiddleware,
   requireRole(["ADMIN"]),
   adminStockController.deleteStock.bind(adminStockController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.FUNDS_METRICS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.getMetrics.bind(adminFundsController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.FUNDS_PAYMENTS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.getPaymentOrders.bind(adminFundsController)
+);
+
+router.post(
+  ApiRoutes.ADMIN.RECONCILE_PAYMENT,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.reconcilePaymentOrder.bind(adminFundsController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.FUNDS_WALLETS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.getWallets.bind(adminFundsController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.UPDATE_WALLET_STATUS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.updateWalletStatus.bind(adminFundsController)
 );
 
 export default router;

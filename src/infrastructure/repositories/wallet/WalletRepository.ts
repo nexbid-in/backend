@@ -136,6 +136,7 @@ export class WalletRepository implements IWalletRepository {
           data: {
             paymentId: orderData.paymentId,
             status: orderData.status,
+            auditRemark: orderData.auditRemark ?? null,
             updatedAt: orderData.updatedAt,
           },
         });

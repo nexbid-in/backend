@@ -17,6 +17,7 @@ export interface PaymentOrderProps {
   realAmount: number;    
   virtualAmount: number; 
   status?: PaymentStatus;
+  auditRemark?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -34,6 +35,7 @@ export class PaymentOrder {
     realAmount: number;
     virtualAmount: number;
     status: PaymentStatus;
+    auditRemark: string | null;
     createdAt: Date;
     updatedAt: Date;
   }) {}
@@ -54,6 +56,7 @@ export class PaymentOrder {
       realAmount: props.realAmount,
       virtualAmount: props.virtualAmount,
       status: props.status ?? PaymentStatus.PENDING,
+      auditRemark: props.auditRemark ?? null,
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),
     });
@@ -66,25 +69,30 @@ export class PaymentOrder {
   get realAmount(): number { return this.props.realAmount; }
   get virtualAmount(): number { return this.props.virtualAmount; }
   get status(): PaymentStatus { return this.props.status; }
+  get auditRemark(): string | null { return this.props.auditRemark; }
   get createdAt(): Date { return this.props.createdAt; }
   get updatedAt(): Date { return this.props.updatedAt; }
 
-  public markAsSuccess(paymentId: string): void {
+  public markAsSuccess(paymentId: string, auditRemark?: string | null): void {
     if (this.props.status === PaymentStatus.SUCCESS) {
       throw new AppError(ErrorCodes.VALIDATION_FAILED); 
     }
     this.props.status = PaymentStatus.SUCCESS;
     this.props.paymentId = paymentId;
+    this.props.auditRemark = auditRemark ?? "Credited to margin";
     this.props.updatedAt = new Date();
   }
 
-  public markAsFailed(paymentId?: string | null): void {
+  public markAsFailed(paymentId?: string | null, auditRemark?: string | null): void {
     if (this.props.status === PaymentStatus.SUCCESS) {
       throw new AppError(ErrorCodes.VALIDATION_FAILED);
     }
     this.props.status = PaymentStatus.FAILED;
     if (paymentId) {
       this.props.paymentId = paymentId;
+    }
+    if (auditRemark !== undefined) {
+      this.props.auditRemark = auditRemark;
     }
     this.props.updatedAt = new Date();
   }

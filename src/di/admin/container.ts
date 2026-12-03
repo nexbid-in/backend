@@ -22,6 +22,8 @@ import { GetAdminOrderDetailsUseCase } from "../../application/use-cases/admin/G
 import { AdminCancelOrderUseCase } from "../../application/use-cases/admin/AdminCancelOrderUseCase";
 import { AdminOrderController } from "../../presentation/http/controllers/admin/AdminOrderController";
 import { StockFeedVerificationService } from "../../application/services/admin/StockFeedVerificationService";
+import { StockLifecycleCleanupService } from "../../application/services/admin/StockLifecycleCleanupService";
+import { StockPriceSnapshotService } from "../../application/services/admin/StockPriceSnapshotService";
 import { GetAdminStocksUseCase } from "../../application/use-cases/admin/GetAdminStocksUseCase";
 import { CreateStockUseCase } from "../../application/use-cases/admin/CreateStockUseCase";
 import { UpdateStockStatusUseCase } from "../../application/use-cases/admin/UpdateStockStatusUseCase";
@@ -29,6 +31,19 @@ import { UpdateStockUseCase } from "../../application/use-cases/admin/UpdateStoc
 import { DeleteStockUseCase } from "../../application/use-cases/admin/DeleteStockUseCase";
 import { VerifyStockSymbolUseCase } from "../../application/use-cases/admin/VerifyStockSymbolUseCase";
 import { AdminStockController } from "../../presentation/http/controllers/admin/AdminStockController";
+import { AdminFundsQueryRepository } from "../../infrastructure/repositories/admin/AdminFundsQueryRepository";
+import { GetAdminFundsMetricsUseCase } from "../../application/use-cases/admin/GetAdminFundsMetricsUseCase";
+import { GetAdminPaymentOrdersUseCase } from "../../application/use-cases/admin/GetAdminPaymentOrdersUseCase";
+import { ReconcileAdminPaymentOrderUseCase } from "../../application/use-cases/admin/ReconcileAdminPaymentOrderUseCase";
+import { GetAdminWalletsUseCase } from "../../application/use-cases/admin/GetAdminWalletsUseCase";
+import { UpdateAdminWalletStatusUseCase } from "../../application/use-cases/admin/UpdateAdminWalletStatusUseCase";
+import { AdminFundsController } from "../../presentation/http/controllers/admin/AdminFundsController";
+import {
+  paymentGatewayService,
+  paymentOrderRepository,
+  walletRepository,
+  walletTopupSettlementService,
+} from "../wallet/container";
 import { env } from "../../infrastructure/config/env";
 import { logger } from "../../infrastructure/logging/logger";
 import { watchlistRepository } from "../watchlist/container";
@@ -41,7 +56,10 @@ import { watchlistRepository } from "../watchlist/container";
  */
 const userRepository = new UserRepository();
 const getUsersUseCase = new GetUsersUseCase(userRepository);
-const updateUserStatusUseCase = new UpdateUserStatusUseCase(userRepository);
+const updateUserStatusUseCase = new UpdateUserStatusUseCase(
+  userRepository,
+  walletRepository
+);
 
 export const adminUserController = new AdminUserController(
   getUsersUseCase,
@@ -77,17 +95,24 @@ const createStockUseCase = new CreateStockUseCase(
   stockFeedVerificationService,
   marketSymbolRegistry
 );
-const updateStockStatusUseCase = new UpdateStockStatusUseCase(
-  stockRepository,
+const stockPriceSnapshotService = new StockPriceSnapshotService(
+  marketDataService,
+  marketDataService,
+  logger
+);
+const stockLifecycleCleanupService = new StockLifecycleCleanupService(
   orderRepository,
   positionRepository,
   watchlistRepository,
   orderCancellationService,
   squareOffPositionUseCase,
+  logger
+);
+const updateStockStatusUseCase = new UpdateStockStatusUseCase(
+  stockRepository,
+  stockPriceSnapshotService,
+  stockLifecycleCleanupService,
   instrumentStatusBroadcaster,
-  marketDataService,
-  marketDataService,
-  logger,
   env.ENFORCE_MARKET_HOURS
 );
 const updateStockUseCase = new UpdateStockUseCase(
@@ -110,4 +135,33 @@ export const adminStockController = new AdminStockController(
   updateStockUseCase,
   deleteStockUseCase,
   verifyStockSymbolUseCase
+);
+
+const adminFundsQueryRepository = new AdminFundsQueryRepository();
+const getAdminFundsMetricsUseCase = new GetAdminFundsMetricsUseCase(
+  adminFundsQueryRepository
+);
+const getAdminPaymentOrdersUseCase = new GetAdminPaymentOrdersUseCase(
+  adminFundsQueryRepository
+);
+const reconcileAdminPaymentOrderUseCase = new ReconcileAdminPaymentOrderUseCase(
+  paymentOrderRepository,
+  walletRepository,
+  paymentGatewayService,
+  walletTopupSettlementService,
+  logger
+);
+const getAdminWalletsUseCase = new GetAdminWalletsUseCase(
+  adminFundsQueryRepository
+);
+const updateAdminWalletStatusUseCase = new UpdateAdminWalletStatusUseCase(
+  walletRepository
+);
+
+export const adminFundsController = new AdminFundsController(
+  getAdminFundsMetricsUseCase,
+  getAdminPaymentOrdersUseCase,
+  reconcileAdminPaymentOrderUseCase,
+  getAdminWalletsUseCase,
+  updateAdminWalletStatusUseCase
 );

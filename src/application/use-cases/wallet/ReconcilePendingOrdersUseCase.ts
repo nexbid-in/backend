@@ -78,7 +78,10 @@ export class ReconcilePendingOrdersUseCase
       }
 
       const lastFailedPayment = payments.find((p) => p.status === "failed");
-      order.markAsFailed(lastFailedPayment?.id);
+      const remark = lastFailedPayment
+        ? "Gateway reported payment failure"
+        : "Abandoned pending payment expired";
+      order.markAsFailed(lastFailedPayment?.id, remark);
       await this._paymentOrderRepo.save(order);
 
       this._logger.info(
