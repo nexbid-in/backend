@@ -4,6 +4,7 @@ import { PaymentOrderRepository } from "../../infrastructure/repositories/paymen
 import { UserRepository } from "../../infrastructure/repositories/user/UserRepository";
 import { RazorpayService } from "../../infrastructure/services/payment/RazorpayService";
 import { env } from "../../infrastructure/config/env";
+import { logger } from "../../infrastructure/logging/logger";
 
 import { GetWalletOverviewUseCase } from "../../application/use-cases/wallet/GetWalletOverviewUseCase";
 import { GetWalletStatementUseCase } from "../../application/use-cases/wallet/GetWalletStatementUseCase";
@@ -18,6 +19,12 @@ import { WalletController } from "../../presentation/http/controllers/wallet/Wal
 import { WalletTopupSettlementService } from "../../application/services/wallet/WalletTopupSettlementService";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
 
+/**
+ * Composition root for the Wallet and Payment domain.
+ *
+ * Wires wallet persistence repositories, Razorpay gateway adapters, top-up settlement services,
+ * background payment reconciliation cron, use cases, and `WalletController`.
+ */
 const walletRepository = new WalletRepository();
 const walletTransactionRepository = new WalletTransactionRepository();
 const paymentOrderRepository = new PaymentOrderRepository();
@@ -60,7 +67,8 @@ const verifyTopupPaymentUseCase = new VerifyTopupPaymentUseCase(
 );
 
 const failTopupPaymentUseCase = new FailTopupPaymentUseCase(
-  paymentOrderRepository
+  paymentOrderRepository,
+  logger
 );
 
 const getTopupHistoryUseCase = new GetTopupHistoryUseCase(
@@ -72,7 +80,8 @@ const reconcilePendingOrdersUseCase = new ReconcilePendingOrdersUseCase(
   paymentOrderRepository,
   walletRepository,
   paymentGatewayService,
-  walletTopupSettlementService
+  walletTopupSettlementService,
+  logger
 );
 
 export const paymentReconciliationCron = new PaymentReconciliationCron(

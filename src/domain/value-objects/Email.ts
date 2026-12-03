@@ -1,6 +1,9 @@
 import { AppError } from "../../shared/errors/AppError";
 import { ErrorCodes } from "../../shared/errors/ErrorCodes";
 
+/**
+ * Immutable value object enforcing valid RFC-compliant email syntax.
+ */
 export class Email {
   private constructor(
     private readonly value: string

@@ -30,6 +30,10 @@ export interface PositionProps {
   updatedAt?: Date;
 }
 
+/**
+ * Position aggregate root tracking net open inventory, weighted average execution price,
+ * and real-time Mark-to-Market (MTM) valuation for LONG and SHORT exposure.
+ */
 export class Position {
   private constructor(
     private readonly props: {

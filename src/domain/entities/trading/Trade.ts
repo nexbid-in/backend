@@ -20,6 +20,10 @@ export interface TradeProps {
   executedAt?: Date;
 }
 
+/**
+ * Immutable entity representing an executed transaction execution fill.
+ * Records the exact execution price, fill quantity, and itemized statutory charges.
+ */
 export class Trade {
   private constructor(
     private readonly props: {

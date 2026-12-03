@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Request validation schemas for stock search and user watchlist management.
+ */
 export const searchStocksQuerySchema = z.object({
   q: z.string().trim().optional(),
   type: z

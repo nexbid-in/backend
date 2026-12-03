@@ -12,6 +12,14 @@ import { PaymentOrder, PaymentStatus } from "../../../domain/entities/PaymentOrd
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Initiates a fiat wallet top-up order with the payment gateway (Razorpay),
+ * calculating virtual currency conversion at configured exchange rates.
+ * 
+ * @throws {NOT_FOUND} If the user profile does not exist.
+ * @throws {ACCOUNT_BLOCKED} If the user account is suspended.
+ * @throws {WALLET_FROZEN} If the wallet account is frozen or suspended.
+ */
 export class CreateTopupOrderUseCase implements ICreateTopupOrderUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,

@@ -5,6 +5,9 @@ import { ApiResponse } from "../../utils/ApiResponse";
 import { HttpStatus } from "../../constants/HttpStatus";
 import { SuccessMessages } from "../../constants/SuccessMessages";
 
+/**
+ * HTTP controller handling public stock search and instrument discovery queries.
+ */
 export class StockController {
   constructor(private readonly _searchStocks: ISearchStocksUseCase) {}
 

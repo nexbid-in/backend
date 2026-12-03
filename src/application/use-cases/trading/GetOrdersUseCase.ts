@@ -4,6 +4,9 @@ import { OrderResponseMapper } from "../../mapper/trading/OrderResponseMapper";
 import { GetOrdersRequestDTO, OrderResponseDTO } from "../../dto/trading/OrderDTOs";
 import { IGetOrdersUseCase } from "../../interface/use-cases/trading/IGetOrdersUseCase";
 
+/**
+ * Retrieves the user's order history, filtered by session scope (current session or all-time) and status.
+ */
 export class GetOrdersUseCase implements IGetOrdersUseCase {
   constructor(private readonly orderRepo: IOrderRepository) {}
 

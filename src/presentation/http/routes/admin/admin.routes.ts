@@ -8,6 +8,9 @@ import { requireRole } from "../../middlewares/roleMiddleware";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * Administrative API routes guarded by authentication and `ADMIN` role-based access control.
+ */
 const router = express.Router();
 
 router.get(

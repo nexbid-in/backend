@@ -3,6 +3,9 @@ import { portfolioController } from "../../../../di/trading/container";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * Portfolio positions, holdings, P&L statements, tradebook, and manual square-off routes guarded by authentication.
+ */
 const router = Router();
 
 router.get(

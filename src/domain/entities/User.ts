@@ -35,6 +35,9 @@ type UserState = {
   lastActiveAt: Date | null;
 };
 
+/**
+ * User aggregate root representing an authenticated platform trader or administrative operator.
+ */
 export class User {
   private constructor(private readonly props: UserState) { }
 

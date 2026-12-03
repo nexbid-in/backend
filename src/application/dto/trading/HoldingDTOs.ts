@@ -13,6 +13,8 @@ export interface HoldingItemDTO {
   dayPnL: number;
   isBoughtToday: boolean;
   isExited?: boolean;
+  isActive: boolean;
+  isTradable: boolean;
 }
 
 export interface HoldingsSummaryDTO {

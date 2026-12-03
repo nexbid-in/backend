@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { OrderSide, OrderType, ProductType, OrderStatus } from "../../../domain/entities/trading/Order";
 
+/**
+ * Request validation schemas for trading orders, portfolio positions, and tradebook queries.
+ */
 export const placeOrderSchema = z
   .object({
     symbol: z.string().trim().min(1, "Stock symbol is required"),

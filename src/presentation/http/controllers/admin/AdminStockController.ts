@@ -17,6 +17,9 @@ import {
   verifyStockSchema,
 } from "../../validators/AdminStockValidator";
 
+/**
+ * HTTP controller handling administrative stock catalog maintenance, status toggles, and live symbol verification.
+ */
 export class AdminStockController {
   constructor(
     private readonly getAdminStocksUseCase: IGetAdminStocksUseCase,

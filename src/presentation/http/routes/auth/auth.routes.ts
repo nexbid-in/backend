@@ -2,6 +2,9 @@ import express from "express";
 import { authController, authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * Authentication and session management API routes.
+ */
 const router = express.Router();
 
 router.post(

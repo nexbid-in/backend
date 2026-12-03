@@ -3,14 +3,24 @@ import { PositionRepository } from "../../infrastructure/repositories/trading/Po
 import { TradeRepository } from "../../infrastructure/repositories/trading/TradeRepository";
 import { WalletRepository } from "../../infrastructure/repositories/wallet/WalletRepository";
 import { StockRepository } from "../../infrastructure/repositories/stock/StockRepository";
-import { marketDataService } from "../market/container";
+import { marketDataService, marketQuoteBatchService } from "../market/container";
 import { OrderMatchingEngine } from "../../infrastructure/external/trading/OrderMatchingEngine";
+import { MarginCalculatorService } from "../../application/services/trading/MarginCalculatorService";
+import { PositionFillService } from "../../application/services/trading/PositionFillService";
+import { OrderWalletSettlementService } from "../../application/services/trading/OrderWalletSettlementService";
+import { OrderTradeExecutionService } from "../../application/services/trading/OrderTradeExecutionService";
 import { TradeValidationService } from "../../application/services/trading/TradeValidationService";
 import { OrderPricingService } from "../../application/services/trading/OrderPricingService";
 import { OrderMarginService } from "../../application/services/trading/OrderMarginService";
 import { OrderExecutionService } from "../../application/services/trading/OrderExecutionService";
+import { OrderRejectionService } from "../../application/services/trading/OrderRejectionService";
+import { OrderCancellationService } from "../../application/services/trading/OrderCancellationService";
+import { env } from "../../infrastructure/config/env";
+import { logger } from "../../infrastructure/logging/logger";
+import { HttpErrorMap } from "../../presentation/http/constants/HttpErrorMap";
 import { PlaceOrderUseCase } from "../../application/use-cases/trading/PlaceOrderUseCase";
 import { GetOrdersUseCase } from "../../application/use-cases/trading/GetOrdersUseCase";
+import { GetMarketStatusUseCase } from "../../application/use-cases/trading/GetMarketStatusUseCase";
 import { CancelOrderUseCase } from "../../application/use-cases/trading/CancelOrderUseCase";
 import { GetPositionsUseCase } from "../../application/use-cases/trading/GetPositionsUseCase";
 import { GetHoldingsUseCase } from "../../application/use-cases/trading/GetHoldingsUseCase";
@@ -24,6 +34,12 @@ import { OrderController } from "../../presentation/http/controllers/trading/Ord
 import { PortfolioController } from "../../presentation/http/controllers/trading/PortfolioController";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
 
+/**
+ * Composition root for the Trading domain.
+ *
+ * Wires persistence repositories, margin and settlement domain services,
+ * in-memory order matching engine, scheduled trading cron jobs, use cases, and controllers.
+ */
 export const orderRepository = new OrderRepository();
 export const positionRepository = new PositionRepository();
 export const tradeRepository = new TradeRepository();
@@ -31,12 +47,28 @@ export const walletRepository = new WalletRepository();
 export const stockRepository = new StockRepository();
 export const idGenerator = new BusinessIdGenerator();
 
+export const marginCalculatorService = new MarginCalculatorService();
+export const positionFillService = new PositionFillService(
+  positionRepository,
+  marginCalculatorService
+);
+export const orderWalletSettlementService = new OrderWalletSettlementService(
+  walletRepository,
+  marginCalculatorService
+);
+export const orderTradeExecutionService = new OrderTradeExecutionService(
+  orderRepository,
+  tradeRepository,
+  positionFillService,
+  orderWalletSettlementService,
+  logger
+);
+
 export const orderMatchingEngine = new OrderMatchingEngine(
   orderRepository,
-  positionRepository,
-  tradeRepository,
-  walletRepository,
-  marketDataService
+  marketDataService,
+  orderTradeExecutionService,
+  logger
 );
 
 export const tradeValidationService = new TradeValidationService(
@@ -50,12 +82,22 @@ export const orderPricingService = new OrderPricingService(
 
 export const orderMarginService = new OrderMarginService(
   positionRepository,
-  walletRepository
+  walletRepository,
+  marginCalculatorService
 );
 
 export const orderExecutionService = new OrderExecutionService(
   orderMatchingEngine,
   marketDataService
+);
+
+export const orderRejectionService = new OrderRejectionService(
+  orderRepository,
+  orderMarginService,
+  idGenerator,
+  {
+    resolve: (code) => HttpErrorMap[code]?.message,
+  }
 );
 
 export const placeOrderUseCase = new PlaceOrderUseCase(
@@ -65,30 +107,39 @@ export const placeOrderUseCase = new PlaceOrderUseCase(
   orderPricingService,
   orderMarginService,
   orderExecutionService,
-  idGenerator
+  orderRejectionService,
+  idGenerator,
+  env.ENFORCE_MARKET_HOURS
 );
 
 export const getOrdersUseCase = new GetOrdersUseCase(orderRepository);
 
+export const orderCancellationService = new OrderCancellationService(
+  orderRepository,
+  orderMarginService,
+  orderMatchingEngine
+);
+
 export const cancelOrderUseCase = new CancelOrderUseCase(
   orderRepository,
-  walletRepository,
-  orderMatchingEngine
+  orderCancellationService
 );
 
 export const getPositionsUseCase = new GetPositionsUseCase(
   positionRepository,
   tradeRepository,
-  marketDataService
+  marketQuoteBatchService
 );
 
 export const squareOffPositionUseCase = new SquareOffPositionUseCase(
   positionRepository,
   orderRepository,
   tradeRepository,
-  marketDataService,
+  stockRepository,
+  orderPricingService,
   orderExecutionService,
-  idGenerator
+  idGenerator,
+  env.ENFORCE_MARKET_HOURS
 );
 
 export const autoSquareOffCron = new AutoSquareOffCron(
@@ -98,25 +149,34 @@ export const autoSquareOffCron = new AutoSquareOffCron(
 
 export const amoDispatchCron = new AmoDispatchCron(
   orderRepository,
-  marketDataService,
-  orderMatchingEngine
+  stockRepository,
+  orderPricingService,
+  orderMatchingEngine,
+  orderCancellationService
 );
 
 export const eodOrderExpiryCron = new EodOrderExpiryCron(
   orderRepository,
-  walletRepository,
-  orderMatchingEngine
+  orderMatchingEngine,
+  orderCancellationService,
+  env.ENFORCE_MARKET_HOURS
+);
+
+export const getMarketStatusUseCase = new GetMarketStatusUseCase(
+  env.ENFORCE_MARKET_HOURS
 );
 
 export const orderController = new OrderController(
   placeOrderUseCase,
   getOrdersUseCase,
-  cancelOrderUseCase
+  cancelOrderUseCase,
+  getMarketStatusUseCase
 );
 
 export const getHoldingsUseCase = new GetHoldingsUseCase(
   positionRepository,
-  marketDataService
+  stockRepository,
+  marketQuoteBatchService
 );
 
 export const getPnlStatementUseCase = new GetPnlStatementUseCase(

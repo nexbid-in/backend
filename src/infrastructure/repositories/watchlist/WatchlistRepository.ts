@@ -4,6 +4,11 @@ import { WatchlistItem } from "../../../domain/entities/WatchlistItem";
 import { WatchlistPersistenceMapper } from "../../../application/mapper/watchlist/WatchlistPersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IWatchlistRepository`.
+ *
+ * Manages user stock watchlists with custom display ordering.
+ */
 export class WatchlistRepository implements IWatchlistRepository {
   async findByUserId(userId: string): Promise<WatchlistItem[]> {
     try {
@@ -75,6 +80,17 @@ export class WatchlistRepository implements IWatchlistRepository {
           },
         },
       });
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async deleteByStockId(stockId: string): Promise<number> {
+    try {
+      const result = await prisma.watchlistItem.deleteMany({
+        where: { stockId },
+      });
+      return result.count;
     } catch (error) {
       handlePrismaError(error);
     }

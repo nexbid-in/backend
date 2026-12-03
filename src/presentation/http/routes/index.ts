@@ -12,6 +12,9 @@ import orderRoutes from "./trading/order.routes";
 import portfolioRoutes from "./trading/portfolio.routes";
 import dashboardRoutes from "./dashboard/dashboard.routes";
 
+/**
+ * Root API router mounting modular sub-routers across auth, admin, trading, wallet, and market domains.
+ */
 const router = Router();
 
 router.use(ApiRoutes.AUTH.BASE, AuthRoutes);

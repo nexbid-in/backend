@@ -2,6 +2,13 @@ import { IOtpSessionService, OtpSessionData } from "../../application/interface/
 import redis from "../config/redis";
 
 
+/**
+ * Redis-backed store for one-time password verification sessions.
+ *
+ * Persists hashed OTPs, attempt counters, and optional registration metadata
+ * with a 300-second (5-minute) TTL. Preserves remaining session TTL across
+ * failed attempt increments using the `KEEPTTL` flag.
+ */
 export class RedisOtpSessionService implements IOtpSessionService {
     private TTL = 300;
 

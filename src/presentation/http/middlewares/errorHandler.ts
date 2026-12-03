@@ -9,6 +9,15 @@ import { ApiResponse } from "../utils/ApiResponse";
 import { ErrorMessages } from "../constants/ErrorMessages";
 import { clearAuthCookies } from "../utils/cookieUtils";
 
+/**
+ * Global Express error handling middleware.
+ *
+ * Normalizes all thrown exceptions into standardized `ApiResponse.error` payloads:
+ * - Syntax errors (e.g. malformed JSON bodies) -> 400 Bad Request
+ * - Zod validation errors -> 400 Bad Request with field-level issue details
+ * - Domain `AppError` -> mapped via `HttpErrorMap` to appropriate HTTP status; clears auth cookies on account block
+ * - Uncaught exceptions -> logged via Pino logger and returned as 500 Internal Server Error
+ */
 export const errorHandler = (
   err: unknown,
   _req: Request,

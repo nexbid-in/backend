@@ -19,6 +19,9 @@ import { AppError } from "../../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
 
 
+/**
+ * HTTP controller managing user authentication lifecycle, registration, password resets, and session cookies.
+ */
 export class AuthController {
   constructor(
     private readonly _registerUser: IRegisterUserUseCase,

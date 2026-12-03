@@ -5,10 +5,21 @@ import { env } from "../../config/env";
 import { logger } from "../../logging/logger";
 import { IBrokerAuthService } from "../../../application/interface/services/IBrokerAuthService";
 
+/**
+ * Manages automated headless authentication, RFC 6238 TOTP generation, and
+ * token lifecycle for the Fyers API v3 broker gateway.
+ *
+ * Fyers requires a multi-step OAuth handshake involving user ID, 2FA TOTP,
+ * trading PIN, and SHA-256 app credential hashing. This service automates the
+ * entire login flow and caches the access token in Redis with a 24-hour TTL.
+ */
 export class FyersAuthService implements IBrokerAuthService {
   public static readonly REDIS_TOKEN_KEY = "market:fyers:access_token";
   public static readonly TOKEN_TTL_SECONDS = 86400;
 
+  /**
+   * Decodes a RFC 4648 Base32 encoded secret key into a binary Buffer.
+   */
   private static base32Decode(base32: string): Buffer {
     const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     let bits = "";
@@ -27,6 +38,10 @@ export class FyersAuthService implements IBrokerAuthService {
     return Buffer.from(bytes);
   }
 
+  /**
+   * Generates a 6-digit Time-based One-Time Password (TOTP) conforming to RFC 6238
+   * using HMAC-SHA1 over 30-second epoch intervals.
+   */
   public static generateTOTP(secretKey: string): string {
     const key = FyersAuthService.base32Decode(secretKey);
     const epoch = Math.floor(Date.now() / 1000);
@@ -47,6 +62,16 @@ export class FyersAuthService implements IBrokerAuthService {
     return code.toString().padStart(6, "0");
   }
 
+  /**
+   * Executes the 5-step automated headless OAuth authentication flow against Fyers:
+   * 1. Request login OTP challenge
+   * 2. Verify challenge using RFC 6238 TOTP
+   * 3. Authenticate trading PIN to obtain intermediate web token
+   * 4. Request OAuth authorization code
+   * 5. Exchange authorization code and SHA-256(`appId:secretKey`) for API access token
+   *
+   * Stores the final access token in Redis with an 86400-second (24-hour) TTL.
+   */
   public async generateAndStoreAccessToken(): Promise<string> {
     const fyId = env.FYERS_USER_ID?.trim();
     const pin = env.FYERS_PIN?.trim();
@@ -178,13 +203,64 @@ export class FyersAuthService implements IBrokerAuthService {
     }
   }
 
+  /**
+   * Inspects JWT unverified payload expiration timestamp, returning true if
+   * expired or expiring within a 60-second safety buffer.
+   */
+  public isTokenExpired(token: string): boolean {
+    try {
+      const parts = token.split(".");
+      if (parts.length !== 3) return true;
+      const payload = JSON.parse(
+        Buffer.from(parts[1], "base64").toString("utf-8")
+      ) as { exp?: number };
+      if (typeof payload.exp !== "number") return true;
+      return payload.exp * 1000 <= Date.now() + 60000;
+    } catch {
+      return true;
+    }
+  }
+
+  /**
+   * Retrieves an active Fyers API token, checking in order:
+   * 1. Redis cache (`market:fyers:access_token`)
+   * 2. Automated headless re-authentication
+   * 3. Static fallback token from `.env`
+   */
   public async getOrRefreshToken(force = false): Promise<string> {
-    if (!force) {
-      const existing = await redis.get(FyersAuthService.REDIS_TOKEN_KEY);
-      if (existing) {
-        return existing;
+    if (force) {
+      logger.info("Forced refresh requested; generating new Fyers access token...");
+      return this.generateAndStoreAccessToken();
+    }
+
+    let token = await redis.get(FyersAuthService.REDIS_TOKEN_KEY);
+    if (token && this.isTokenExpired(token)) {
+      logger.warn("Cached Fyers access token in Redis is expired; generating fresh token...");
+      token = null;
+    }
+
+    if (!token) {
+      logger.info("Fyers access token not found or expired; generating via automated auth...");
+      try {
+        token = await this.generateAndStoreAccessToken();
+      } catch (authErr) {
+        logger.error({ authErr }, "Failed automated Fyers token generation");
       }
     }
-    return this.generateAndStoreAccessToken();
+
+    if (!token) {
+      const envToken = env.FYERS_ACCESS_TOKEN;
+      if (envToken && !this.isTokenExpired(envToken)) {
+        token = envToken;
+      }
+    }
+
+    if (!token) {
+      throw new Error(
+        "Active Fyers access token not found in Redis, .env, or via automated auth"
+      );
+    }
+
+    return token;
   }
 }

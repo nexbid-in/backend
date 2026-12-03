@@ -1,5 +1,8 @@
 import { Response } from "express";
 
+/**
+ * Standardized JSON response envelope formatting success and error responses.
+ */
 export class ApiResponse {
     static success<T>(res: Response, status: number, message: string, data?: T) {
         return res.status(status).json({

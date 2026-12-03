@@ -4,6 +4,11 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { UpdateUserStatusDTO } from "../../dto/admin/UpdateUserStatusDTO";
 import { IUpdateUserStatusUseCase } from "../../interface/use-cases/admin/IUpdateUserStatusUseCase";
 
+/**
+ * Toggles a user's account status between active and blocked.
+ * 
+ * @throws {NOT_FOUND} If user is not found.
+ */
 export class UpdateUserStatusUseCase implements IUpdateUserStatusUseCase {
     constructor(
         private readonly _userRepo: IUserRepository

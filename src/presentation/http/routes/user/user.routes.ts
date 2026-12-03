@@ -3,6 +3,9 @@ import { userController } from "../../../../di/user/container";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * User profile management, avatar upload signatures, and security settings routes guarded by authentication.
+ */
 const router = Router();
 
 router.get(

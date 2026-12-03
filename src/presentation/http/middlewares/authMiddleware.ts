@@ -4,6 +4,12 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { IAuthTokenService } from "../../../application/interface/services/ITokenService";
 import { IUserActivityService } from "../../../application/interface/services/IUserActivityService";
 
+/**
+ * Factory creating Express authentication middleware for protected routes.
+ *
+ * Extracts the JWT access token from HttpOnly cookies, decodes the user payload into `req.user`,
+ * and optionally updates the user's presence/activity timestamp via `IUserActivityService`.
+ */
 export const createAuthMiddleware = (
   tokenService: IAuthTokenService,
   userActivityService?: IUserActivityService

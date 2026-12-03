@@ -7,6 +7,11 @@ export interface MarketStatusInfo {
   enforceMarketHours: boolean;
 }
 
+/**
+ * Evaluates Indian exchange (NSE/BSE) trading sessions in Indian Standard Time (UTC+05:30).
+ * Enforces regular market hours (09:15 - 15:30 IST), intraday MIS order cutoff (15:20 IST),
+ * and After Market Order (AMO) submission windows.
+ */
 export class MarketHoursService {
   public static getIstDateComponents(date: Date = new Date()): {
     dayOfWeek: number;
@@ -27,18 +32,21 @@ export class MarketHoursService {
     return { dayOfWeek, hour, minute, minuteOfDay, formattedTime };
   }
 
+  // NSE regular trading session: 09:15 to 15:30 IST on weekdays (Monday - Friday).
   public static isMarketOpen(date: Date = new Date()): boolean {
     const { dayOfWeek, minuteOfDay } = this.getIstDateComponents(date);
     if (dayOfWeek < 1 || dayOfWeek > 5) return false;
     return minuteOfDay >= 555 && minuteOfDay <= 930;
   }
 
+  // New intraday (MIS) orders are blocked after 15:20 IST to prepare for auto-square-off.
   public static isMisAllowed(date: Date = new Date()): boolean {
     const { dayOfWeek, minuteOfDay } = this.getIstDateComponents(date);
     if (dayOfWeek < 1 || dayOfWeek > 5) return false;
     return minuteOfDay >= 555 && minuteOfDay <= 920;
   }
 
+  // AMOs are permitted strictly outside regular market operating hours.
   public static isAmoAllowed(date: Date = new Date()): boolean {
     return !this.isMarketOpen(date);
   }

@@ -50,6 +50,11 @@ export interface OrderProps {
   updatedAt?: Date;
 }
 
+/**
+ * Order aggregate root representing an instruction to buy or sell an instrument.
+ * Enforces trading validation invariants and order lifecycle state transitions
+ * (PENDING -> EXECUTED, CANCELLED, or REJECTED).
+ */
 export class Order {
   private constructor(
     private readonly props: {
@@ -136,7 +141,7 @@ export class Order {
 
   public markExecuted(fillPrice: number, filledQty?: number): void {
     if (!this.isPending()) {
-      throw new AppError(ErrorCodes.VALIDATION_FAILED, "Only pending orders can be executed");
+      throw new AppError(ErrorCodes.VALIDATION_FAILED);
     }
     this.props.status = OrderStatus.EXECUTED;
     this.props.averagePrice = fillPrice;
@@ -157,7 +162,7 @@ export class Order {
 
   public markRejected(reason: string): void {
     if (!this.isPending()) {
-      throw new AppError(ErrorCodes.VALIDATION_FAILED, "Only pending orders can be rejected");
+      throw new AppError(ErrorCodes.VALIDATION_FAILED);
     }
     this.props.status = OrderStatus.REJECTED;
     this.props.rejectionReason = reason;

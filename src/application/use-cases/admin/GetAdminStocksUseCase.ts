@@ -1,19 +1,19 @@
-import { IStockRepository } from "../../../domain/repositories/stock/IStockRepository";
+import { IAdminStockQueryRepository } from "../../../domain/repositories/admin/IAdminStockQueryRepository";
 import {
   AdminStocksQueryDTO,
   PaginatedAdminStocksResponseDTO,
-  AdminStockItemDTO,
 } from "../../dto/admin/AdminStockDTOs";
 import { IGetAdminStocksUseCase } from "../../interface/use-cases/admin/IGetAdminStocksUseCase";
+import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 
 export class GetAdminStocksUseCase implements IGetAdminStocksUseCase {
-  constructor(private readonly stockRepo: IStockRepository) {}
+  constructor(private readonly stockQueryRepo: IAdminStockQueryRepository) {}
 
   async execute(
     query: AdminStocksQueryDTO
   ): Promise<PaginatedAdminStocksResponseDTO> {
     const { stocks, total, metrics, orderCounts } =
-      await this.stockRepo.findAdminStocks({
+      await this.stockQueryRepo.findAdminStocks({
         query: query.query,
         type: query.type,
         isActive: query.isActive,
@@ -22,30 +22,13 @@ export class GetAdminStocksUseCase implements IGetAdminStocksUseCase {
         limit: query.limit,
       });
 
-    const stockItems: AdminStockItemDTO[] = stocks.map((s) => ({
-      id: s.id,
-      symbol: s.symbol,
-      name: s.name,
-      exchange: s.exchange,
-      sector: s.sector,
-      type: s.type,
-      feedSymbol: s.feedSymbol,
-      isActive: s.isActive,
-      isTradable: s.isTradable,
-      createdAt: s.createdAt,
-      updatedAt: s.updatedAt,
-      canDelete: (orderCounts[s.id] || 0) === 0,
-    }));
-
-    return {
-      stocks: stockItems,
-      pagination: {
-        page: query.page,
-        limit: query.limit,
-        totalStocks: total,
-        totalPages: Math.ceil(total / query.limit),
-      },
+    return AdminStockDTOMapper.toPaginatedDTO({
+      stocks,
+      orderCounts,
+      total,
+      page: query.page,
+      limit: query.limit,
       metrics,
-    };
+    });
   }
 }

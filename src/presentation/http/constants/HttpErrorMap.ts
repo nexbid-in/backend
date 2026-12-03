@@ -2,6 +2,9 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { HttpStatus } from "./HttpStatus";
 import { ErrorMessages } from "./ErrorMessages";
 
+/**
+ * Translation dictionary mapping internal domain `ErrorCodes` to HTTP response statuses and user-friendly error messages.
+ */
 export const HttpErrorMap: Record<
   ErrorCodes,
   { status: HttpStatus; message: string }
@@ -131,6 +134,11 @@ export const HttpErrorMap: Record<
     message: ErrorMessages.PAYMENT_VERIFICATION_FAILED,
   },
 
+  [ErrorCodes.PAYMENT_ORDER_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.PAYMENT_ORDER_NOT_FOUND,
+  },
+
   [ErrorCodes.ORDER_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: ErrorMessages.ORDER_NOT_FOUND,
@@ -164,6 +172,11 @@ export const HttpErrorMap: Record<
   [ErrorCodes.STOCK_NOT_TRADABLE]: {
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.STOCK_NOT_TRADABLE,
+  },
+
+  [ErrorCodes.STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET,
   },
 
   [ErrorCodes.STOCK_SYMBOL_ALREADY_EXISTS]: {
@@ -239,6 +252,16 @@ export const HttpErrorMap: Record<
   [ErrorCodes.AMO_NOT_ALLOWED_DURING_MARKET]: {
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.AMO_NOT_ALLOWED_DURING_MARKET,
+  },
+
+  [ErrorCodes.INVALID_GOOGLE_TOKEN]: {
+    status: HttpStatus.UNAUTHORIZED,
+    message: ErrorMessages.INVALID_GOOGLE_TOKEN,
+  },
+
+  [ErrorCodes.GOOGLE_AUTH_FAILED]: {
+    status: HttpStatus.UNAUTHORIZED,
+    message: ErrorMessages.GOOGLE_AUTH_FAILED,
   },
 };
 

@@ -3,6 +3,12 @@ import { env } from "../../../infrastructure/config/env";
 
 const IS_PROD = env.NODE_ENV === "production";
 
+/**
+ * Sets hardened authentication cookies (`accessToken`, `refreshToken`, and client `has_session`).
+ *
+ * Enforces `httpOnly: true` (mitigating XSS extraction) and `sameSite: "strict"` (mitigating CSRF),
+ * toggling `secure: true` in production environments.
+ */
 export const setAuthCookies = (res: Response, accessToken: string, refreshToken?: string) => {
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
@@ -28,6 +34,9 @@ export const setAuthCookies = (res: Response, accessToken: string, refreshToken?
   });
 };
 
+/**
+ * Clears authentication and session cookies on logout or account termination.
+ */
 export const clearAuthCookies = (res: Response) => {
   res.clearCookie("accessToken", {
     httpOnly: true,

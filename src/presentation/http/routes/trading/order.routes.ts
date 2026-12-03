@@ -3,6 +3,9 @@ import { orderController } from "../../../../di/trading/container";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * Trading order routes (placement, retrieval, cancellation, market status) guarded by authentication.
+ */
 const router = Router();
 
 router.post(

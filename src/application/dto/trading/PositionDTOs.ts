@@ -34,5 +34,11 @@ export interface GetPositionsResponseDTO {
 export interface SquareOffPositionRequestDTO {
   userId: string;
   positionId: string;
+  /**
+   * Forces immediate market execution even outside regular market hours
+   * (e.g. during administrative instrument trading halts), preventing the
+   * square-off order from being queued as an AMO.
+   */
+  forceImmediate?: boolean;
 }
 

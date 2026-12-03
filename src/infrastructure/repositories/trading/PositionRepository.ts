@@ -7,6 +7,12 @@ import { PositionPersistenceDTO } from "../../../application/dto/internal/Positi
 import { PositionPersistenceMapper } from "../../../application/mapper/trading/PositionPersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IPositionRepository`.
+ *
+ * Persists and updates user open positions, enforcing unique compound constraints
+ * over `(userId, symbol, productType)` and supporting 15:20 IST auto-square-off queries for open MIS positions.
+ */
 export class PositionRepository
   extends BaseRepository<PositionPersistenceDTO, Prisma.PositionDelegate>
   implements IPositionRepository
@@ -60,9 +66,18 @@ export class PositionRepository
   }
 
   async findAllOpenMisPositions(): Promise<Position[]> {
+    return this.findOpenMisPositions();
+  }
+
+  async findOpenMisPositionsByStockId(stockId: string): Promise<Position[]> {
+    return this.findOpenMisPositions(stockId);
+  }
+
+  private async findOpenMisPositions(stockId?: string): Promise<Position[]> {
     try {
       const raw = await prisma.position.findMany({
         where: {
+          ...(stockId ? { stockId } : {}),
           productType: ProductType.MIS,
           side: { not: PositionSide.CLOSED },
           quantity: { gt: 0 },

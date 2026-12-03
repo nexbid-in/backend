@@ -7,10 +7,14 @@ import { MarginCalculatorService } from "./MarginCalculatorService";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
+/**
+ * Validates wallet margin collateral availability and blocks collateral before order placement.
+ */
 export class OrderMarginService {
   constructor(
     private readonly positionRepo: IPositionRepository,
-    private readonly walletRepo: IWalletRepository
+    private readonly walletRepo: IWalletRepository,
+    private readonly marginCalculator: MarginCalculatorService = new MarginCalculatorService()
   ) {}
 
   async validateAndHoldMargin(
@@ -32,7 +36,7 @@ export class OrderMarginService {
 
     let requiredMargin = 0;
     if (!isCoveringPosition) {
-      requiredMargin = MarginCalculatorService.calculateRequiredMargin(
+      requiredMargin = this.marginCalculator.calculateRequiredMargin(
         dto.productType,
         dto.quantity,
         referencePrice
@@ -46,10 +50,7 @@ export class OrderMarginService {
 
     if (requiredMargin > 0) {
       if (wallet.availableMargin.isLessThan(requiredMargin)) {
-        throw new AppError(
-          ErrorCodes.INSUFFICIENT_FUNDS,
-          `Insufficient funds. Required margin: ₹${requiredMargin.toFixed(2)}, Available: ₹${wallet.availableMargin.toFixed(2)}`
-        );
+        throw new AppError(ErrorCodes.INSUFFICIENT_FUNDS);
       }
 
       if (dto.productType === ProductType.MIS || dto.orderType === OrderType.LIMIT) {

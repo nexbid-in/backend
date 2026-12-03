@@ -5,11 +5,13 @@ import { OrderSide, ProductType } from "../../../domain/entities/trading/Order";
 import { PositionSide } from "../../../domain/entities/trading/Position";
 import { MarketStatusInfo } from "./MarketHoursService";
 import { PlaceOrderRequestDTO } from "../../dto/trading/OrderDTOs";
-import { env } from "../../../infrastructure/config/env";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
-import { ErrorMessages } from "../../../presentation/http/constants/ErrorMessages";
 
+/**
+ * Validates pre-trade compliance checks: instrument tradability, market session operating hours,
+ * and delivery holdings inventory for sell orders.
+ */
 export class TradeValidationService {
   constructor(
     private readonly stockRepo: IStockRepository,
@@ -22,35 +24,29 @@ export class TradeValidationService {
     marketStatus: MarketStatusInfo,
     existingStock?: Stock
   ): Promise<Stock> {
-    const stock = existingStock ?? (await this.stockRepo.findBySymbol(cleanSymbol));
-    if (!stock || !stock.isActive) {
+    const stock =
+      existingStock ?? (await this.stockRepo.findBySymbol(cleanSymbol));
+    if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
+    // Trading eligibility relies solely on `isTradable`; Stock domain invariants ensure
+    // inactive instruments (`isActive === false`) always have `isTradable === false`.
     if (!stock.isTradable) {
       throw new AppError(ErrorCodes.STOCK_NOT_TRADABLE);
     }
 
-    if (env.ENFORCE_MARKET_HOURS) {
+    if (marketStatus.enforceMarketHours) {
       if (dto.isAmo) {
         if (marketStatus.isOpen) {
-          throw new AppError(
-            ErrorCodes.AMO_NOT_ALLOWED_DURING_MARKET,
-            ErrorMessages.AMO_NOT_ALLOWED_DURING_MARKET
-          );
+          throw new AppError(ErrorCodes.AMO_NOT_ALLOWED_DURING_MARKET);
         }
       } else {
         if (!marketStatus.isOpen) {
-          throw new AppError(
-            ErrorCodes.MARKET_CLOSED,
-            `Indian Stock Exchange (NSE/BSE) is currently closed (${marketStatus.currentIstTime}). Regular trading hours are Monday - Friday, 09:15 AM to 03:30 PM IST. You can place an After Market Order (AMO).`
-          );
+          throw new AppError(ErrorCodes.MARKET_CLOSED);
         }
 
         if (dto.productType === ProductType.MIS && !marketStatus.isMisAllowed) {
-          throw new AppError(
-            ErrorCodes.MIS_ORDER_CUTOFF_EXCEEDED,
-            ErrorMessages.MIS_ORDER_CUTOFF_EXCEEDED
-          );
+          throw new AppError(ErrorCodes.MIS_ORDER_CUTOFF_EXCEEDED);
         }
       }
     }
@@ -62,11 +58,12 @@ export class TradeValidationService {
         ProductType.CNC
       );
 
-      if (!holding || holding.side !== PositionSide.LONG || holding.quantity < dto.quantity) {
-        throw new AppError(
-          ErrorCodes.SHORT_SELLING_NOT_ALLOWED_IN_CNC,
-          ErrorMessages.SHORT_SELLING_NOT_ALLOWED_IN_CNC
-        );
+      if (
+        !holding ||
+        holding.side !== PositionSide.LONG ||
+        holding.quantity < dto.quantity
+      ) {
+        throw new AppError(ErrorCodes.SHORT_SELLING_NOT_ALLOWED_IN_CNC);
       }
     }
 

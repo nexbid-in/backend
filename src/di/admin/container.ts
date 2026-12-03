@@ -1,19 +1,27 @@
 import { UserRepository } from "../../infrastructure/repositories/user/UserRepository";
+import { AdminOrderQueryRepository } from "../../infrastructure/repositories/admin/AdminOrderQueryRepository";
+import { AdminStockQueryRepository } from "../../infrastructure/repositories/admin/AdminStockQueryRepository";
 import { GetUsersUseCase } from "../../application/use-cases/admin/GetUsersUseCase";
 import { AdminUserController } from "../../presentation/http/controllers/admin/AdminUserController";
 import { UpdateUserStatusUseCase } from "../../application/use-cases/admin/UpdateUserStatusUseCase";
 import {
   orderRepository,
-  walletRepository,
-  orderMatchingEngine,
+  orderCancellationService,
+  positionRepository,
+  squareOffPositionUseCase,
   stockRepository,
 } from "../trading/container";
-import { marketDataService } from "../market/container";
+import {
+  instrumentStatusBroadcaster,
+  marketDataService,
+  marketSymbolRegistry,
+} from "../market/container";
 import { GetAdminOrdersUseCase } from "../../application/use-cases/admin/GetAdminOrdersUseCase";
 import { GetAdminOrderMetricsUseCase } from "../../application/use-cases/admin/GetAdminOrderMetricsUseCase";
 import { GetAdminOrderDetailsUseCase } from "../../application/use-cases/admin/GetAdminOrderDetailsUseCase";
 import { AdminCancelOrderUseCase } from "../../application/use-cases/admin/AdminCancelOrderUseCase";
 import { AdminOrderController } from "../../presentation/http/controllers/admin/AdminOrderController";
+import { StockFeedVerificationService } from "../../application/services/admin/StockFeedVerificationService";
 import { GetAdminStocksUseCase } from "../../application/use-cases/admin/GetAdminStocksUseCase";
 import { CreateStockUseCase } from "../../application/use-cases/admin/CreateStockUseCase";
 import { UpdateStockStatusUseCase } from "../../application/use-cases/admin/UpdateStockStatusUseCase";
@@ -21,7 +29,16 @@ import { UpdateStockUseCase } from "../../application/use-cases/admin/UpdateStoc
 import { DeleteStockUseCase } from "../../application/use-cases/admin/DeleteStockUseCase";
 import { VerifyStockSymbolUseCase } from "../../application/use-cases/admin/VerifyStockSymbolUseCase";
 import { AdminStockController } from "../../presentation/http/controllers/admin/AdminStockController";
+import { env } from "../../infrastructure/config/env";
+import { logger } from "../../infrastructure/logging/logger";
+import { watchlistRepository } from "../watchlist/container";
 
+/**
+ * Composition root for the Administrative domain.
+ *
+ * Wires administrative query repositories, order cancellation workflows, stock catalog management,
+ * and admin HTTP controllers.
+ */
 const userRepository = new UserRepository();
 const getUsersUseCase = new GetUsersUseCase(userRepository);
 const updateUserStatusUseCase = new UpdateUserStatusUseCase(userRepository);
@@ -31,13 +48,13 @@ export const adminUserController = new AdminUserController(
   updateUserStatusUseCase
 );
 
-const getAdminOrdersUseCase = new GetAdminOrdersUseCase(orderRepository);
-const getAdminOrderMetricsUseCase = new GetAdminOrderMetricsUseCase(orderRepository);
-const getAdminOrderDetailsUseCase = new GetAdminOrderDetailsUseCase(orderRepository);
+const adminOrderQueryRepository = new AdminOrderQueryRepository();
+const getAdminOrdersUseCase = new GetAdminOrdersUseCase(adminOrderQueryRepository);
+const getAdminOrderMetricsUseCase = new GetAdminOrderMetricsUseCase(adminOrderQueryRepository);
+const getAdminOrderDetailsUseCase = new GetAdminOrderDetailsUseCase(adminOrderQueryRepository);
 const adminCancelOrderUseCase = new AdminCancelOrderUseCase(
   orderRepository,
-  walletRepository,
-  orderMatchingEngine
+  orderCancellationService
 );
 
 export const adminOrderController = new AdminOrderController(
@@ -47,12 +64,44 @@ export const adminOrderController = new AdminOrderController(
   adminCancelOrderUseCase
 );
 
-const getAdminStocksUseCase = new GetAdminStocksUseCase(stockRepository);
-const createStockUseCase = new CreateStockUseCase(stockRepository, marketDataService);
-const updateStockStatusUseCase = new UpdateStockStatusUseCase(stockRepository);
-const updateStockUseCase = new UpdateStockUseCase(stockRepository, marketDataService);
-const deleteStockUseCase = new DeleteStockUseCase(stockRepository);
-const verifyStockSymbolUseCase = new VerifyStockSymbolUseCase(marketDataService);
+const stockFeedVerificationService = new StockFeedVerificationService(
+  stockRepository,
+  marketDataService,
+  marketSymbolRegistry
+);
+
+const adminStockQueryRepository = new AdminStockQueryRepository();
+const getAdminStocksUseCase = new GetAdminStocksUseCase(adminStockQueryRepository);
+const createStockUseCase = new CreateStockUseCase(
+  stockRepository,
+  stockFeedVerificationService,
+  marketSymbolRegistry
+);
+const updateStockStatusUseCase = new UpdateStockStatusUseCase(
+  stockRepository,
+  orderRepository,
+  positionRepository,
+  watchlistRepository,
+  orderCancellationService,
+  squareOffPositionUseCase,
+  instrumentStatusBroadcaster,
+  marketDataService,
+  marketDataService,
+  logger,
+  env.ENFORCE_MARKET_HOURS
+);
+const updateStockUseCase = new UpdateStockUseCase(
+  stockRepository,
+  stockFeedVerificationService,
+  marketSymbolRegistry
+);
+const deleteStockUseCase = new DeleteStockUseCase(
+  stockRepository,
+  marketSymbolRegistry
+);
+const verifyStockSymbolUseCase = new VerifyStockSymbolUseCase(
+  stockFeedVerificationService
+);
 
 export const adminStockController = new AdminStockController(
   getAdminStocksUseCase,

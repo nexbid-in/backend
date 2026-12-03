@@ -9,6 +9,12 @@ import { WalletTransactionPersistenceMapper } from "../../../application/mapper/
 import { PaymentOrderPersistenceMapper } from "../../../application/mapper/payment/PaymentOrderPersistenceMapper";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IWalletRepository`.
+ *
+ * Implements atomic multi-entity transaction boundaries using `prisma.$transaction`
+ * to guarantee consistency between user wallet balances, ledger statements, and top-up payments.
+ */
 export class WalletRepository implements IWalletRepository {
   async findById(id: string): Promise<Wallet | null> {
     try {

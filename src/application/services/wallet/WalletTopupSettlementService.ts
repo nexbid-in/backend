@@ -12,6 +12,10 @@ export interface SettleTopupSuccessParams {
   metadata?: Record<string, unknown> | null;
 }
 
+/**
+ * Executes wallet credit settlements for completed payment orders atomically
+ * with corresponding audit ledger transactions.
+ */
 export class WalletTopupSettlementService {
   constructor(private readonly walletRepo: IWalletRepository) {}
 

@@ -6,14 +6,18 @@ export interface GatewayOrderResult {
 
 export interface GatewayPaymentItem {
   id: string;
-  status: string; // 'captured' | 'failed' | 'authorized' | 'created'
+  // Gateway status: 'captured' | 'failed' | 'authorized' | 'created'
+  status: string;
   amount: number;
 }
 
+/**
+ * Port for third-party fiat payment gateway integration (Razorpay).
+ * Handles order creation in paise, cryptographic signature verification, and reconciliation.
+ */
 export interface IPaymentGatewayService {
   createOrder(amountInPaise: number, receipt: string): Promise<GatewayOrderResult>;
   verifySignature(orderId: string, paymentId: string, signature: string): boolean;
   getKeyId(): string;
   getOrderPayments(orderId: string): Promise<GatewayPaymentItem[]>;
 }
-

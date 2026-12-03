@@ -11,6 +11,11 @@ import { WalletTransactionPersistenceMapper } from "../../../application/mapper/
 import { PaginatedResult } from "../../../domain/repositories/user/IUserRepository";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IWalletTransactionRepository`.
+ *
+ * Provides paginated, filtered statement queries across user wallet transaction logs.
+ */
 export class WalletTransactionRepository
   extends BaseRepository<WalletTransactionPersistenceDTO, Prisma.WalletTransactionDelegate>
   implements IWalletTransactionRepository

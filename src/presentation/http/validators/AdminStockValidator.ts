@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Request validation schemas for administrative stock catalog administration and symbol verification.
+ */
 export const getAdminStocksSchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),

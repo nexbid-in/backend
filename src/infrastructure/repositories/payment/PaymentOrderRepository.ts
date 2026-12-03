@@ -11,6 +11,11 @@ import { PaymentOrderPersistenceMapper } from "../../../application/mapper/payme
 import { PaginatedResult } from "../../../domain/repositories/user/IUserRepository";
 import { handlePrismaError } from "../../database/handlePrismaError";
 
+/**
+ * Prisma persistence adapter for `IPaymentOrderRepository`.
+ *
+ * Persists and updates external payment gateway order states and provides paginated transaction history.
+ */
 export class PaymentOrderRepository
   extends BaseRepository<PaymentOrderPersistenceDTO, Prisma.PaymentOrderDelegate>
   implements IPaymentOrderRepository
@@ -40,7 +45,7 @@ export class PaymentOrderRepository
   async save(order: PaymentOrder): Promise<void> {
     try {
       const data = PaymentOrderPersistenceMapper.toPrisma(order);
-      const exists = await this.existsById(data.id);
+      const exists = await this._existsById(data.id);
 
       if (exists) {
         await this._update(data.id, {

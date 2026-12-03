@@ -3,6 +3,9 @@ import { dashboardController } from "../../../../di/dashboard/container";
 import { authMiddleware } from "../../../../di/auth/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
+/**
+ * Dashboard summary and user portfolio overview routes guarded by authentication.
+ */
 const router = Router();
 
 router.get(

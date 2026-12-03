@@ -20,6 +20,14 @@ interface RazorpayOrderPaymentsResponse {
   items?: RazorpayPaymentResponseItem[];
 }
 
+/**
+ * Payment gateway adapter for Razorpay handling wallet top-up transactions.
+ *
+ * Requirements & Security considerations:
+ * - Currency: All order amounts are transmitted in smallest currency units (Indian Paise).
+ * - Cryptographic verification: Validates payment authenticity via HMAC-SHA256 over
+ *   `${orderId}|${paymentId}` with `crypto.timingSafeEqual` to thwart timing attacks.
+ */
 export class RazorpayService implements IPaymentGatewayService {
   private readonly _razorpay: Razorpay;
   private readonly _keyId: string;

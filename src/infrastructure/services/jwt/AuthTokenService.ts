@@ -6,6 +6,10 @@ import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
 
+/**
+ * JSON Web Token (JWT) service handling asymmetric signing and verification
+ * for short-lived access tokens and long-lived refresh tokens.
+ */
 export class AuthTokenService implements IAuthTokenService {
     generateAccessToken(payload: AuthTokenServiceDTO): string {
         return jwt.sign(

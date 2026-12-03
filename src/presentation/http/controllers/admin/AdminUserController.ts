@@ -6,6 +6,9 @@ import { ApiResponse } from "../../utils/ApiResponse";
 import { getUsersSchema, updateUserStatusSchema } from "../../validators/AdminValidator";
 import { IUpdateUserStatusUseCase } from "../../../../application/interface/use-cases/admin/IUpdateUserStatusUseCase";
 
+/**
+ * HTTP controller handling administrative user moderation, status updates, and user directory listings.
+ */
 export class AdminUserController {
     constructor(
         private readonly _getUsers: IGetUsersUseCase,

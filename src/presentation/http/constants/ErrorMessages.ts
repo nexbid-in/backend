@@ -1,10 +1,11 @@
-
 export const ErrorMessages = {
   UNAUTHORIZED: "Please log in to access this resource.",
   FORBIDDEN: "You do not have permission to perform this action.",
   INVALID_AUTH_HEADER: "Invalid authorization header",
   INVALID_CREDENTIALS: "Invalid email or password.",
   LOGIN_RATE_LIMIT_EXCEEDED: "Too many login attempts. Please try again in 5 minutes.",
+  INVALID_GOOGLE_TOKEN: "Invalid Google token payload.",
+  GOOGLE_AUTH_FAILED: "Failed to verify Google token.",
   ACCOUNT_BLOCKED: "This account has been blocked.",
   PASSWORD_NOT_SET: "Password has not been set for this account.",
   INVALID_CURRENT_PASSWORD: "Current password is incorrect.",
@@ -30,7 +31,8 @@ export const ErrorMessages = {
   INSUFFICIENT_FUNDS: "Insufficient funds / available margin.",
   INVALID_AMOUNT: "Invalid transaction amount.",
   PAYMENT_VERIFICATION_FAILED: "Payment verification failed. Invalid signature.",
-  ORDER_NOT_FOUND: "Payment order not found.",
+  PAYMENT_ORDER_NOT_FOUND: "Payment order not found.",
+  ORDER_NOT_FOUND: "Order not found.",
 
   STOCK_NOT_FOUND: "Stock not found or is currently inactive.",
   STOCK_ALREADY_IN_WATCHLIST: "Stock is already in your watchlist.",
@@ -40,6 +42,8 @@ export const ErrorMessages = {
   MARKET_DATA_SERVICE_UNAVAILABLE: "Market data service is temporarily unavailable. Please retry shortly.",
 
   STOCK_NOT_TRADABLE: "This instrument is not eligible for trading.",
+  STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET:
+    "Instruments can only be activated or deactivated during off-market hours (outside Mon-Fri 09:15 AM - 03:30 PM IST).",
   STOCK_SYMBOL_ALREADY_EXISTS: "An instrument with this symbol already exists.",
   STOCK_FEED_SYMBOL_ALREADY_EXISTS: "This feed symbol is already mapped to another instrument.",
   CANNOT_DELETE_STOCK_WITH_ORDERS: "Cannot delete instrument with associated orders or trades. Deactivate it instead.",

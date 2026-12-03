@@ -27,6 +27,7 @@ export interface OrderResponseDTO {
   blockedMargin: number;
   isAmo: boolean;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface GetOrdersRequestDTO {

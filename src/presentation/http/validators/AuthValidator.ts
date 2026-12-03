@@ -7,6 +7,9 @@ import { RefreshTokenDTO } from "../../../application/dto/auth/RefreshTokenDTO";
 import { GetCurrentUserRequestDTO } from "../../../application/dto/auth/GetCurrentUserDTO";
 import { GoogleAuthDTO } from "../../../application/interface/use-cases/auth/IGoogleAuthUseCase";
 
+/**
+ * Request validation schemas for user authentication, registration, password policies, and OTP sessions.
+ */
 const emailSchema = z.string().email("Please enter a valid email address");
 
 const passwordSchema = z.string()

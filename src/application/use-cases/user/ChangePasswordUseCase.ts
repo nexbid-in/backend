@@ -5,6 +5,14 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { ChangePasswordDTO } from "../../dto/user/ChangePasswordDTO";
 import { IChangePasswordUseCase } from "../../interface/use-cases/user/IChangePasswordUseCase";
 
+/**
+ * Updates user account password after validating current password credentials.
+ * 
+ * @throws {NOT_FOUND} If user account does not exist.
+ * @throws {ACCOUNT_BLOCKED} If user account has been suspended.
+ * @throws {PASSWORD_NOT_SET} If user authenticated exclusively via OAuth without a local password.
+ * @throws {INVALID_CREDENTIALS} If the current password check fails.
+ */
 export class ChangePasswordUseCase implements IChangePasswordUseCase {
   constructor(
     private readonly _userRepo: IUserRepository,
