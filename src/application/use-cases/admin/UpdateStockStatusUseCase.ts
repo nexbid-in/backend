@@ -1,6 +1,7 @@
 import { IStockRepository } from "../../../domain/repositories/stock/IStockRepository";
 import { IOrderRepository } from "../../../domain/repositories/trading/IOrderRepository";
 import { IPositionRepository } from "../../../domain/repositories/trading/IPositionRepository";
+import { IWatchlistRepository } from "../../../domain/repositories/watchlist/IWatchlistRepository";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import {
@@ -12,18 +13,22 @@ import { ILogger } from "../../interface/services/ILogger";
 import { IUpdateStockStatusUseCase } from "../../interface/use-cases/admin/IUpdateStockStatusUseCase";
 import { ISquareOffPositionUseCase } from "../../interface/use-cases/trading/ISquareOffPositionUseCase";
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
+import { MarketHoursService } from "../../services/trading/MarketHoursService";
 import { OrderCancellationService } from "../../services/trading/OrderCancellationService";
 
 /**
  * Updates an instrument's active listing and trading permissions.
  *
- * Enforces coupled domain invariants on `Stock`, and whenever an instrument transitions
- * from tradable to non-tradable:
- * 1. Cancels all pending Limit/AMO orders (releasing blocked margin and clearing the matching book).
- * 2. Immediately squares off all open intraday (MIS) positions to prevent stranded leveraged margin
- *    (delivery CNC holdings remain untouched).
+ * Lifecycle & safety rules:
+ * - Activating or deactivating an instrument (`isActive` change) is restricted to off-market
+ *   hours when `enforceMarketHours` is enabled; emergency `isTradable` toggles remain allowed 24/7.
+ * - When an instrument is deactivated (`isActive: false`), all user watchlist entries for that
+ *   instrument are removed while delivery (CNC) holdings remain preserved.
+ * - Whenever an instrument transitions from tradable to non-tradable, all pending Limit/AMO orders
+ *   are cancelled and open intraday (MIS) positions are immediately squared off.
  * 
  * @throws {STOCK_NOT_FOUND} If instrument is not found.
+ * @throws {STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET} If attempting to activate/deactivate during live market hours.
  * @throws {INDEX_CANNOT_BE_TRADABLE} If attempting to mark an `INDEX` instrument as tradable.
  */
 export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
@@ -31,10 +36,12 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     private readonly stockRepo: IStockRepository,
     private readonly orderRepo: IOrderRepository,
     private readonly positionRepo: IPositionRepository,
+    private readonly watchlistRepo: IWatchlistRepository,
     private readonly orderCancellationService: OrderCancellationService,
     private readonly squareOffUseCase: ISquareOffPositionUseCase,
     private readonly statusBroadcaster: IInstrumentStatusBroadcaster,
-    private readonly logger: ILogger
+    private readonly logger: ILogger,
+    private readonly enforceMarketHours: boolean
   ) {}
 
   async execute(dto: UpdateStockStatusDTO): Promise<AdminStockItemDTO> {
@@ -43,9 +50,27 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
 
+    const isChangingActiveStatus =
+      dto.isActive !== undefined && dto.isActive !== stock.isActive;
+    if (isChangingActiveStatus) {
+      const marketStatus = MarketHoursService.getMarketStatus(
+        this.enforceMarketHours
+      );
+      if (marketStatus.enforceMarketHours && marketStatus.isOpen) {
+        throw new AppError(
+          ErrorCodes.STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET
+        );
+      }
+    }
+
+    const wasActive = stock.isActive;
     const wasTradable = stock.isTradable;
     stock.updateStatus(dto.isActive, dto.isTradable);
     const updated = await this.stockRepo.update(stock);
+
+    if (wasActive && !updated.isActive) {
+      await this.removeInstrumentFromWatchlists(updated.id, updated.symbol);
+    }
 
     if (wasTradable && !updated.isTradable) {
       await this.cancelPendingOrdersForInstrument(
@@ -71,6 +96,26 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     const orderCount = await this.stockRepo.countOrdersByStockId(updated.id);
 
     return AdminStockDTOMapper.toItemDTO(updated, orderCount === 0);
+  }
+
+  private async removeInstrumentFromWatchlists(
+    stockId: string,
+    symbol: string
+  ): Promise<void> {
+    try {
+      const removedCount = await this.watchlistRepo.deleteByStockId(stockId);
+      if (removedCount > 0) {
+        this.logger.info(
+          { stockId, symbol, removedCount },
+          "Removed deactivated instrument from user watchlists"
+        );
+      }
+    } catch (err) {
+      this.logger.error(
+        { err, stockId, symbol },
+        "Failed to remove deactivated instrument from user watchlists"
+      );
+    }
   }
 
   private async cancelPendingOrdersForInstrument(

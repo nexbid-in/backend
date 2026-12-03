@@ -42,6 +42,8 @@ export const ErrorMessages = {
   MARKET_DATA_SERVICE_UNAVAILABLE: "Market data service is temporarily unavailable. Please retry shortly.",
 
   STOCK_NOT_TRADABLE: "This instrument is not eligible for trading.",
+  STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET:
+    "Instruments can only be activated or deactivated during off-market hours (outside Mon-Fri 09:15 AM - 03:30 PM IST).",
   STOCK_SYMBOL_ALREADY_EXISTS: "An instrument with this symbol already exists.",
   STOCK_FEED_SYMBOL_ALREADY_EXISTS: "This feed symbol is already mapped to another instrument.",
   CANNOT_DELETE_STOCK_WITH_ORDERS: "Cannot delete instrument with associated orders or trades. Deactivate it instead.",

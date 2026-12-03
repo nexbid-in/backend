@@ -12,8 +12,8 @@ import { WatchlistController } from "../../presentation/http/controllers/watchli
  *
  * Wires stock and watchlist repositories, discovery use cases, and respective controllers.
  */
-const stockRepository = new StockRepository();
-const watchlistRepository = new WatchlistRepository();
+export const stockRepository = new StockRepository();
+export const watchlistRepository = new WatchlistRepository();
 
 const searchStocksUseCase = new SearchStocksUseCase(stockRepository);
 const getUserWatchlistUseCase = new GetUserWatchlistUseCase(watchlistRepository);

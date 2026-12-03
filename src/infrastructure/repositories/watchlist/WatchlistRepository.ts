@@ -85,6 +85,17 @@ export class WatchlistRepository implements IWatchlistRepository {
     }
   }
 
+  async deleteByStockId(stockId: string): Promise<number> {
+    try {
+      const result = await prisma.watchlistItem.deleteMany({
+        where: { stockId },
+      });
+      return result.count;
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
   async countByUserId(userId: string): Promise<number> {
     try {
       return await prisma.watchlistItem.count({

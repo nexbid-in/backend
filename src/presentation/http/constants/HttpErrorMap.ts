@@ -174,6 +174,11 @@ export const HttpErrorMap: Record<
     message: ErrorMessages.STOCK_NOT_TRADABLE,
   },
 
+  [ErrorCodes.STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.STOCK_STATUS_CHANGE_NOT_ALLOWED_DURING_MARKET,
+  },
+
   [ErrorCodes.STOCK_SYMBOL_ALREADY_EXISTS]: {
     status: HttpStatus.CONFLICT,
     message: ErrorMessages.STOCK_SYMBOL_ALREADY_EXISTS,
