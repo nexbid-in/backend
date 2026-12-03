@@ -23,18 +23,24 @@ export class GetAdminPaymentOrdersUseCase
       endDate.setHours(23, 59, 59, 999);
     }
 
-    const { data: payments, total } =
-      await this.fundsQueryRepo.findPaymentOrders({
-        page: query.page,
-        limit: query.limit,
-        search: query.search,
-        status: query.status,
-        startDate,
-        endDate,
-      });
+    const {
+      data: payments,
+      total,
+      totalRevenue,
+    } = await this.fundsQueryRepo.findPaymentOrders({
+      page: query.page,
+      limit: query.limit,
+      search: query.search,
+      status: query.status,
+      startDate,
+      endDate,
+    });
 
     return {
       payments,
+      summary: {
+        totalRevenue,
+      },
       pagination: {
         page: query.page,
         limit: query.limit,

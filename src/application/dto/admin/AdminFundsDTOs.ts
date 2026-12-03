@@ -21,6 +21,9 @@ export type AdminPaymentOrderItemDTO = AdminPaymentOrderWithUser;
 
 export type PaginatedAdminPaymentOrdersResponseDTO = {
   payments: AdminPaymentOrderItemDTO[];
+  summary: {
+    totalRevenue: number;
+  };
   pagination: {
     page: number;
     limit: number;

@@ -48,6 +48,7 @@ export interface AdminPaymentOrderWithUser {
 export interface PaginatedAdminPaymentOrdersResult {
   data: AdminPaymentOrderWithUser[];
   total: number;
+  totalRevenue: number;
 }
 
 export interface AdminWalletFilterOptions {

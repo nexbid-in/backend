@@ -113,7 +113,10 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
         ];
       }
 
-      const [rawRecords, total] = await Promise.all([
+      const shouldAggregateSuccess =
+        !status || status === "ALL" || status === PaymentStatus.SUCCESS;
+
+      const [rawRecords, total, revenueAgg] = await Promise.all([
         prisma.paymentOrder.findMany({
           where,
           skip,
@@ -132,6 +135,15 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
           },
         }),
         prisma.paymentOrder.count({ where }),
+        shouldAggregateSuccess
+          ? prisma.paymentOrder.aggregate({
+              where: {
+                ...where,
+                status: PaymentStatus.SUCCESS,
+              },
+              _sum: { realAmount: true },
+            })
+          : Promise.resolve({ _sum: { realAmount: null } }),
       ]);
 
       return {
@@ -155,6 +167,7 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
           user: record.user,
         })),
         total,
+        totalRevenue: Number(revenueAgg._sum.realAmount ?? 0),
       };
     } catch (error) {
       handlePrismaError(error);
