@@ -150,18 +150,49 @@ export class Wallet {
     this.props.updatedAt = new Date();
   }
 
+  /**
+   * Places a temporary risk/compliance hold on an active wallet.
+   *
+   * @throws {ACCOUNT_BLOCKED} If the wallet is currently `SUSPENDED` due to a blocked user account.
+   */
   public freeze(): void {
+    if (this.props.status === "SUSPENDED") {
+      throw new AppError(ErrorCodes.ACCOUNT_BLOCKED);
+    }
     this.props.status = "FROZEN";
     this.props.updatedAt = new Date();
   }
 
+  /**
+   * Lifts a temporary `FROZEN` hold and restores the wallet to `ACTIVE`.
+   *
+   * @throws {ACCOUNT_BLOCKED} If the wallet is `SUSPENDED`; the user account must be unblocked first.
+   */
   public unfreeze(): void {
+    if (this.props.status === "SUSPENDED") {
+      throw new AppError(ErrorCodes.ACCOUNT_BLOCKED);
+    }
     this.props.status = "ACTIVE";
     this.props.updatedAt = new Date();
   }
 
+  /**
+   * Suspends the wallet when the owning user account is blocked by administration.
+   */
   public suspend(): void {
     this.props.status = "SUSPENDED";
+    this.props.updatedAt = new Date();
+  }
+
+  /**
+   * Restores a `SUSPENDED` wallet back to `ACTIVE` when the owning user account is unblocked.
+   * Leaves independently `FROZEN` wallets untouched.
+   */
+  public restoreFromSuspension(): void {
+    if (this.props.status !== "SUSPENDED") {
+      return;
+    }
+    this.props.status = "ACTIVE";
     this.props.updatedAt = new Date();
   }
 }

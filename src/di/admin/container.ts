@@ -54,7 +54,10 @@ import { watchlistRepository } from "../watchlist/container";
  */
 const userRepository = new UserRepository();
 const getUsersUseCase = new GetUsersUseCase(userRepository);
-const updateUserStatusUseCase = new UpdateUserStatusUseCase(userRepository);
+const updateUserStatusUseCase = new UpdateUserStatusUseCase(
+  userRepository,
+  walletRepository
+);
 
 export const adminUserController = new AdminUserController(
   getUsersUseCase,
