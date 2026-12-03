@@ -1,3 +1,4 @@
+import { InstrumentStatusEvent } from "../../application/interface/services/IInstrumentStatusBroadcaster";
 import { MarketQuote } from "../../domain/entities/market/MarketQuote";
 import { MarketTick } from "../../domain/entities/market/MarketTick";
 
@@ -35,5 +36,21 @@ export function serializeMarketTickPayload(
     askPrice: tick.askPrice,
     totalBuyQty: tick.totalBuyQty,
     totalSellQty: tick.totalSellQty,
+  });
+}
+
+/**
+ * Serializes an administrative instrument status update into a broadcast WebSocket payload.
+ */
+export function serializeInstrumentStatusPayload(
+  event: InstrumentStatusEvent
+): string {
+  return JSON.stringify({
+    type: "INSTRUMENT_STATUS",
+    stockId: event.stockId,
+    symbol: event.symbol,
+    isActive: event.isActive,
+    isTradable: event.isTradable,
+    timestamp: event.timestamp,
   });
 }

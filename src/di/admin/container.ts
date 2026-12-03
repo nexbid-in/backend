@@ -11,7 +11,11 @@ import {
   squareOffPositionUseCase,
   stockRepository,
 } from "../trading/container";
-import { marketDataService, marketSymbolRegistry } from "../market/container";
+import {
+  instrumentStatusBroadcaster,
+  marketDataService,
+  marketSymbolRegistry,
+} from "../market/container";
 import { GetAdminOrdersUseCase } from "../../application/use-cases/admin/GetAdminOrdersUseCase";
 import { GetAdminOrderMetricsUseCase } from "../../application/use-cases/admin/GetAdminOrderMetricsUseCase";
 import { GetAdminOrderDetailsUseCase } from "../../application/use-cases/admin/GetAdminOrderDetailsUseCase";
@@ -77,6 +81,7 @@ const updateStockStatusUseCase = new UpdateStockStatusUseCase(
   positionRepository,
   orderCancellationService,
   squareOffPositionUseCase,
+  instrumentStatusBroadcaster,
   logger
 );
 const updateStockUseCase = new UpdateStockUseCase(

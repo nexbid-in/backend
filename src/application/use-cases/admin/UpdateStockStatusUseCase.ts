@@ -7,6 +7,7 @@ import {
   AdminStockItemDTO,
   UpdateStockStatusDTO,
 } from "../../dto/admin/AdminStockDTOs";
+import { IInstrumentStatusBroadcaster } from "../../interface/services/IInstrumentStatusBroadcaster";
 import { ILogger } from "../../interface/services/ILogger";
 import { IUpdateStockStatusUseCase } from "../../interface/use-cases/admin/IUpdateStockStatusUseCase";
 import { ISquareOffPositionUseCase } from "../../interface/use-cases/trading/ISquareOffPositionUseCase";
@@ -32,6 +33,7 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     private readonly positionRepo: IPositionRepository,
     private readonly orderCancellationService: OrderCancellationService,
     private readonly squareOffUseCase: ISquareOffPositionUseCase,
+    private readonly statusBroadcaster: IInstrumentStatusBroadcaster,
     private readonly logger: ILogger
   ) {}
 
@@ -56,6 +58,15 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
         updated.symbol
       );
     }
+
+    // Broadcast after DB cleanup settles so clients invalidating caches see consistent state
+    this.statusBroadcaster.broadcastStatusChange({
+      stockId: updated.id,
+      symbol: updated.symbol,
+      isActive: updated.isActive,
+      isTradable: updated.isTradable,
+      timestamp: Date.now(),
+    });
 
     const orderCount = await this.stockRepo.countOrdersByStockId(updated.id);
 

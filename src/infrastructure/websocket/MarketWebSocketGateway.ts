@@ -1,5 +1,6 @@
 import { Server as HttpServer } from "http";
 import { WebSocketServer, WebSocket, RawData } from "ws";
+import { InstrumentStatusEvent } from "../../application/interface/services/IInstrumentStatusBroadcaster";
 import {
   IMarketQuoteReader,
   IMarketStreamService,
@@ -11,7 +12,11 @@ import {
   SymbolAliasLookup,
 } from "../config/marketSymbolAliases";
 import { logger } from "../logging/logger";
-import { serializeMarketTickPayload } from "./MarketTickSerializer";
+import { InstrumentStatusBroadcaster } from "./InstrumentStatusBroadcaster";
+import {
+  serializeInstrumentStatusPayload,
+  serializeMarketTickPayload,
+} from "./MarketTickSerializer";
 
 interface ClientWsMessage {
   action: "subscribe" | "unsubscribe";
@@ -41,6 +46,7 @@ export class MarketWebSocketGateway {
     private readonly marketStream: IMarketStreamService,
     private readonly quoteReader: IMarketQuoteReader,
     private readonly symbolRegistry: IMarketSymbolRegistry,
+    private readonly statusBroadcaster?: InstrumentStatusBroadcaster,
     private readonly symbolAliases: SymbolAliasLookup = buildSymbolAliasLookup()
   ) {
     this.wss = new WebSocketServer({ server, path: "/ws/market-feed" });
@@ -58,6 +64,9 @@ export class MarketWebSocketGateway {
     });
 
     this.marketStream.onTick((tick) => this.broadcastTick(tick));
+    this.statusBroadcaster?.onStatusChange((event) =>
+      this.broadcastInstrumentStatus(event)
+    );
     logger.info("Market WebSocket Gateway initialized on /ws/market-feed");
   }
 
@@ -227,6 +236,16 @@ export class MarketWebSocketGateway {
     }, 5000);
 
     this.brokerUnsubscribeTimers.set(cleanSym, timer);
+  }
+
+  private broadcastInstrumentStatus(event: InstrumentStatusEvent): void {
+    const payload = serializeInstrumentStatusPayload(event);
+
+    for (const ws of this.subscriptions.keys()) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(payload);
+      }
+    }
   }
 
   private broadcastTick(tick: MarketTick): void {

@@ -6,6 +6,7 @@ import { env } from "./infrastructure/config/env";
 import { logger } from "./infrastructure/logging/logger";
 import { paymentReconciliationCron } from "./di/wallet/container";
 import {
+    instrumentStatusBroadcaster,
     marketDataService,
     fyersTokenRefreshCron,
     marketSymbolRegistry,
@@ -45,7 +46,8 @@ const startServer = async () => {
             server,
             marketDataService,
             marketDataService,
-            marketSymbolRegistry
+            marketSymbolRegistry,
+            instrumentStatusBroadcaster
         );
         await eodOrderExpiryCron.expireStaleDayOrders();
         await orderMatchingEngine.start();

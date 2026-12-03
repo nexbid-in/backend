@@ -13,6 +13,7 @@ import { MarketQuoteBatchService } from "../../application/services/market/Marke
 import { GetHistoricalCandlesUseCase } from "../../application/use-cases/market/GetHistoricalCandlesUseCase";
 import { GetStockOverviewUseCase } from "../../application/use-cases/market/GetStockOverviewUseCase";
 import { MarketController } from "../../presentation/http/controllers/market/MarketController";
+import { InstrumentStatusBroadcaster } from "../../infrastructure/websocket/InstrumentStatusBroadcaster";
 
 /**
  * Composition root for the Market Data domain.
@@ -20,6 +21,7 @@ import { MarketController } from "../../presentation/http/controllers/market/Mar
  * Configures the live exchange provider (`FyersMarketService`) or sandbox simulator (`MockMarketService`),
  * symbol mapping registry, token refresh schedule, and market data query use cases.
  */
+export const instrumentStatusBroadcaster = new InstrumentStatusBroadcaster();
 export const marketSymbolRegistry = new MarketSymbolRegistry();
 export const fyersAuthService: IBrokerAuthService = new FyersAuthService();
 export const fyersTokenRefreshCron = new FyersTokenRefreshCron(
@@ -48,4 +50,4 @@ export const getStockOverviewUseCase = new GetStockOverviewUseCase(
 export const marketController = new MarketController(
     getHistoricalCandlesUseCase,
     getStockOverviewUseCase
-);
+);
