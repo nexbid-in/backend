@@ -98,7 +98,10 @@ export class ReconcileAdminPaymentOrderUseCase
 
     const failedPayment = payments.find((p) => p.status === "failed");
     if (failedPayment) {
-      paymentOrder.markAsFailed(failedPayment.id);
+      paymentOrder.markAsFailed(
+        failedPayment.id,
+        "Gateway reported payment failure"
+      );
       await this.paymentOrderRepo.save(paymentOrder);
 
       this.logger.info(

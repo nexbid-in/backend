@@ -143,6 +143,13 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
           realAmount: Number(record.realAmount),
           virtualAmount: Number(record.virtualAmount),
           status: record.status as PaymentStatus,
+          auditRemark:
+            record.auditRemark ??
+            (record.status === PaymentStatus.SUCCESS
+              ? "Credited to Margin"
+              : record.status === PaymentStatus.FAILED
+                ? "Payment failed or cancelled"
+                : "Awaiting gateway confirmation"),
           createdAt: record.createdAt,
           updatedAt: record.updatedAt,
           user: record.user,

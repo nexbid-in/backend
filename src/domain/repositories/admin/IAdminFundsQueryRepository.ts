@@ -39,6 +39,7 @@ export interface AdminPaymentOrderWithUser {
   realAmount: number;
   virtualAmount: number;
   status: PaymentStatus;
+  auditRemark: string | null;
   createdAt: Date;
   updatedAt: Date;
   user: AdminFundsUserSummary;

@@ -19,6 +19,7 @@ export class PaymentOrderPersistenceMapper {
       realAmount: order.realAmount,
       virtualAmount: order.virtualAmount,
       status: order.status,
+      auditRemark: order.auditRemark,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
     };
@@ -33,6 +34,7 @@ export class PaymentOrderPersistenceMapper {
       realAmount: toNum(raw.realAmount),
       virtualAmount: toNum(raw.virtualAmount),
       status: raw.status,
+      auditRemark: raw.auditRemark ?? null,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
     });

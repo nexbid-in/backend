@@ -51,6 +51,7 @@ export class PaymentOrderRepository
         await this._update(data.id, {
           paymentId: data.paymentId,
           status: data.status,
+          auditRemark: data.auditRemark ?? null,
           updatedAt: data.updatedAt,
         });
       } else {
@@ -62,6 +63,7 @@ export class PaymentOrderRepository
           realAmount: Number(data.realAmount),
           virtualAmount: Number(data.virtualAmount),
           status: data.status,
+          auditRemark: data.auditRemark ?? null,
           createdAt: data.createdAt,
           updatedAt: data.updatedAt,
         });

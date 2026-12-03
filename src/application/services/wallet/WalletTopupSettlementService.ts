@@ -22,7 +22,14 @@ export class WalletTopupSettlementService {
   async settleTopupSuccess(params: SettleTopupSuccessParams): Promise<void> {
     const { wallet, paymentOrder, paymentId, description, metadata } = params;
 
-    paymentOrder.markAsSuccess(paymentId);
+    const auditRemark =
+      metadata?.reconciledBy === "ADMIN_MANUAL_RECONCILIATION"
+        ? "Credited to Margin (Admin Reconciled)"
+        : metadata?.reconciledBy === "BACKGROUND_RECONCILIATION_CRON"
+          ? "Credited to Margin (Auto-Reconciled)"
+          : "Credited to Margin";
+
+    paymentOrder.markAsSuccess(paymentId, auditRemark);
     wallet.topUp(paymentOrder.virtualAmount, paymentOrder.realAmount);
 
     const transaction = WalletTransaction.create({
