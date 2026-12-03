@@ -22,6 +22,8 @@ import { GetAdminOrderDetailsUseCase } from "../../application/use-cases/admin/G
 import { AdminCancelOrderUseCase } from "../../application/use-cases/admin/AdminCancelOrderUseCase";
 import { AdminOrderController } from "../../presentation/http/controllers/admin/AdminOrderController";
 import { StockFeedVerificationService } from "../../application/services/admin/StockFeedVerificationService";
+import { StockLifecycleCleanupService } from "../../application/services/admin/StockLifecycleCleanupService";
+import { StockPriceSnapshotService } from "../../application/services/admin/StockPriceSnapshotService";
 import { GetAdminStocksUseCase } from "../../application/use-cases/admin/GetAdminStocksUseCase";
 import { CreateStockUseCase } from "../../application/use-cases/admin/CreateStockUseCase";
 import { UpdateStockStatusUseCase } from "../../application/use-cases/admin/UpdateStockStatusUseCase";
@@ -93,17 +95,24 @@ const createStockUseCase = new CreateStockUseCase(
   stockFeedVerificationService,
   marketSymbolRegistry
 );
-const updateStockStatusUseCase = new UpdateStockStatusUseCase(
-  stockRepository,
+const stockPriceSnapshotService = new StockPriceSnapshotService(
+  marketDataService,
+  marketDataService,
+  logger
+);
+const stockLifecycleCleanupService = new StockLifecycleCleanupService(
   orderRepository,
   positionRepository,
   watchlistRepository,
   orderCancellationService,
   squareOffPositionUseCase,
+  logger
+);
+const updateStockStatusUseCase = new UpdateStockStatusUseCase(
+  stockRepository,
+  stockPriceSnapshotService,
+  stockLifecycleCleanupService,
   instrumentStatusBroadcaster,
-  marketDataService,
-  marketDataService,
-  logger,
   env.ENFORCE_MARKET_HOURS
 );
 const updateStockUseCase = new UpdateStockUseCase(
