@@ -18,6 +18,7 @@ export class OrderResponseMapper {
       blockedMargin: order.blockedMargin,
       isAmo: order.isAmo,
       createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
     };
   }
 }
