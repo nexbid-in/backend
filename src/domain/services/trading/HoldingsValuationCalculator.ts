@@ -1,4 +1,5 @@
 import { MarketQuote } from "../../entities/market/MarketQuote";
+import { Stock } from "../../entities/Stock";
 import { Position, ProductType } from "../../entities/trading/Position";
 import { Money } from "../../value-objects/Money";
 
@@ -17,6 +18,8 @@ export interface EvaluatedHoldingItem {
   dayPnL: number;
   isBoughtToday: boolean;
   isExited?: boolean;
+  isActive: boolean;
+  isTradable: boolean;
 }
 
 export interface HoldingsValuationSummary {
@@ -65,12 +68,14 @@ export class HoldingsValuationCalculator {
   static evaluate(params: {
     positions: Position[];
     quotesBySymbol: ReadonlyMap<string, MarketQuote | null>;
+    stocksBySymbol?: ReadonlyMap<string, Stock>;
     startOfTodayIst: Date;
     includeExited?: boolean;
   }): HoldingsValuationResult {
     const {
       positions,
       quotesBySymbol,
+      stocksBySymbol,
       startOfTodayIst,
       includeExited = true,
     } = params;
@@ -86,7 +91,13 @@ export class HoldingsValuationCalculator {
 
     const holdings: EvaluatedHoldingItem[] = active.map((pos) => {
       const quote = quotesBySymbol.get(pos.symbol) ?? null;
-      const evaluated = this.evaluateActiveHolding(pos, quote, startOfTodayIst);
+      const stock = stocksBySymbol?.get(pos.symbol);
+      const evaluated = this.evaluateActiveHolding(
+        pos,
+        quote,
+        startOfTodayIst,
+        stock
+      );
 
       totalInvestedMoney = totalInvestedMoney.add(evaluated.investedAmount);
       totalCurrentValueMoney = totalCurrentValueMoney.add(
@@ -102,7 +113,8 @@ export class HoldingsValuationCalculator {
           this.evaluateExitedHolding(
             pos,
             quotesBySymbol.get(pos.symbol) ?? null,
-            startOfTodayIst
+            startOfTodayIst,
+            stocksBySymbol?.get(pos.symbol)
           )
         )
       : [];
@@ -133,10 +145,21 @@ export class HoldingsValuationCalculator {
   private static evaluateActiveHolding(
     pos: Position,
     quote: MarketQuote | null,
-    startOfTodayIst: Date
+    startOfTodayIst: Date,
+    stock?: Stock
   ): EvaluatedHoldingItem {
-    const currentLtp =
-      quote?.ltp && quote.ltp > 0 ? quote.ltp : pos.averagePrice;
+    const isActive = stock?.isActive ?? true;
+    const isTradable = stock?.isTradable ?? true;
+
+    // Deactivated holdings freeze at the last recorded price prior to deactivation
+    // and report zero intraday movement rather than tracking live ticks.
+    const currentLtp = !isActive
+      ? stock?.deactivatedPrice && stock.deactivatedPrice > 0
+        ? stock.deactivatedPrice
+        : pos.averagePrice
+      : quote?.ltp && quote.ltp > 0
+        ? quote.ltp
+        : pos.averagePrice;
 
     const investedAmount = Money.of(pos.averagePrice)
       .multiply(pos.quantity)
@@ -150,7 +173,11 @@ export class HoldingsValuationCalculator {
     let dayChangePercentage: number;
     let dayPnL: number;
 
-    if (isBoughtToday) {
+    if (!isActive) {
+      dayChange = 0;
+      dayChangePercentage = 0;
+      dayPnL = 0;
+    } else if (isBoughtToday) {
       dayChange = +(currentLtp - pos.averagePrice).toFixed(2);
       dayChangePercentage = this.computePercentage(dayChange, pos.averagePrice);
       dayPnL = totalPnL;
@@ -178,20 +205,30 @@ export class HoldingsValuationCalculator {
       dayChangePercentage,
       dayPnL,
       isBoughtToday,
+      isActive,
+      isTradable,
     };
   }
 
   private static evaluateExitedHolding(
     pos: Position,
     quote: MarketQuote | null,
-    startOfTodayIst: Date
+    startOfTodayIst: Date,
+    stock?: Stock
   ): EvaluatedHoldingItem {
-    const currentLtp =
-      quote?.ltp && quote.ltp > 0
-        ? quote.ltp
-        : pos.sellQty > 0
+    const isActive = stock?.isActive ?? true;
+    const isTradable = stock?.isTradable ?? true;
+    const fallbackSellPrice =
+      pos.sellQty > 0
         ? +(pos.sellAmount / pos.sellQty).toFixed(2)
         : pos.averagePrice;
+    const currentLtp = !isActive
+      ? stock?.deactivatedPrice && stock.deactivatedPrice > 0
+        ? stock.deactivatedPrice
+        : fallbackSellPrice
+      : quote?.ltp && quote.ltp > 0
+        ? quote.ltp
+        : fallbackSellPrice;
 
     const buyAvgPrice =
       pos.buyQty > 0
@@ -211,11 +248,13 @@ export class HoldingsValuationCalculator {
       currentValue,
       totalPnL,
       totalPnLPercentage: this.computePercentage(totalPnL, investedAmount),
-      dayChange: quote?.change ?? 0,
-      dayChangePercentage: quote?.changePercent ?? 0,
+      dayChange: isActive ? (quote?.change ?? 0) : 0,
+      dayChangePercentage: isActive ? (quote?.changePercent ?? 0) : 0,
       dayPnL: totalPnL,
       isBoughtToday: pos.createdAt >= startOfTodayIst,
       isExited: true,
+      isActive,
+      isTradable,
     };
   }
 

@@ -10,6 +10,7 @@ export type StockPersistenceDTO = {
   feedSymbol: string | null;
   isActive: boolean;
   isTradable: boolean;
+  deactivatedPrice?: number | { toNumber(): number } | null;
   createdAt: Date;
   updatedAt: Date;
 };

@@ -1,3 +1,5 @@
+import { Stock } from "../../../domain/entities/Stock";
+import { IStockRepository } from "../../../domain/repositories/stock/IStockRepository";
 import { IPositionRepository } from "../../../domain/repositories/trading/IPositionRepository";
 import { ITradeRepository } from "../../../domain/repositories/trading/ITradeRepository";
 import { IUserRepository } from "../../../domain/repositories/user/IUserRepository";
@@ -26,6 +28,7 @@ export class GetDashboardOverviewUseCase
     private readonly walletRepo: IWalletRepository,
     private readonly positionRepo: IPositionRepository,
     private readonly tradeRepo: ITradeRepository,
+    private readonly stockRepo: IStockRepository,
     private readonly quoteBatchService: MarketQuoteBatchService,
     private readonly enforceMarketHours: boolean
   ) {}
@@ -33,12 +36,18 @@ export class GetDashboardOverviewUseCase
   async execute(userId: string): Promise<DashboardOverviewResponseDTO> {
     const startOfTodayIst = MarketHoursService.getStartOfTodayIst();
 
-    const [user, wallet, allPositions, todayTrades] = await Promise.all([
+    const [user, wallet, allPositions, todayTrades, allStocks] = await Promise.all([
       this.userRepo.findById(userId),
       this.walletRepo.findOrCreateByUserId(userId),
       this.positionRepo.findAllPositionsByUserId(userId),
       this.tradeRepo.findByUserId(userId, { from: startOfTodayIst }),
+      this.stockRepo.findAll(),
     ]);
+
+    const stocksBySymbol = new Map<string, Stock>();
+    for (const stock of allStocks) {
+      stocksBySymbol.set(stock.symbol, stock);
+    }
 
     if (!user) {
       throw new AppError(ErrorCodes.NOT_FOUND);
@@ -62,12 +71,18 @@ export class GetDashboardOverviewUseCase
     const openMisPositions = sessionMisPositions.filter((pos) => pos.isOpen());
 
     const quotesBySymbol = await this.quoteBatchService.fetchQuotes(
-      [...activeHoldings, ...openMisPositions].map((pos) => pos.symbol)
+      [
+        ...activeHoldings.filter(
+          (pos) => stocksBySymbol.get(pos.symbol)?.isActive !== false
+        ),
+        ...openMisPositions,
+      ].map((pos) => pos.symbol)
     );
 
     const holdingsEvaluation = HoldingsValuationCalculator.evaluate({
       positions: allPositions,
       quotesBySymbol,
+      stocksBySymbol,
       startOfTodayIst,
       includeExited: false,
     });

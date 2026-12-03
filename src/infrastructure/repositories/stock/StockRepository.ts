@@ -167,6 +167,8 @@ export class StockRepository
           feedSymbol: data.feedSymbol,
           isActive: data.isActive,
           isTradable: data.isTradable,
+          deactivatedPrice:
+            data.deactivatedPrice != null ? Number(data.deactivatedPrice) : null,
           createdAt: data.createdAt,
           updatedAt: data.updatedAt,
         },
@@ -190,6 +192,8 @@ export class StockRepository
           feedSymbol: data.feedSymbol,
           isActive: data.isActive,
           isTradable: data.isTradable,
+          deactivatedPrice:
+            data.deactivatedPrice != null ? Number(data.deactivatedPrice) : null,
           updatedAt: new Date(),
         },
       });

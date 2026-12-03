@@ -85,6 +85,8 @@ const updateStockStatusUseCase = new UpdateStockStatusUseCase(
   orderCancellationService,
   squareOffPositionUseCase,
   instrumentStatusBroadcaster,
+  marketDataService,
+  marketDataService,
   logger,
   env.ENFORCE_MARKET_HOURS
 );

@@ -19,6 +19,7 @@ export interface StockProps {
   feedSymbol?: string | null;
   isActive?: boolean;
   isTradable?: boolean;
+  deactivatedPrice?: number | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -38,6 +39,7 @@ export class Stock {
       feedSymbol: string | null;
       isActive: boolean;
       isTradable: boolean;
+      deactivatedPrice: number | null;
       createdAt: Date;
       updatedAt: Date;
     }
@@ -60,6 +62,7 @@ export class Stock {
       type === InstrumentType.INDEX || !isActive
         ? false
         : (props.isTradable ?? true);
+    const deactivatedPrice = isActive ? null : (props.deactivatedPrice ?? null);
 
     return new Stock({
       id,
@@ -71,6 +74,7 @@ export class Stock {
       feedSymbol: props.feedSymbol ? props.feedSymbol.toUpperCase().trim() : null,
       isActive,
       isTradable,
+      deactivatedPrice,
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),
     });
@@ -85,6 +89,7 @@ export class Stock {
   get feedSymbol(): string | null { return this.props.feedSymbol; }
   get isActive(): boolean { return this.props.isActive; }
   get isTradable(): boolean { return this.props.isTradable; }
+  get deactivatedPrice(): number | null { return this.props.deactivatedPrice; }
   get createdAt(): Date { return this.props.createdAt; }
   get updatedAt(): Date { return this.props.updatedAt; }
 
@@ -93,12 +98,17 @@ export class Stock {
    *
    * Coupled state invariants:
    * - `INDEX` instruments cannot be marked tradable (`INDEX_CANNOT_BE_TRADABLE`).
-   * - Deactivating an instrument (`isActive = false`) automatically sets `isTradable = false`.
+   * - Deactivating an instrument (`isActive = false`) automatically sets `isTradable = false`
+   *   and preserves the frozen `deactivatedPrice` snapshot if provided.
    * - Activating an `EQUITY` instrument (`isActive = true`) automatically sets `isTradable = true`
-   *   unless `isTradable` is explicitly provided as `false`.
+   *   unless `isTradable` is explicitly provided as `false`, and clears any `deactivatedPrice`.
    * - `isTradable` cannot be enabled while `isActive` remains `false`.
    */
-  updateStatus(isActive?: boolean, isTradable?: boolean): void {
+  updateStatus(
+    isActive?: boolean,
+    isTradable?: boolean,
+    deactivatedPrice?: number | null
+  ): void {
     if (this.props.type === InstrumentType.INDEX && isTradable === true) {
       throw new AppError(ErrorCodes.INDEX_CANNOT_BE_TRADABLE);
     }
@@ -108,11 +118,14 @@ export class Stock {
 
       if (!isActive) {
         this.props.isTradable = false;
-      } else if (
-        this.props.type === InstrumentType.EQUITY &&
-        isTradable === undefined
-      ) {
-        this.props.isTradable = true;
+        if (deactivatedPrice !== undefined && deactivatedPrice !== null && deactivatedPrice > 0) {
+          this.props.deactivatedPrice = deactivatedPrice;
+        }
+      } else {
+        this.props.deactivatedPrice = null;
+        if (this.props.type === InstrumentType.EQUITY && isTradable === undefined) {
+          this.props.isTradable = true;
+        }
       }
     }
 

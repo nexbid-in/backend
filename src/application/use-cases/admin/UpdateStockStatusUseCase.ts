@@ -10,6 +10,10 @@ import {
 } from "../../dto/admin/AdminStockDTOs";
 import { IInstrumentStatusBroadcaster } from "../../interface/services/IInstrumentStatusBroadcaster";
 import { ILogger } from "../../interface/services/ILogger";
+import {
+  IMarketDepthReader,
+  IMarketQuoteReader,
+} from "../../interface/services/IMarketDataService";
 import { IUpdateStockStatusUseCase } from "../../interface/use-cases/admin/IUpdateStockStatusUseCase";
 import { ISquareOffPositionUseCase } from "../../interface/use-cases/trading/ISquareOffPositionUseCase";
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
@@ -40,6 +44,8 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     private readonly orderCancellationService: OrderCancellationService,
     private readonly squareOffUseCase: ISquareOffPositionUseCase,
     private readonly statusBroadcaster: IInstrumentStatusBroadcaster,
+    private readonly quoteReader: IMarketQuoteReader,
+    private readonly depthReader: IMarketDepthReader,
     private readonly logger: ILogger,
     private readonly enforceMarketHours: boolean
   ) {}
@@ -65,7 +71,12 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
 
     const wasActive = stock.isActive;
     const wasTradable = stock.isTradable;
-    stock.updateStatus(dto.isActive, dto.isTradable);
+    const frozenDeactivatedPrice =
+      wasActive && dto.isActive === false
+        ? await this.resolveFrozenDeactivationPrice(stock.symbol)
+        : undefined;
+
+    stock.updateStatus(dto.isActive, dto.isTradable, frozenDeactivatedPrice);
     const updated = await this.stockRepo.update(stock);
 
     if (wasActive && !updated.isActive) {
@@ -96,6 +107,31 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     const orderCount = await this.stockRepo.countOrdersByStockId(updated.id);
 
     return AdminStockDTOMapper.toItemDTO(updated, orderCount === 0);
+  }
+
+  private async resolveFrozenDeactivationPrice(
+    symbol: string
+  ): Promise<number | null> {
+    try {
+      const quote = await this.quoteReader.getQuote(symbol);
+      if (quote?.ltp && quote.ltp > 0) {
+        return quote.ltp;
+      }
+
+      const depth = await this.depthReader.getMarketDepth(symbol);
+      if (depth?.ltp && depth.ltp > 0) {
+        return depth.ltp;
+      }
+      if (depth?.close && depth.close > 0) {
+        return depth.close;
+      }
+    } catch (err) {
+      this.logger.warn(
+        { err, symbol },
+        "Failed to resolve live quote snapshot during instrument deactivation"
+      );
+    }
+    return null;
   }
 
   private async removeInstrumentFromWatchlists(

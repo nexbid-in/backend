@@ -135,6 +135,7 @@ export const squareOffPositionUseCase = new SquareOffPositionUseCase(
   positionRepository,
   orderRepository,
   tradeRepository,
+  stockRepository,
   orderPricingService,
   orderExecutionService,
   idGenerator,
@@ -174,6 +175,7 @@ export const orderController = new OrderController(
 
 export const getHoldingsUseCase = new GetHoldingsUseCase(
   positionRepository,
+  stockRepository,
   marketQuoteBatchService
 );
 

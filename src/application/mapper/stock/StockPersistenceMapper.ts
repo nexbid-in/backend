@@ -13,6 +13,7 @@ export class StockPersistenceMapper {
       feedSymbol: stock.feedSymbol,
       isActive: stock.isActive,
       isTradable: stock.isTradable,
+      deactivatedPrice: stock.deactivatedPrice,
       createdAt: stock.createdAt,
       updatedAt: stock.updatedAt,
     };
@@ -29,6 +30,8 @@ export class StockPersistenceMapper {
       feedSymbol: raw.feedSymbol,
       isActive: raw.isActive,
       isTradable: raw.isTradable,
+      deactivatedPrice:
+        raw.deactivatedPrice != null ? Number(raw.deactivatedPrice) : null,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
     });
