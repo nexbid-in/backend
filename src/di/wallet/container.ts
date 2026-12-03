@@ -25,17 +25,17 @@ import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/B
  * Wires wallet persistence repositories, Razorpay gateway adapters, top-up settlement services,
  * background payment reconciliation cron, use cases, and `WalletController`.
  */
-const walletRepository = new WalletRepository();
+export const walletRepository = new WalletRepository();
 const walletTransactionRepository = new WalletTransactionRepository();
-const paymentOrderRepository = new PaymentOrderRepository();
+export const paymentOrderRepository = new PaymentOrderRepository();
 const userRepository = new UserRepository();
 const idGenerator = new BusinessIdGenerator();
-const paymentGatewayService = new RazorpayService(
+export const paymentGatewayService = new RazorpayService(
   env.RAZORPAY_KEY_ID,
   env.RAZORPAY_KEY_SECRET
 );
 
-const walletTopupSettlementService = new WalletTopupSettlementService(
+export const walletTopupSettlementService = new WalletTopupSettlementService(
   walletRepository
 );
 

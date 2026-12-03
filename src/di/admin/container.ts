@@ -29,6 +29,19 @@ import { UpdateStockUseCase } from "../../application/use-cases/admin/UpdateStoc
 import { DeleteStockUseCase } from "../../application/use-cases/admin/DeleteStockUseCase";
 import { VerifyStockSymbolUseCase } from "../../application/use-cases/admin/VerifyStockSymbolUseCase";
 import { AdminStockController } from "../../presentation/http/controllers/admin/AdminStockController";
+import { AdminFundsQueryRepository } from "../../infrastructure/repositories/admin/AdminFundsQueryRepository";
+import { GetAdminFundsMetricsUseCase } from "../../application/use-cases/admin/GetAdminFundsMetricsUseCase";
+import { GetAdminPaymentOrdersUseCase } from "../../application/use-cases/admin/GetAdminPaymentOrdersUseCase";
+import { ReconcileAdminPaymentOrderUseCase } from "../../application/use-cases/admin/ReconcileAdminPaymentOrderUseCase";
+import { GetAdminWalletsUseCase } from "../../application/use-cases/admin/GetAdminWalletsUseCase";
+import { UpdateAdminWalletStatusUseCase } from "../../application/use-cases/admin/UpdateAdminWalletStatusUseCase";
+import { AdminFundsController } from "../../presentation/http/controllers/admin/AdminFundsController";
+import {
+  paymentGatewayService,
+  paymentOrderRepository,
+  walletRepository,
+  walletTopupSettlementService,
+} from "../wallet/container";
 import { env } from "../../infrastructure/config/env";
 import { logger } from "../../infrastructure/logging/logger";
 import { watchlistRepository } from "../watchlist/container";
@@ -110,4 +123,33 @@ export const adminStockController = new AdminStockController(
   updateStockUseCase,
   deleteStockUseCase,
   verifyStockSymbolUseCase
+);
+
+const adminFundsQueryRepository = new AdminFundsQueryRepository();
+const getAdminFundsMetricsUseCase = new GetAdminFundsMetricsUseCase(
+  adminFundsQueryRepository
+);
+const getAdminPaymentOrdersUseCase = new GetAdminPaymentOrdersUseCase(
+  adminFundsQueryRepository
+);
+const reconcileAdminPaymentOrderUseCase = new ReconcileAdminPaymentOrderUseCase(
+  paymentOrderRepository,
+  walletRepository,
+  paymentGatewayService,
+  walletTopupSettlementService,
+  logger
+);
+const getAdminWalletsUseCase = new GetAdminWalletsUseCase(
+  adminFundsQueryRepository
+);
+const updateAdminWalletStatusUseCase = new UpdateAdminWalletStatusUseCase(
+  walletRepository
+);
+
+export const adminFundsController = new AdminFundsController(
+  getAdminFundsMetricsUseCase,
+  getAdminPaymentOrdersUseCase,
+  reconcileAdminPaymentOrderUseCase,
+  getAdminWalletsUseCase,
+  updateAdminWalletStatusUseCase
 );
