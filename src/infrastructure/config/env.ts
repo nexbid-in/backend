@@ -13,6 +13,8 @@ const envSchema = z.object({
 
     REDIS_HOST: z.string().default("localhost"),
     REDIS_PORT: z.string().default("6379").transform(Number),
+    REDIS_USERNAME: z.string().default("default"),
+    REDIS_PASSWORD: z.string().optional(),
 
     JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
     JWT_EXPIRES_IN: z.string().default("15m"),
