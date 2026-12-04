@@ -45,7 +45,8 @@ export interface AdminDashboardAlertsDTO {
 export interface AdminDashboardConcentratedSymbolDTO {
   symbol: string;
   companyName: string;
-  openPositionsCount: number;
+  misPositionsCount: number;
+  cncHoldingsCount: number;
   totalQuantity: number;
   blockedMargin: number;
 }

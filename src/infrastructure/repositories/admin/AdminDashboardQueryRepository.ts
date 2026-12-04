@@ -108,12 +108,10 @@ export class AdminDashboardQueryRepository
           _count: { id: true },
         }),
         prisma.position.groupBy({
-          by: ["symbol"],
+          by: ["symbol", "productType"],
           where: { quantity: { gt: 0 } },
           _count: { id: true },
           _sum: { quantity: true, blockedMargin: true },
-          orderBy: { _sum: { blockedMargin: "desc" } },
-          take: 5,
         }),
         prisma.stock.count({
           where: {
@@ -135,7 +133,7 @@ export class AdminDashboardQueryRepository
           select: { createdAt: true, realAmount: true },
         }),
         prisma.order.findMany({
-          take: 6,
+          take: 5,
           orderBy: { createdAt: "desc" },
           select: {
             id: true,
@@ -158,7 +156,7 @@ export class AdminDashboardQueryRepository
           },
         }),
         prisma.paymentOrder.findMany({
-          take: 6,
+          take: 5,
           orderBy: { createdAt: "desc" },
           select: {
             id: true,
@@ -214,10 +212,45 @@ export class AdminDashboardQueryRepository
       const suspendedWalletsCount = walletStatusMap.get("SUSPENDED") ?? 0;
       const restrictedWalletsCount = frozenWalletsCount + suspendedWalletsCount;
 
-      // Top concentrated symbols lookup for company names
+      // Top concentrated symbols lookup (separating MIS Positions and CNC Holdings)
       let topConcentratedSymbols: AdminDashboardConcentratedSymbolDTO[] = [];
       if (topPositionGroups.length > 0) {
-        const symbols = topPositionGroups.map((p) => p.symbol);
+        const symbolAggMap = new Map<
+          string,
+          {
+            misPositionsCount: number;
+            cncHoldingsCount: number;
+            totalQuantity: number;
+            blockedMargin: number;
+          }
+        >();
+
+        for (const group of topPositionGroups) {
+          const existing = symbolAggMap.get(group.symbol) ?? {
+            misPositionsCount: 0,
+            cncHoldingsCount: 0,
+            totalQuantity: 0,
+            blockedMargin: 0,
+          };
+
+          if (group.productType === "MIS") {
+            existing.misPositionsCount += group._count.id;
+          } else {
+            existing.cncHoldingsCount += group._count.id;
+          }
+          existing.totalQuantity += group._sum.quantity ?? 0;
+          existing.blockedMargin = +(
+            existing.blockedMargin + Number(group._sum.blockedMargin ?? 0)
+          ).toFixed(2);
+
+          symbolAggMap.set(group.symbol, existing);
+        }
+
+        const topEntries = Array.from(symbolAggMap.entries())
+          .sort((a, b) => b[1].blockedMargin - a[1].blockedMargin)
+          .slice(0, 5);
+
+        const symbols = topEntries.map(([symbol]) => symbol);
         const stocks = await prisma.stock.findMany({
           where: { symbol: { in: symbols } },
           select: { symbol: true, name: true },
@@ -226,12 +259,13 @@ export class AdminDashboardQueryRepository
           stocks.map((s) => [s.symbol, s.name])
         );
 
-        topConcentratedSymbols = topPositionGroups.map((group) => ({
-          symbol: group.symbol,
-          companyName: stockNameMap.get(group.symbol) ?? group.symbol,
-          openPositionsCount: group._count.id,
-          totalQuantity: group._sum.quantity ?? 0,
-          blockedMargin: Number(group._sum.blockedMargin ?? 0),
+        topConcentratedSymbols = topEntries.map(([symbol, agg]) => ({
+          symbol,
+          companyName: stockNameMap.get(symbol) ?? symbol,
+          misPositionsCount: agg.misPositionsCount,
+          cncHoldingsCount: agg.cncHoldingsCount,
+          totalQuantity: agg.totalQuantity,
+          blockedMargin: agg.blockedMargin,
         }));
       }
 
