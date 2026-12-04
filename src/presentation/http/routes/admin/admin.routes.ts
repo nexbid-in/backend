@@ -4,6 +4,7 @@ import {
   adminOrderController,
   adminStockController,
   adminFundsController,
+  adminDashboardController,
 } from "../../../../di/admin/container";
 import { requireRole } from "../../middlewares/roleMiddleware";
 import { authMiddleware } from "../../../../di/auth/container";
@@ -13,6 +14,13 @@ import { ApiRoutes } from "../../constants/ApiRoutes";
  * Administrative API routes guarded by authentication and `ADMIN` role-based access control.
  */
 const router = express.Router();
+
+router.get(
+  ApiRoutes.ADMIN.DASHBOARD,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminDashboardController.getDashboard.bind(adminDashboardController)
+);
 
 router.get(
   ApiRoutes.ADMIN.USERS,

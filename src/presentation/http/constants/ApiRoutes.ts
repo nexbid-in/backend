@@ -24,6 +24,7 @@ export const ApiRoutes = {
 
   ADMIN: {
     BASE: "/admin",
+    DASHBOARD: "/dashboard",
     USERS: "/users",
     UPDATE_USER_STATUS: "/users/:userId/status",
     ORDERS: "/orders",
