@@ -1,7 +1,6 @@
 import { prisma } from '../src/infrastructure/database/prisma';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
-import { initialStocks } from './seeds/stocks.data';
 
 async function main() {
   const adminEmail = 'admin@nexbid.com';
@@ -30,39 +29,6 @@ async function main() {
     console.log('Email: admin@nexbid.com');
     console.log('Password: Admin@123');
   }
-
-  // -------------------------------------------------------------
-  // Seed Stock Master Dataset
-  // -------------------------------------------------------------
-  console.log(`⏳ Seeding ${initialStocks.length} stocks and indices into the stock master...`);
-
-  let seededCount = 0;
-  for (const stock of initialStocks) {
-    await prisma.stock.upsert({
-      where: { symbol: stock.symbol },
-      update: {
-        name: stock.name,
-        exchange: stock.exchange,
-        sector: stock.sector,
-        type: stock.type,
-        isTradable: stock.isTradable,
-        isActive: stock.isActive,
-      },
-      create: {
-        id: crypto.randomUUID(),
-        symbol: stock.symbol,
-        name: stock.name,
-        exchange: stock.exchange,
-        sector: stock.sector,
-        type: stock.type,
-        isTradable: stock.isTradable,
-        isActive: stock.isActive,
-      },
-    });
-    seededCount++;
-  }
-
-  console.log(`✅ Successfully seeded ${seededCount} instruments into the stock master!`);
 }
 
 main()
