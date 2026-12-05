@@ -28,6 +28,7 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
         pendingAgg,
         failedCount,
         walletAgg,
+        bonusAgg,
       ] = await Promise.all([
         prisma.paymentOrder.aggregate({
           where: { status: PaymentStatus.SUCCESS },
@@ -53,6 +54,11 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
           where: { status: "ACTIVE" },
           _sum: { balance: true, usedMargin: true },
         }),
+        prisma.walletTransaction.aggregate({
+          where: { type: "BONUS" },
+          _sum: { amount: true },
+          _count: { id: true },
+        }),
       ]);
 
       const successfulTopupsCount = totalSuccessAgg._count.id;
@@ -67,6 +73,8 @@ export class AdminFundsQueryRepository implements IAdminFundsQueryRepository {
         totalRealRevenue: Number(totalSuccessAgg._sum.realAmount ?? 0),
         todayRealRevenue: Number(todaySuccessAgg._sum.realAmount ?? 0),
         totalVirtualIssued: Number(totalSuccessAgg._sum.virtualAmount ?? 0),
+        totalBonusGiven: Number(bonusAgg._sum.amount ?? 0),
+        bonusTransactionsCount: bonusAgg._count.id,
         totalActiveWalletBalance: Number(walletAgg._sum.balance ?? 0),
         totalLockedMargin: Number(walletAgg._sum.usedMargin ?? 0),
         successfulTopupsCount,
