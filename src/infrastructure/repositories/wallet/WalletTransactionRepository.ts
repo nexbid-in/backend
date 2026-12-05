@@ -42,6 +42,25 @@ export class WalletTransactionRepository
     }
   }
 
+  async hasSignupBonus(userId: string): Promise<boolean> {
+    try {
+      const existing = await prisma.walletTransaction.findFirst({
+        where: {
+          userId,
+          type: "BONUS",
+          metadata: {
+            path: ["reason"],
+            equals: "SIGNUP_BONUS",
+          },
+        },
+        select: { id: true },
+      });
+      return !!existing;
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
   async findStatement(
     options: WalletStatementQueryOptions
   ): Promise<PaginatedResult<WalletTransaction>> {

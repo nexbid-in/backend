@@ -10,6 +10,7 @@ import { IVerifyEmailAndCreateAccountUseCase } from "../../interface/use-cases/a
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
 import { OtpVerificationService } from "../../services/auth/OtpVerificationService";
+import { SignupBonusService } from "../../services/wallet/SignupBonusService";
 
 /**
  * Verifies registration OTP against the active session, generates a unique user ID,
@@ -26,7 +27,8 @@ export class VerifyEmailAndCreateAccountUseCase
     private readonly _otpVerificationService: OtpVerificationService,
     private readonly _userRepo: IUserRepository,
     private readonly _userIdService: IUniqueUserIdService,
-    private readonly _authSessionService: AuthSessionService
+    private readonly _authSessionService: AuthSessionService,
+    private readonly _signupBonusService: SignupBonusService
   ) {}
 
   async execute(input: VerifyEmailDTO): Promise<AuthResponseDTO> {
@@ -58,6 +60,7 @@ export class VerifyEmailAndCreateAccountUseCase
     });
 
     await this._userRepo.save(user);
+    await this._signupBonusService.creditSignupBonus(user.id);
     await this._otpVerificationService.consume(email);
 
     const { accessToken, refreshToken } =

@@ -17,6 +17,7 @@ import { PaymentReconciliationCron } from "../../infrastructure/cron/PaymentReco
 import { WalletController } from "../../presentation/http/controllers/wallet/WalletController";
 
 import { WalletTopupSettlementService } from "../../application/services/wallet/WalletTopupSettlementService";
+import { SignupBonusService } from "../../application/services/wallet/SignupBonusService";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
 
 /**
@@ -37,6 +38,13 @@ export const paymentGatewayService = new RazorpayService(
 
 export const walletTopupSettlementService = new WalletTopupSettlementService(
   walletRepository
+);
+
+export const signupBonusService = new SignupBonusService(
+  walletRepository,
+  walletTransactionRepository,
+  idGenerator,
+  env.SIGNUP_BONUS_AMOUNT
 );
 
 const getWalletOverviewUseCase = new GetWalletOverviewUseCase(

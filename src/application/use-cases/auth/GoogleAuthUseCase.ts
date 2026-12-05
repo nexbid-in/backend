@@ -15,6 +15,7 @@ import {
 } from "../../interface/use-cases/auth/IGoogleAuthUseCase";
 import { AuthDTOMapper } from "../../mapper/auth/AuthDTOMapper";
 import { AuthSessionService } from "../../services/auth/AuthSessionService";
+import { SignupBonusService } from "../../services/wallet/SignupBonusService";
 
 /**
  * Authenticates users via Google OAuth ID tokens, provisioning accounts on first login
@@ -28,7 +29,8 @@ export class GoogleAuthUseCase implements IGoogleAuthUseCase {
     private readonly _googleAuthService: IGoogleAuthService,
     private readonly _userRepo: IUserRepository,
     private readonly _userIdService: IUniqueUserIdService,
-    private readonly _authSessionService: AuthSessionService
+    private readonly _authSessionService: AuthSessionService,
+    private readonly _signupBonusService: SignupBonusService
   ) {}
 
   async execute(input: GoogleAuthDTO): Promise<AuthResponseDTO> {
@@ -82,6 +84,7 @@ export class GoogleAuthUseCase implements IGoogleAuthUseCase {
     });
 
     await this._userRepo.save(newUser);
+    await this._signupBonusService.creditSignupBonus(newUser.id);
     return { user: newUser, isNewUser: true };
   }
 }
