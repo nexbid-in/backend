@@ -11,7 +11,7 @@ import { IGetAdminPaymentOrdersUseCase } from "../../interface/use-cases/admin/I
 export class GetAdminPaymentOrdersUseCase
   implements IGetAdminPaymentOrdersUseCase
 {
-  constructor(private readonly fundsQueryRepo: IAdminFundsQueryRepository) {}
+  constructor(private readonly _fundsQueryRepo: IAdminFundsQueryRepository) {}
 
   async execute(
     query: AdminPaymentOrdersQueryDTO
@@ -27,7 +27,7 @@ export class GetAdminPaymentOrdersUseCase
       data: payments,
       total,
       totalRevenue,
-    } = await this.fundsQueryRepo.findPaymentOrders({
+    } = await this._fundsQueryRepo.findPaymentOrders({
       page: query.page,
       limit: query.limit,
       search: query.search,

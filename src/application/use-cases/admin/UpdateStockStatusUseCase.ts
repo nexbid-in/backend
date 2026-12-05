@@ -26,15 +26,15 @@ import { MarketHoursService } from "../../services/trading/MarketHoursService";
  */
 export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
   constructor(
-    private readonly stockRepo: IStockRepository,
-    private readonly priceSnapshotService: StockPriceSnapshotService,
-    private readonly lifecycleCleanupService: StockLifecycleCleanupService,
-    private readonly statusBroadcaster: IInstrumentStatusBroadcaster,
-    private readonly enforceMarketHours: boolean
+    private readonly _stockRepo: IStockRepository,
+    private readonly _priceSnapshotService: StockPriceSnapshotService,
+    private readonly _lifecycleCleanupService: StockLifecycleCleanupService,
+    private readonly _statusBroadcaster: IInstrumentStatusBroadcaster,
+    private readonly _enforceMarketHours: boolean
   ) {}
 
   async execute(dto: UpdateStockStatusDTO): Promise<AdminStockItemDTO> {
-    const stock = await this.stockRepo.findById(dto.stockId);
+    const stock = await this._stockRepo.findById(dto.stockId);
     if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
@@ -43,7 +43,7 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
       dto.isActive !== undefined && dto.isActive !== stock.isActive;
     if (isChangingActiveStatus) {
       const marketStatus = MarketHoursService.getMarketStatus(
-        this.enforceMarketHours
+        this._enforceMarketHours
       );
       if (marketStatus.enforceMarketHours && marketStatus.isOpen) {
         throw new AppError(
@@ -56,20 +56,20 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
     const wasTradable = stock.isTradable;
     const frozenDeactivatedPrice =
       wasActive && dto.isActive === false
-        ? await this.priceSnapshotService.resolveFrozenPrice(stock.symbol)
+        ? await this._priceSnapshotService.resolveFrozenPrice(stock.symbol)
         : undefined;
 
     stock.updateStatus(dto.isActive, dto.isTradable, frozenDeactivatedPrice);
-    const updated = await this.stockRepo.update(stock);
+    const updated = await this._stockRepo.update(stock);
 
-    await this.lifecycleCleanupService.handleStatusTransition({
+    await this._lifecycleCleanupService.handleStatusTransition({
       stock: updated,
       wasActive,
       wasTradable,
     });
 
     // Broadcast after DB cleanup settles so clients invalidating caches see consistent state
-    this.statusBroadcaster.broadcastStatusChange({
+    this._statusBroadcaster.broadcastStatusChange({
       stockId: updated.id,
       symbol: updated.symbol,
       isActive: updated.isActive,
@@ -77,7 +77,7 @@ export class UpdateStockStatusUseCase implements IUpdateStockStatusUseCase {
       timestamp: Date.now(),
     });
 
-    const orderCount = await this.stockRepo.countOrdersByStockId(updated.id);
+    const orderCount = await this._stockRepo.countOrdersByStockId(updated.id);
 
     return AdminStockDTOMapper.toItemDTO(updated, orderCount === 0);
   }

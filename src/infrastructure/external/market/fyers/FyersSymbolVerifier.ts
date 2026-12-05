@@ -35,14 +35,14 @@ interface FyersQuotesResponse {
  */
 export class FyersSymbolVerifier implements IMarketSymbolVerifier {
   constructor(
-    private readonly brokerAuthService: IBrokerAuthService,
-    private readonly symbolRegistry: IMarketSymbolRegistry,
-    private readonly tickCache: MarketTickCache
+    private readonly _brokerAuthService: IBrokerAuthService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry,
+    private readonly _tickCache: MarketTickCache
   ) {}
 
   async verifySymbol(symbol: string): Promise<SymbolVerificationResult> {
-    const clean = this.symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
-    const liveTick = this.tickCache.get(clean);
+    const clean = this._symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
+    const liveTick = this._tickCache.get(clean);
     if (liveTick && liveTick.ltp > 0) {
       return {
         valid: true,
@@ -51,10 +51,10 @@ export class FyersSymbolVerifier implements IMarketSymbolVerifier {
       };
     }
 
-    const fyersSymbol = this.symbolRegistry.toFeedSymbol(symbol);
+    const fyersSymbol = this._symbolRegistry.toFeedSymbol(symbol);
 
     try {
-      const token = await this.brokerAuthService.getOrRefreshToken();
+      const token = await this._brokerAuthService.getOrRefreshToken();
       const response = await axios.get<FyersQuotesResponse>(
         "https://api-t1.fyers.in/data/quotes",
         {

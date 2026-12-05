@@ -5,7 +5,7 @@ import { IMarketQuoteReader } from "../../interface/services/IMarketDataService"
  * Concurrently fetches live market quotes for deduplicated ticker symbols.
  */
 export class MarketQuoteBatchService {
-  constructor(private readonly quoteReader: IMarketQuoteReader) {}
+  constructor(private readonly _quoteReader: IMarketQuoteReader) {}
 
   async fetchQuotes(
     symbols: Iterable<string>
@@ -19,7 +19,7 @@ export class MarketQuoteBatchService {
 
     const entries = await Promise.all(
       uniqueSymbols.map(async (symbol) => {
-        const quote = await this.quoteReader.getQuote(symbol);
+        const quote = await this._quoteReader.getQuote(symbol);
         return [symbol, quote] as const;
       })
     );

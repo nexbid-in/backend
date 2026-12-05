@@ -22,18 +22,18 @@ import {
  */
 export class AdminStockController {
   constructor(
-    private readonly getAdminStocksUseCase: IGetAdminStocksUseCase,
-    private readonly createStockUseCase: ICreateStockUseCase,
-    private readonly updateStockStatusUseCase: IUpdateStockStatusUseCase,
-    private readonly updateStockUseCase: IUpdateStockUseCase,
-    private readonly deleteStockUseCase: IDeleteStockUseCase,
-    private readonly verifyStockSymbolUseCase: IVerifyStockSymbolUseCase
+    private readonly _getAdminStocksUseCase: IGetAdminStocksUseCase,
+    private readonly _createStockUseCase: ICreateStockUseCase,
+    private readonly _updateStockStatusUseCase: IUpdateStockStatusUseCase,
+    private readonly _updateStockUseCase: IUpdateStockUseCase,
+    private readonly _deleteStockUseCase: IDeleteStockUseCase,
+    private readonly _verifyStockSymbolUseCase: IVerifyStockSymbolUseCase
   ) {}
 
   async getStocks(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedQuery = getAdminStocksSchema.parse(req.query);
-      const result = await this.getAdminStocksUseCase.execute(validatedQuery);
+      const result = await this._getAdminStocksUseCase.execute(validatedQuery);
       return ApiResponse.success(
         res,
         HttpStatus.OK,
@@ -48,7 +48,7 @@ export class AdminStockController {
   async verifyStock(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedBody = verifyStockSchema.parse(req.body);
-      const result = await this.verifyStockSymbolUseCase.execute(validatedBody);
+      const result = await this._verifyStockSymbolUseCase.execute(validatedBody);
       return ApiResponse.success(
         res,
         HttpStatus.OK,
@@ -63,7 +63,7 @@ export class AdminStockController {
   async createStock(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedBody = createStockSchema.parse(req.body);
-      const result = await this.createStockUseCase.execute(validatedBody);
+      const result = await this._createStockUseCase.execute(validatedBody);
       return ApiResponse.success(
         res,
         HttpStatus.CREATED,
@@ -79,7 +79,7 @@ export class AdminStockController {
     try {
       const { stockId } = stockIdParamSchema.parse(req.params);
       const validatedBody = updateStockStatusSchema.parse(req.body);
-      const result = await this.updateStockStatusUseCase.execute({
+      const result = await this._updateStockStatusUseCase.execute({
         stockId,
         ...validatedBody,
       });
@@ -98,7 +98,7 @@ export class AdminStockController {
     try {
       const { stockId } = stockIdParamSchema.parse(req.params);
       const validatedBody = updateStockSchema.parse(req.body);
-      const result = await this.updateStockUseCase.execute({
+      const result = await this._updateStockUseCase.execute({
         stockId,
         ...validatedBody,
       });
@@ -116,7 +116,7 @@ export class AdminStockController {
   async deleteStock(req: Request, res: Response, next: NextFunction) {
     try {
       const { stockId } = stockIdParamSchema.parse(req.params);
-      await this.deleteStockUseCase.execute({ stockId });
+      await this._deleteStockUseCase.execute({ stockId });
       return ApiResponse.success(
         res,
         HttpStatus.OK,

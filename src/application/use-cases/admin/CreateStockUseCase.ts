@@ -21,24 +21,24 @@ import { StockFeedVerificationService } from "../../services/admin/StockFeedVeri
  */
 export class CreateStockUseCase implements ICreateStockUseCase {
   constructor(
-    private readonly stockRepo: IStockRepository,
-    private readonly feedVerificationService: StockFeedVerificationService,
-    private readonly symbolRegistry: IMarketSymbolRegistry
+    private readonly _stockRepo: IStockRepository,
+    private readonly _feedVerificationService: StockFeedVerificationService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry
   ) {}
 
   async execute(dto: CreateStockDTO): Promise<AdminStockItemDTO> {
     const symbol = dto.symbol.toUpperCase().trim();
-    const existing = await this.stockRepo.findBySymbol(symbol);
+    const existing = await this._stockRepo.findBySymbol(symbol);
     if (existing) {
       throw new AppError(ErrorCodes.STOCK_SYMBOL_ALREADY_EXISTS);
     }
 
     const feedSymbol = dto.feedSymbol?.toUpperCase().trim() || null;
     if (feedSymbol) {
-      await this.feedVerificationService.assertUniqueFeedSymbol(feedSymbol);
+      await this._feedVerificationService.assertUniqueFeedSymbol(feedSymbol);
     }
 
-    await this.feedVerificationService.assertValidFeedSymbol(symbol, feedSymbol);
+    await this._feedVerificationService.assertValidFeedSymbol(symbol, feedSymbol);
 
     const stock = Stock.create({
       symbol,
@@ -51,10 +51,10 @@ export class CreateStockUseCase implements ICreateStockUseCase {
       isTradable: dto.isTradable,
     });
 
-    const saved = await this.stockRepo.save(stock);
+    const saved = await this._stockRepo.save(stock);
 
     if (saved.feedSymbol) {
-      this.symbolRegistry.register(saved.symbol, saved.feedSymbol);
+      this._symbolRegistry.register(saved.symbol, saved.feedSymbol);
     }
 
     return AdminStockDTOMapper.toItemDTO(saved, true);

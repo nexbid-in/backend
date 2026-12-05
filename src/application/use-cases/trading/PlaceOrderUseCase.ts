@@ -27,24 +27,24 @@ import { TradeValidationService } from "../../services/trading/TradeValidationSe
  */
 export class PlaceOrderUseCase implements IPlaceOrderUseCase {
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly stockRepo: IStockRepository,
-    private readonly validationService: TradeValidationService,
-    private readonly pricingService: OrderPricingService,
-    private readonly marginService: OrderMarginService,
-    private readonly executionService: OrderExecutionService,
-    private readonly rejectionService: OrderRejectionService,
-    private readonly idGenerator: IIdGenerator,
-    private readonly enforceMarketHours: boolean
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _stockRepo: IStockRepository,
+    private readonly _validationService: TradeValidationService,
+    private readonly _pricingService: OrderPricingService,
+    private readonly _marginService: OrderMarginService,
+    private readonly _executionService: OrderExecutionService,
+    private readonly _rejectionService: OrderRejectionService,
+    private readonly _idGenerator: IIdGenerator,
+    private readonly _enforceMarketHours: boolean
   ) {}
 
   async execute(dto: PlaceOrderRequestDTO): Promise<OrderResponseDTO> {
     const cleanSymbol = dto.symbol.toUpperCase().trim();
     const marketStatus = MarketHoursService.getMarketStatus(
-      this.enforceMarketHours
+      this._enforceMarketHours
     );
 
-    const stock = await this.stockRepo.findBySymbol(cleanSymbol);
+    const stock = await this._stockRepo.findBySymbol(cleanSymbol);
     if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
@@ -53,26 +53,26 @@ export class PlaceOrderUseCase implements IPlaceOrderUseCase {
     let blockedMargin = 0;
 
     try {
-      await this.validationService.validateOrderPlacement(
+      await this._validationService.validateOrderPlacement(
         dto,
         cleanSymbol,
         marketStatus,
         stock
       );
 
-      const referencePrice = await this.pricingService.resolveReferencePrice(
+      const referencePrice = await this._pricingService.resolveReferencePrice(
         dto,
         cleanSymbol
       );
 
-      blockedMargin = await this.marginService.validateAndHoldMargin(
+      blockedMargin = await this._marginService.validateAndHoldMargin(
         dto,
         cleanSymbol,
         referencePrice
       );
 
       order = Order.create({
-        id: this.idGenerator.generate("ORD"),
+        id: this._idGenerator.generate("ORD"),
         userId: dto.userId,
         stockId: stock.id,
         symbol: cleanSymbol,
@@ -87,9 +87,9 @@ export class PlaceOrderUseCase implements IPlaceOrderUseCase {
         isAmo: dto.isAmo ?? false,
       });
 
-      order = await this.orderRepo.save(order);
+      order = await this._orderRepo.save(order);
 
-      order = await this.executionService.dispatchOrder(
+      order = await this._executionService.dispatchOrder(
         order,
         referencePrice,
         marketStatus
@@ -97,7 +97,7 @@ export class PlaceOrderUseCase implements IPlaceOrderUseCase {
 
       return OrderResponseMapper.toDTO(order);
     } catch (err: unknown) {
-      await this.rejectionService.handlePlacementFailure({
+      await this._rejectionService.handlePlacementFailure({
         dto,
         stockId: stock.id,
         cleanSymbol,

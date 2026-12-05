@@ -10,13 +10,13 @@ import { getAdminDashboardSchema } from "../../validators/AdminDashboardValidato
  */
 export class AdminDashboardController {
   constructor(
-    private readonly getDashboardUseCase: IGetAdminDashboardUseCase
+    private readonly _getDashboardUseCase: IGetAdminDashboardUseCase
   ) {}
 
   async getDashboard(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedQuery = getAdminDashboardSchema.parse(req.query);
-      const result = await this.getDashboardUseCase.execute(validatedQuery);
+      const result = await this._getDashboardUseCase.execute(validatedQuery);
       return ApiResponse.success(
         res,
         HttpStatus.OK,

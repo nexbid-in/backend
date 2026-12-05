@@ -11,10 +11,10 @@ import { IGetAdminDashboardUseCase } from "../../interface/use-cases/admin/IGetA
  */
 export class GetAdminDashboardUseCase implements IGetAdminDashboardUseCase {
   constructor(
-    private readonly dashboardQueryRepo: IAdminDashboardQueryRepository
+    private readonly _dashboardQueryRepo: IAdminDashboardQueryRepository
   ) {}
 
   async execute(query: GetAdminDashboardQueryDTO): Promise<AdminDashboardDTO> {
-    return await this.dashboardQueryRepo.getDashboardSummary(query.range);
+    return await this._dashboardQueryRepo.getDashboardSummary(query.range);
   }
 }

@@ -15,11 +15,11 @@ import { PositionFillService } from "./PositionFillService";
  */
 export class OrderTradeExecutionService {
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly tradeRepo: ITradeRepository,
-    private readonly positionFillService: PositionFillService,
-    private readonly walletSettlementService: OrderWalletSettlementService,
-    private readonly logger: ILogger
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _tradeRepo: ITradeRepository,
+    private readonly _positionFillService: PositionFillService,
+    private readonly _walletSettlementService: OrderWalletSettlementService,
+    private readonly _logger: ILogger
   ) {}
 
   async executeOrder(order: Order, fillPrice: number): Promise<Order> {
@@ -27,15 +27,15 @@ export class OrderTradeExecutionService {
       return order;
     }
 
-    this.logger.info(
+    this._logger.info(
       { orderId: order.id, symbol: order.symbol, side: order.side, fillPrice },
       "Executing matched order"
     );
 
     order.markExecuted(fillPrice, order.quantity);
-    await this.orderRepo.update(order);
+    await this._orderRepo.update(order);
 
-    const fillOutcome = await this.positionFillService.applyOrderFill(
+    const fillOutcome = await this._positionFillService.applyOrderFill(
       order,
       fillPrice
     );
@@ -66,9 +66,9 @@ export class OrderTradeExecutionService {
       charges,
       executedAt: order.updatedAt,
     });
-    await this.tradeRepo.save(trade);
+    await this._tradeRepo.save(trade);
 
-    await this.walletSettlementService.settleExecutedOrder({
+    await this._walletSettlementService.settleExecutedOrder({
       order,
       fillPriceMoney,
       tradeValueMoney,

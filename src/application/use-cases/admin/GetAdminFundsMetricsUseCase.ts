@@ -8,9 +8,9 @@ import { IGetAdminFundsMetricsUseCase } from "../../interface/use-cases/admin/IG
 export class GetAdminFundsMetricsUseCase
   implements IGetAdminFundsMetricsUseCase
 {
-  constructor(private readonly fundsQueryRepo: IAdminFundsQueryRepository) {}
+  constructor(private readonly _fundsQueryRepo: IAdminFundsQueryRepository) {}
 
   async execute(): Promise<AdminFundsMetricsDTO> {
-    return await this.fundsQueryRepo.getMetrics();
+    return await this._fundsQueryRepo.getMetrics();
   }
 }

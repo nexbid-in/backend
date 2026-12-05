@@ -15,12 +15,12 @@ import { IUpdateAdminWalletStatusUseCase } from "../../interface/use-cases/admin
 export class UpdateAdminWalletStatusUseCase
   implements IUpdateAdminWalletStatusUseCase
 {
-  constructor(private readonly walletRepo: IWalletRepository) {}
+  constructor(private readonly _walletRepo: IWalletRepository) {}
 
   async execute(
     dto: UpdateAdminWalletStatusDTO
   ): Promise<UpdateAdminWalletStatusResponseDTO> {
-    const wallet = await this.walletRepo.findByUserId(dto.userId);
+    const wallet = await this._walletRepo.findByUserId(dto.userId);
     if (!wallet) {
       throw new AppError(ErrorCodes.WALLET_NOT_FOUND);
     }
@@ -31,7 +31,7 @@ export class UpdateAdminWalletStatusUseCase
       wallet.unfreeze();
     }
 
-    await this.walletRepo.update(wallet);
+    await this._walletRepo.update(wallet);
 
     return {
       id: wallet.id,

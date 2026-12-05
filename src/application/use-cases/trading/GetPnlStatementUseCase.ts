@@ -19,10 +19,10 @@ import { PnlStatementDTOMapper } from "../../mapper/trading/PnlStatementDTOMappe
  */
 export class GetPnlStatementUseCase implements IGetPnlStatementUseCase {
   constructor(
-    private readonly tradeRepo: ITradeRepository,
-    private readonly positionRepo: IPositionRepository,
-    private readonly stockRepo: IStockRepository,
-    private readonly quoteReader: IMarketQuoteReader
+    private readonly _tradeRepo: ITradeRepository,
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _stockRepo: IStockRepository,
+    private readonly _quoteReader: IMarketQuoteReader
   ) {}
 
   async execute(
@@ -35,13 +35,13 @@ export class GetPnlStatementUseCase implements IGetPnlStatementUseCase {
     );
 
     const [allUserTrades, allStocks, activePositions] = await Promise.all([
-      this.tradeRepo.findByUserId(userId, {
+      this._tradeRepo.findByUserId(userId, {
         to: query.to,
         symbol: query.symbol,
         productType: productTypeFilter,
       }),
-      this.stockRepo.findAll(),
-      this.positionRepo.findAllPositionsByUserId(userId),
+      this._stockRepo.findAll(),
+      this._positionRepo.findAllPositionsByUserId(userId),
     ]);
 
     const stockExchangeMap = new Map<string, string>();
@@ -98,7 +98,7 @@ export class GetPnlStatementUseCase implements IGetPnlStatementUseCase {
 
     const quotes = await Promise.all(
       symbols.map(async (symbol) => {
-        const quote = await this.quoteReader.getQuote(symbol);
+        const quote = await this._quoteReader.getQuote(symbol);
         return { symbol, ltp: quote?.ltp };
       })
     );

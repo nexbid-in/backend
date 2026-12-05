@@ -5,10 +5,10 @@ import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
 export class GetAdminOrderDetailsUseCase implements IGetAdminOrderDetailsUseCase {
-  constructor(private readonly orderQueryRepo: IAdminOrderQueryRepository) {}
+  constructor(private readonly _orderQueryRepo: IAdminOrderQueryRepository) {}
 
   async execute(orderId: string): Promise<AdminOrderDetailsDTO> {
-    const details = await this.orderQueryRepo.findDetailsById(orderId);
+    const details = await this._orderQueryRepo.findDetailsById(orderId);
     if (!details) {
       throw new AppError(ErrorCodes.ORDER_NOT_FOUND);
     }

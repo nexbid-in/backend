@@ -8,8 +8,8 @@ import { MarketStatusInfo } from "./MarketHoursService";
  */
 export class OrderExecutionService {
   constructor(
-    private readonly matchingEngine: IOrderMatchingEngine,
-    private readonly marketStream: IMarketStreamService
+    private readonly _matchingEngine: IOrderMatchingEngine,
+    private readonly _marketStream: IMarketStreamService
   ) {}
 
   async dispatchOrder(
@@ -23,11 +23,11 @@ export class OrderExecutionService {
       (!marketStatus.enforceMarketHours || marketStatus.isOpen);
 
     if (canExecuteImmediately) {
-      return await this.matchingEngine.executeOrder(order, referencePrice);
+      return await this._matchingEngine.executeOrder(order, referencePrice);
     }
 
-    this.matchingEngine.addOrderToBook(order);
-    await this.marketStream.subscribe([order.symbol]);
+    this._matchingEngine.addOrderToBook(order);
+    await this._marketStream.subscribe([order.symbol]);
     return order;
   }
 }

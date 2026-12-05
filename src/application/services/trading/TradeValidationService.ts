@@ -14,8 +14,8 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
  */
 export class TradeValidationService {
   constructor(
-    private readonly stockRepo: IStockRepository,
-    private readonly positionRepo: IPositionRepository
+    private readonly _stockRepo: IStockRepository,
+    private readonly _positionRepo: IPositionRepository
   ) {}
 
   async validateOrderPlacement(
@@ -25,7 +25,7 @@ export class TradeValidationService {
     existingStock?: Stock
   ): Promise<Stock> {
     const stock =
-      existingStock ?? (await this.stockRepo.findBySymbol(cleanSymbol));
+      existingStock ?? (await this._stockRepo.findBySymbol(cleanSymbol));
     if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
@@ -52,7 +52,7 @@ export class TradeValidationService {
     }
 
     if (dto.productType === ProductType.CNC && dto.side === OrderSide.SELL) {
-      const holding = await this.positionRepo.findByUserAndSymbol(
+      const holding = await this._positionRepo.findByUserAndSymbol(
         dto.userId,
         cleanSymbol,
         ProductType.CNC

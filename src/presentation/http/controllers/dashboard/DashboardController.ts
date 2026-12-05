@@ -11,7 +11,7 @@ import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
  */
 export class DashboardController {
   constructor(
-    private readonly getDashboardOverviewUseCase: IGetDashboardOverviewUseCase
+    private readonly _getDashboardOverviewUseCase: IGetDashboardOverviewUseCase
   ) {}
 
   async getOverview(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -21,7 +21,7 @@ export class DashboardController {
         throw new AppError(ErrorCodes.UNAUTHORIZED);
       }
 
-      const result = await this.getDashboardOverviewUseCase.execute(userId);
+      const result = await this._getDashboardOverviewUseCase.execute(userId);
 
       ApiResponse.success(
         res,

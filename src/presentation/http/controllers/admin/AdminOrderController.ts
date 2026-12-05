@@ -17,16 +17,16 @@ import {
  */
 export class AdminOrderController {
   constructor(
-    private readonly getOrdersUseCase: IGetAdminOrdersUseCase,
-    private readonly getOrderMetricsUseCase: IGetAdminOrderMetricsUseCase,
-    private readonly getOrderDetailsUseCase: IGetAdminOrderDetailsUseCase,
-    private readonly cancelOrderUseCase: IAdminCancelOrderUseCase
+    private readonly _getOrdersUseCase: IGetAdminOrdersUseCase,
+    private readonly _getOrderMetricsUseCase: IGetAdminOrderMetricsUseCase,
+    private readonly _getOrderDetailsUseCase: IGetAdminOrderDetailsUseCase,
+    private readonly _cancelOrderUseCase: IAdminCancelOrderUseCase
   ) {}
 
   async getOrders(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedQuery = getAdminOrdersSchema.parse(req.query);
-      const result = await this.getOrdersUseCase.execute(validatedQuery);
+      const result = await this._getOrdersUseCase.execute(validatedQuery);
       return ApiResponse.success(res, HttpStatus.OK, SuccessMessages.ORDERS_RETRIEVED, result);
     } catch (error) {
       next(error);
@@ -35,7 +35,7 @@ export class AdminOrderController {
 
   async getMetrics(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await this.getOrderMetricsUseCase.execute();
+      const result = await this._getOrderMetricsUseCase.execute();
       return ApiResponse.success(res, HttpStatus.OK, SuccessMessages.ORDER_METRICS_RETRIEVED, result);
     } catch (error) {
       next(error);
@@ -45,7 +45,7 @@ export class AdminOrderController {
   async getOrderDetails(req: Request, res: Response, next: NextFunction) {
     try {
       const { orderId } = getAdminOrderDetailsSchema.parse(req.params);
-      const result = await this.getOrderDetailsUseCase.execute(orderId);
+      const result = await this._getOrderDetailsUseCase.execute(orderId);
       return ApiResponse.success(res, HttpStatus.OK, SuccessMessages.ORDER_DETAILS_RETRIEVED, result);
     } catch (error) {
       next(error);
@@ -55,7 +55,7 @@ export class AdminOrderController {
   async cancelOrder(req: Request, res: Response, next: NextFunction) {
     try {
       const { orderId } = adminCancelOrderSchema.parse(req.params);
-      const result = await this.cancelOrderUseCase.execute({ orderId });
+      const result = await this._cancelOrderUseCase.execute({ orderId });
       return ApiResponse.success(res, HttpStatus.OK, SuccessMessages.ORDER_CANCELLED, result);
     } catch (error) {
       next(error);

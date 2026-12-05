@@ -9,9 +9,9 @@ import {
  * indicating whether regular trading, MIS intraday, or AMOs are currently permitted.
  */
 export class GetMarketStatusUseCase implements IGetMarketStatusUseCase {
-  constructor(private readonly enforceMarketHours: boolean) {}
+  constructor(private readonly _enforceMarketHours: boolean) {}
 
   execute(): MarketStatusInfo {
-    return MarketHoursService.getMarketStatus(this.enforceMarketHours);
+    return MarketHoursService.getMarketStatus(this._enforceMarketHours);
   }
 }

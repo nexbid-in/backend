@@ -11,19 +11,19 @@ export class AutoSquareOffCron {
   private isExecuting = false;
 
   constructor(
-    private readonly positionRepo: IPositionRepository,
-    private readonly squareOffUseCase: ISquareOffPositionUseCase,
-    private readonly cronSchedule: string = "20 15 * * 1-5"
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _squareOffUseCase: ISquareOffPositionUseCase,
+    private readonly _cronSchedule: string = "20 15 * * 1-5"
   ) {}
 
   public start(): void {
     logger.info(
-      { schedule: this.cronSchedule },
+      { schedule: this._cronSchedule },
       "Initializing Intraday MIS Auto-Square-Off Cron (03:20 PM IST)"
     );
 
     cron.schedule(
-      this.cronSchedule,
+      this._cronSchedule,
       async () => {
         await this.runJob();
       },
@@ -40,7 +40,7 @@ export class AutoSquareOffCron {
     this.isExecuting = true;
     try {
       logger.info("Executing scheduled intraday MIS auto square-off...");
-      const openMisPositions = await this.positionRepo.findAllOpenMisPositions();
+      const openMisPositions = await this._positionRepo.findAllOpenMisPositions();
 
       if (openMisPositions.length === 0) {
         logger.info("No open MIS intraday positions to square off");
@@ -54,7 +54,7 @@ export class AutoSquareOffCron {
 
       for (const pos of openMisPositions) {
         try {
-          await this.squareOffUseCase.execute({
+          await this._squareOffUseCase.execute({
             userId: pos.userId,
             positionId: pos.id,
           });

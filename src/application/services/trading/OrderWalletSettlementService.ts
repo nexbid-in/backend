@@ -34,8 +34,8 @@ export class OrderWalletSettlementService {
   private readonly settlementHandlers: Record<ProductType, ProductSettlementHandler>;
 
   constructor(
-    private readonly walletRepo: IWalletRepository,
-    private readonly marginCalculator: MarginCalculatorService
+    private readonly _walletRepo: IWalletRepository,
+    private readonly _marginCalculator: MarginCalculatorService
   ) {
     this.settlementHandlers = {
       [ProductType.CNC]: (wallet, context) => this.settleCncOrder(wallet, context),
@@ -47,7 +47,7 @@ export class OrderWalletSettlementService {
   async settleExecutedOrder(
     context: ExecutedOrderSettlementContext
   ): Promise<void> {
-    const wallet = await this.walletRepo.findOrCreateByUserId(
+    const wallet = await this._walletRepo.findOrCreateByUserId(
       context.order.userId
     );
     const settle = this.settlementHandlers[context.order.productType];
@@ -74,7 +74,7 @@ export class OrderWalletSettlementService {
         balanceAfter: wallet.balance,
         description: `CNC Buy ${order.quantity} shares of ${order.symbol} @ ₹${fillPriceMoney.toString()} (Charges: ₹${chargesTotal.toString()})`,
       });
-      await this.walletRepo.saveWithTransaction(wallet, tx);
+      await this._walletRepo.saveWithTransaction(wallet, tx);
       return;
     }
 
@@ -91,7 +91,7 @@ export class OrderWalletSettlementService {
       balanceAfter: wallet.balance,
       description: `CNC Sell ${order.quantity} shares of ${order.symbol} @ ₹${fillPriceMoney.toString()} (Charges: ₹${chargesTotal.toString()})`,
     });
-    await this.walletRepo.saveWithTransaction(wallet, tx);
+    await this._walletRepo.saveWithTransaction(wallet, tx);
   }
 
   private async settleLeveragedIntradayOrder(
@@ -109,7 +109,7 @@ export class OrderWalletSettlementService {
     } = context;
 
     if (isClosingPosition && closedQty > 0) {
-      const marginReleased = this.marginCalculator.calculateRequiredMarginMoney(
+      const marginReleased = this._marginCalculator.calculateRequiredMarginMoney(
         order.productType,
         closedQty,
         Money.of(prevAvgPrice)
@@ -130,7 +130,7 @@ export class OrderWalletSettlementService {
           netRealizedPnL.isGreaterThanOrEqual(Money.zero()) ? "+" : ""
         }${netRealizedPnL.toString()}, Charges: ₹${chargesTotal.toString()})`,
       });
-      await this.walletRepo.saveWithTransaction(wallet, tx);
+      await this._walletRepo.saveWithTransaction(wallet, tx);
       return;
     }
 
@@ -143,7 +143,7 @@ export class OrderWalletSettlementService {
     order: Order,
     fillPriceMoney: Money
   ): Promise<void> {
-    const actualRequiredMargin = this.marginCalculator.calculateRequiredMarginMoney(
+    const actualRequiredMargin = this._marginCalculator.calculateRequiredMarginMoney(
       order.productType,
       order.quantity,
       fillPriceMoney
@@ -153,12 +153,12 @@ export class OrderWalletSettlementService {
 
     if (diff.isPositive()) {
       wallet.releaseMargin(diff);
-      await this.walletRepo.update(wallet);
+      await this._walletRepo.update(wallet);
     } else if (diff.isNegative()) {
       const extra = diff.multiply(-1);
       if (wallet.canDebit(extra)) {
         wallet.blockMargin(extra);
-        await this.walletRepo.update(wallet);
+        await this._walletRepo.update(wallet);
       }
     }
   }
@@ -184,6 +184,6 @@ export class OrderWalletSettlementService {
       balanceAfter: wallet.balance,
       description: `${order.productType} Trade Charges for ${order.quantity} ${order.symbol} @ ₹${fillPriceMoney.toString()} (Charges: ₹${chargesTotal.toString()})`,
     });
-    await this.walletRepo.saveWithTransaction(wallet, feeTx);
+    await this._walletRepo.saveWithTransaction(wallet, feeTx);
   }
 }

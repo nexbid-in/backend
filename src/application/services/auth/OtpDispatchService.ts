@@ -14,10 +14,10 @@ import { IRateLimiter } from "../../interface/services/IRateLimiter";
  */
 export class OtpDispatchService {
   constructor(
-    private readonly otpSessionService: IOtpSessionService,
-    private readonly otpService: IOtpService,
-    private readonly emailService: IEmailService,
-    private readonly rateLimiter: IRateLimiter
+    private readonly _otpSessionService: IOtpSessionService,
+    private readonly _otpService: IOtpService,
+    private readonly _emailService: IEmailService,
+    private readonly _rateLimiter: IRateLimiter
   ) {}
 
   async checkRateLimit(
@@ -25,7 +25,7 @@ export class OtpDispatchService {
     maxRequests: number,
     windowSeconds: number
   ): Promise<void> {
-    const isAllowed = await this.rateLimiter.incrementAndCheck(
+    const isAllowed = await this._rateLimiter.incrementAndCheck(
       rateLimitKey,
       maxRequests,
       windowSeconds
@@ -41,10 +41,10 @@ export class OtpDispatchService {
     subject: string;
     sessionData?: OtpSessionData;
   }): Promise<void> {
-    const otp = this.otpService.generate();
-    const otpHash = await this.otpService.hash(otp);
+    const otp = this._otpService.generate();
+    const otpHash = await this._otpService.hash(otp);
 
-    await this.otpSessionService.save(params.email, otpHash, params.sessionData);
-    await this.emailService.sendOtp(params.email, params.subject, otp);
+    await this._otpSessionService.save(params.email, otpHash, params.sessionData);
+    await this._emailService.sendOtp(params.email, params.subject, otp);
   }
 }

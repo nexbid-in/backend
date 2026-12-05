@@ -42,15 +42,15 @@ interface FyersDepthResponse {
  */
 export class FyersMarketDepthClient implements IMarketDepthReader {
   constructor(
-    private readonly brokerAuthService: IBrokerAuthService,
-    private readonly symbolRegistry: IMarketSymbolRegistry,
-    private readonly tickCache: MarketTickCache,
-    private readonly logger: ILogger
+    private readonly _brokerAuthService: IBrokerAuthService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry,
+    private readonly _tickCache: MarketTickCache,
+    private readonly _logger: ILogger
   ) {}
 
   async getMarketDepth(symbol: string): Promise<Partial<MarketQuote> | null> {
-    const clean = this.symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
-    const fyersSymbol = this.symbolRegistry.toFeedSymbol(clean);
+    const clean = this._symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
+    const fyersSymbol = this._symbolRegistry.toFeedSymbol(clean);
 
     if (fyersSymbol.includes("-INDEX")) {
       return null;
@@ -67,7 +67,7 @@ export class FyersMarketDepthClient implements IMarketDepthReader {
     }
 
     try {
-      const token = await this.brokerAuthService.getOrRefreshToken();
+      const token = await this._brokerAuthService.getOrRefreshToken();
       const response = await axios.get<FyersDepthResponse>(
         "https://api-t1.fyers.in/data/depth",
         {
@@ -110,7 +110,7 @@ export class FyersMarketDepthClient implements IMarketDepthReader {
       };
 
       if (ltp && ltp > 0) {
-        this.tickCache.setIfAbsent(clean, {
+        this._tickCache.setIfAbsent(clean, {
           symbol: clean,
           ltp,
           open: depthData.o ?? ltp,
@@ -133,7 +133,7 @@ export class FyersMarketDepthClient implements IMarketDepthReader {
       return depthResult;
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        this.logger.warn(
+        this._logger.warn(
           {
             symbol: clean,
             status: err.response?.status,
@@ -144,7 +144,7 @@ export class FyersMarketDepthClient implements IMarketDepthReader {
           "Fyers market depth fetch skipped/failed"
         );
       } else {
-        this.logger.warn(
+        this._logger.warn(
           { symbol: clean, error: err },
           "Unexpected error fetching Fyers market depth"
         );

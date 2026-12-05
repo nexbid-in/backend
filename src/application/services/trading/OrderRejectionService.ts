@@ -12,10 +12,10 @@ import { OrderMarginService } from "./OrderMarginService";
  */
 export class OrderRejectionService {
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly marginService: OrderMarginService,
-    private readonly idGenerator: IIdGenerator,
-    private readonly errorMessageResolver: IErrorMessageResolver
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _marginService: OrderMarginService,
+    private readonly _idGenerator: IIdGenerator,
+    private readonly _errorMessageResolver: IErrorMessageResolver
   ) {}
 
   async handlePlacementFailure(params: {
@@ -36,19 +36,19 @@ export class OrderRejectionService {
     } = params;
 
     if (blockedMargin > 0) {
-      await this.marginService.releaseMargin(dto.userId, blockedMargin);
+      await this._marginService.releaseMargin(dto.userId, blockedMargin);
     }
 
     const rejectionReason = this.extractRejectionReason(error);
 
     if (existingOrder) {
       existingOrder.markRejected(rejectionReason);
-      await this.orderRepo.update(existingOrder);
+      await this._orderRepo.update(existingOrder);
       return;
     }
 
     const rejectedOrder = Order.create({
-      id: this.idGenerator.generate("ORD"),
+      id: this._idGenerator.generate("ORD"),
       userId: dto.userId,
       stockId,
       symbol: cleanSymbol,
@@ -64,7 +64,7 @@ export class OrderRejectionService {
       isAmo: dto.isAmo ?? false,
     });
 
-    await this.orderRepo.save(rejectedOrder);
+    await this._orderRepo.save(rejectedOrder);
   }
 
   private extractRejectionReason(err: unknown): string {
@@ -72,7 +72,7 @@ export class OrderRejectionService {
       if (err.message && err.message.trim() !== "") {
         return err.message;
       }
-      const mappedMessage = this.errorMessageResolver.resolve(err.code);
+      const mappedMessage = this._errorMessageResolver.resolve(err.code);
       if (mappedMessage) {
         return mappedMessage;
       }

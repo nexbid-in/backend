@@ -21,16 +21,16 @@ import {
  */
 export class AdminFundsController {
   constructor(
-    private readonly getMetricsUseCase: IGetAdminFundsMetricsUseCase,
-    private readonly getPaymentsUseCase: IGetAdminPaymentOrdersUseCase,
-    private readonly reconcilePaymentUseCase: IReconcileAdminPaymentOrderUseCase,
-    private readonly getWalletsUseCase: IGetAdminWalletsUseCase,
-    private readonly updateWalletStatusUseCase: IUpdateAdminWalletStatusUseCase
+    private readonly _getMetricsUseCase: IGetAdminFundsMetricsUseCase,
+    private readonly _getPaymentsUseCase: IGetAdminPaymentOrdersUseCase,
+    private readonly _reconcilePaymentUseCase: IReconcileAdminPaymentOrderUseCase,
+    private readonly _getWalletsUseCase: IGetAdminWalletsUseCase,
+    private readonly _updateWalletStatusUseCase: IUpdateAdminWalletStatusUseCase
   ) {}
 
   async getMetrics(_req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await this.getMetricsUseCase.execute();
+      const result = await this._getMetricsUseCase.execute();
       return ApiResponse.success(
         res,
         HttpStatus.OK,
@@ -45,7 +45,7 @@ export class AdminFundsController {
   async getPaymentOrders(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedQuery = getAdminPaymentsSchema.parse(req.query);
-      const result = await this.getPaymentsUseCase.execute(validatedQuery);
+      const result = await this._getPaymentsUseCase.execute(validatedQuery);
       return ApiResponse.success(
         res,
         HttpStatus.OK,
@@ -60,7 +60,7 @@ export class AdminFundsController {
   async reconcilePaymentOrder(req: Request, res: Response, next: NextFunction) {
     try {
       const { paymentOrderId } = reconcilePaymentParamsSchema.parse(req.params);
-      const result = await this.reconcilePaymentUseCase.execute({
+      const result = await this._reconcilePaymentUseCase.execute({
         paymentOrderId,
       });
       return ApiResponse.success(
@@ -77,7 +77,7 @@ export class AdminFundsController {
   async getWallets(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedQuery = getAdminWalletsSchema.parse(req.query);
-      const result = await this.getWalletsUseCase.execute(validatedQuery);
+      const result = await this._getWalletsUseCase.execute(validatedQuery);
       return ApiResponse.success(
         res,
         HttpStatus.OK,
@@ -93,7 +93,7 @@ export class AdminFundsController {
     try {
       const { userId } = updateWalletStatusParamsSchema.parse(req.params);
       const { status } = updateWalletStatusBodySchema.parse(req.body);
-      const result = await this.updateWalletStatusUseCase.execute({
+      const result = await this._updateWalletStatusUseCase.execute({
         userId,
         status,
       });

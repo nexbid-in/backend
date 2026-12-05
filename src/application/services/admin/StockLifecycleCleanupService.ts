@@ -14,12 +14,12 @@ import { OrderCancellationService } from "../trading/OrderCancellationService";
  */
 export class StockLifecycleCleanupService {
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly positionRepo: IPositionRepository,
-    private readonly watchlistRepo: IWatchlistRepository,
-    private readonly orderCancellationService: OrderCancellationService,
-    private readonly squareOffUseCase: ISquareOffPositionUseCase,
-    private readonly logger: ILogger
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _watchlistRepo: IWatchlistRepository,
+    private readonly _orderCancellationService: OrderCancellationService,
+    private readonly _squareOffUseCase: ISquareOffPositionUseCase,
+    private readonly _logger: ILogger
   ) {}
 
   async handleStatusTransition(params: {
@@ -44,15 +44,15 @@ export class StockLifecycleCleanupService {
     symbol: string
   ): Promise<void> {
     try {
-      const removedCount = await this.watchlistRepo.deleteByStockId(stockId);
+      const removedCount = await this._watchlistRepo.deleteByStockId(stockId);
       if (removedCount > 0) {
-        this.logger.info(
+        this._logger.info(
           { stockId, symbol, removedCount },
           "Removed deactivated instrument from user watchlists"
         );
       }
     } catch (err) {
-      this.logger.error(
+      this._logger.error(
         { err, stockId, symbol },
         "Failed to remove deactivated instrument from user watchlists"
       );
@@ -65,7 +65,7 @@ export class StockLifecycleCleanupService {
     isActive: boolean
   ): Promise<void> {
     const pendingOrders =
-      await this.orderRepo.findPendingOrdersByStockId(stockId);
+      await this._orderRepo.findPendingOrdersByStockId(stockId);
     if (pendingOrders.length === 0) {
       return;
     }
@@ -77,17 +77,17 @@ export class StockLifecycleCleanupService {
     let cancelledCount = 0;
     for (const order of pendingOrders) {
       try {
-        await this.orderCancellationService.cancelOrder(order, reason);
+        await this._orderCancellationService.cancelOrder(order, reason);
         cancelledCount++;
       } catch (err) {
-        this.logger.error(
+        this._logger.error(
           { err, orderId: order.id, symbol },
           "Failed to auto-cancel pending order after instrument trading halt"
         );
       }
     }
 
-    this.logger.info(
+    this._logger.info(
       { stockId, symbol, totalPending: pendingOrders.length, cancelledCount },
       "Processed pending order cancellations after instrument trading disablement"
     );
@@ -98,7 +98,7 @@ export class StockLifecycleCleanupService {
     symbol: string
   ): Promise<void> {
     const openMisPositions =
-      await this.positionRepo.findOpenMisPositionsByStockId(stockId);
+      await this._positionRepo.findOpenMisPositionsByStockId(stockId);
     if (openMisPositions.length === 0) {
       return;
     }
@@ -106,21 +106,21 @@ export class StockLifecycleCleanupService {
     let squaredOffCount = 0;
     for (const position of openMisPositions) {
       try {
-        await this.squareOffUseCase.execute({
+        await this._squareOffUseCase.execute({
           userId: position.userId,
           positionId: position.id,
           forceImmediate: true,
         });
         squaredOffCount++;
       } catch (err) {
-        this.logger.error(
+        this._logger.error(
           { err, positionId: position.id, userId: position.userId, symbol },
           "Failed to auto-square-off open MIS position after instrument trading halt"
         );
       }
     }
 
-    this.logger.info(
+    this._logger.info(
       {
         stockId,
         symbol,

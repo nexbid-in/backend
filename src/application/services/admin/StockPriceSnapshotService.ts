@@ -10,19 +10,19 @@ import {
  */
 export class StockPriceSnapshotService {
   constructor(
-    private readonly quoteReader: IMarketQuoteReader,
-    private readonly depthReader: IMarketDepthReader,
-    private readonly logger: ILogger
+    private readonly _quoteReader: IMarketQuoteReader,
+    private readonly _depthReader: IMarketDepthReader,
+    private readonly _logger: ILogger
   ) {}
 
   async resolveFrozenPrice(symbol: string): Promise<number | null> {
     try {
-      const quote = await this.quoteReader.getQuote(symbol);
+      const quote = await this._quoteReader.getQuote(symbol);
       if (quote?.ltp && quote.ltp > 0) {
         return quote.ltp;
       }
 
-      const depth = await this.depthReader.getMarketDepth(symbol);
+      const depth = await this._depthReader.getMarketDepth(symbol);
       if (depth?.ltp && depth.ltp > 0) {
         return depth.ltp;
       }
@@ -30,7 +30,7 @@ export class StockPriceSnapshotService {
         return depth.close;
       }
     } catch (err) {
-      this.logger.warn(
+      this._logger.warn(
         { err, symbol },
         "Failed to resolve live quote snapshot during instrument deactivation"
       );

@@ -7,13 +7,13 @@ import { IGetAdminStocksUseCase } from "../../interface/use-cases/admin/IGetAdmi
 import { AdminStockDTOMapper } from "../../mapper/admin/AdminStockDTOMapper";
 
 export class GetAdminStocksUseCase implements IGetAdminStocksUseCase {
-  constructor(private readonly stockQueryRepo: IAdminStockQueryRepository) {}
+  constructor(private readonly _stockQueryRepo: IAdminStockQueryRepository) {}
 
   async execute(
     query: AdminStocksQueryDTO
   ): Promise<PaginatedAdminStocksResponseDTO> {
     const { stocks, total, metrics, orderCounts } =
-      await this.stockQueryRepo.findAdminStocks({
+      await this._stockQueryRepo.findAdminStocks({
         query: query.query,
         type: query.type,
         isActive: query.isActive,

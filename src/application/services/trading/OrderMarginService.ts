@@ -12,9 +12,9 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
  */
 export class OrderMarginService {
   constructor(
-    private readonly positionRepo: IPositionRepository,
-    private readonly walletRepo: IWalletRepository,
-    private readonly marginCalculator: MarginCalculatorService = new MarginCalculatorService()
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _walletRepo: IWalletRepository,
+    private readonly _marginCalculator: MarginCalculatorService = new MarginCalculatorService()
   ) {}
 
   async validateAndHoldMargin(
@@ -22,7 +22,7 @@ export class OrderMarginService {
     cleanSymbol: string,
     referencePrice: number
   ): Promise<number> {
-    const existingPosition = await this.positionRepo.findByUserAndSymbol(
+    const existingPosition = await this._positionRepo.findByUserAndSymbol(
       dto.userId,
       cleanSymbol,
       dto.productType
@@ -36,14 +36,14 @@ export class OrderMarginService {
 
     let requiredMargin = 0;
     if (!isCoveringPosition) {
-      requiredMargin = this.marginCalculator.calculateRequiredMargin(
+      requiredMargin = this._marginCalculator.calculateRequiredMargin(
         dto.productType,
         dto.quantity,
         referencePrice
       );
     }
 
-    const wallet = await this.walletRepo.findOrCreateByUserId(dto.userId);
+    const wallet = await this._walletRepo.findOrCreateByUserId(dto.userId);
     if (!wallet.isActive()) {
       throw new AppError(ErrorCodes.WALLET_FROZEN);
     }
@@ -55,7 +55,7 @@ export class OrderMarginService {
 
       if (dto.productType === ProductType.MIS || dto.orderType === OrderType.LIMIT) {
         wallet.blockMargin(requiredMargin);
-        await this.walletRepo.update(wallet);
+        await this._walletRepo.update(wallet);
       }
     }
 
@@ -66,11 +66,11 @@ export class OrderMarginService {
     if (amount <= 0) {
       return;
     }
-    const wallet = await this.walletRepo.findByUserId(userId);
+    const wallet = await this._walletRepo.findByUserId(userId);
     if (!wallet) {
       return;
     }
     wallet.releaseMargin(amount);
-    await this.walletRepo.update(wallet);
+    await this._walletRepo.update(wallet);
   }
 }

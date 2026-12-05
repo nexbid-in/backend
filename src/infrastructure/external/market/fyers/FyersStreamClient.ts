@@ -47,10 +47,10 @@ export class FyersStreamClient implements IMarketStreamService {
   private isConnecting = false;
 
   constructor(
-    private readonly brokerAuthService: IBrokerAuthService,
-    private readonly symbolRegistry: IMarketSymbolRegistry,
-    private readonly tickCache: MarketTickCache,
-    private readonly logger: ILogger
+    private readonly _brokerAuthService: IBrokerAuthService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry,
+    private readonly _tickCache: MarketTickCache,
+    private readonly _logger: ILogger
   ) {}
 
   /**
@@ -58,7 +58,7 @@ export class FyersStreamClient implements IMarketStreamService {
    */
   async subscribe(symbols: string[]): Promise<void> {
     symbols.forEach((sym) => {
-      const clean = this.symbolRegistry.fromFeedSymbol(sym.toUpperCase().trim());
+      const clean = this._symbolRegistry.fromFeedSymbol(sym.toUpperCase().trim());
       this.activeSubscriptions.add(clean);
     });
 
@@ -74,9 +74,9 @@ export class FyersStreamClient implements IMarketStreamService {
 
       if (toSubscribe.length > 0) {
         const fyersSymbols = toSubscribe.map((s) =>
-          this.symbolRegistry.toFeedSymbol(s)
+          this._symbolRegistry.toFeedSymbol(s)
         );
-        this.logger.info(
+        this._logger.info(
           { fyersSymbols },
           "Subscribing active symbols to Fyers Data Socket"
         );
@@ -93,11 +93,11 @@ export class FyersStreamClient implements IMarketStreamService {
     const toRemove: string[] = [];
 
     symbols.forEach((sym) => {
-      const clean = this.symbolRegistry.fromFeedSymbol(sym.toUpperCase().trim());
+      const clean = this._symbolRegistry.fromFeedSymbol(sym.toUpperCase().trim());
       this.activeSubscriptions.delete(clean);
       if (this.subscribedToBroker.has(clean)) {
         this.subscribedToBroker.delete(clean);
-        toRemove.push(this.symbolRegistry.toFeedSymbol(clean));
+        toRemove.push(this._symbolRegistry.toFeedSymbol(clean));
       }
     });
 
@@ -106,7 +106,7 @@ export class FyersStreamClient implements IMarketStreamService {
     }
 
     if (this.activeSubscriptions.size === 0 && this.socket) {
-      this.logger.info(
+      this._logger.info(
         {},
         "No active subscriptions remaining across gateway; closing idle Fyers socket"
       );
@@ -127,9 +127,9 @@ export class FyersStreamClient implements IMarketStreamService {
 
     let token: string;
     try {
-      token = await this.brokerAuthService.getOrRefreshToken();
+      token = await this._brokerAuthService.getOrRefreshToken();
     } catch (tokenErr) {
-      this.logger.warn(
+      this._logger.warn(
         { tokenErr },
         "Fyers live WebSocket inactive: Access token unavailable"
       );
@@ -141,7 +141,7 @@ export class FyersStreamClient implements IMarketStreamService {
     }
 
     if (this.socket && this.currentSocketToken !== token) {
-      this.logger.info(
+      this._logger.info(
         {},
         "Fyers access token refreshed; re-establishing WebSocket feed"
       );
@@ -157,7 +157,7 @@ export class FyersStreamClient implements IMarketStreamService {
       try {
         this.socket.connect();
       } catch (err) {
-        this.logger.error({ err }, "Failed to connect Fyers Data Socket");
+        this._logger.error({ err }, "Failed to connect Fyers Data Socket");
       }
     }
   }
@@ -177,7 +177,7 @@ export class FyersStreamClient implements IMarketStreamService {
       this.socket.on("message", (msg: unknown) => this.handleMessage(msg));
       this.socket.on("error", (err: unknown) => {
         this.isConnecting = false;
-        this.logger.error({ err }, "Fyers Live WebSocket error");
+        this._logger.error({ err }, "Fyers Live WebSocket error");
       });
       this.socket.on("close", () => this.handleClose());
 
@@ -185,7 +185,7 @@ export class FyersStreamClient implements IMarketStreamService {
       this.socket.autoreconnect();
     } catch (err: unknown) {
       this.isConnecting = false;
-      this.logger.error({ err }, "Failed to start Fyers Data Socket");
+      this._logger.error({ err }, "Failed to start Fyers Data Socket");
       this.socket = null;
       this.isSocketConnected = false;
     }
@@ -194,13 +194,13 @@ export class FyersStreamClient implements IMarketStreamService {
   private handleConnect(): void {
     this.isSocketConnected = true;
     this.isConnecting = false;
-    this.logger.info({}, "Connected to Fyers Live Exchange WebSocket feed");
+    this._logger.info({}, "Connected to Fyers Live Exchange WebSocket feed");
 
     if (this.activeSubscriptions.size > 0) {
       const fyersSymbols = Array.from(this.activeSubscriptions).map((sym) =>
-        this.symbolRegistry.toFeedSymbol(sym)
+        this._symbolRegistry.toFeedSymbol(sym)
       );
-      this.logger.info(
+      this._logger.info(
         { fyersSymbols },
         "Subscribing active symbols to Fyers Live feed"
       );
@@ -215,7 +215,7 @@ export class FyersStreamClient implements IMarketStreamService {
       return;
     }
 
-    this.tickCache.set(tick.symbol, tick);
+    this._tickCache.set(tick.symbol, tick);
     this.tickCallbacks.forEach((cb) => cb(tick));
   }
 
@@ -225,7 +225,7 @@ export class FyersStreamClient implements IMarketStreamService {
     this.subscribedToBroker.clear();
 
     if (this.activeSubscriptions.size === 0) {
-      this.logger.info(
+      this._logger.info(
         {},
         "Fyers Live WebSocket closed; 0 active subscriptions, putting socket to sleep"
       );
@@ -234,12 +234,12 @@ export class FyersStreamClient implements IMarketStreamService {
     }
 
     if (!MarketHoursService.isMarketOpen()) {
-      this.logger.info(
+      this._logger.info(
         {},
         "Fyers Live WebSocket closed outside market trading hours (09:15-15:30 IST)"
       );
     } else {
-      this.logger.warn(
+      this._logger.warn(
         {},
         "Fyers Live WebSocket closed during active market hours; autoreconnect active"
       );
@@ -270,7 +270,7 @@ export class FyersStreamClient implements IMarketStreamService {
       return null;
     }
 
-    const cleanSymbol = this.symbolRegistry.fromFeedSymbol(raw.symbol);
+    const cleanSymbol = this._symbolRegistry.fromFeedSymbol(raw.symbol);
     const ltp = raw.ltp;
     const open = typeof raw.open_price === "number" ? raw.open_price : ltp;
     const high = typeof raw.high_price === "number" ? raw.high_price : ltp;

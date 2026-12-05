@@ -11,9 +11,9 @@ import { OrderMarginService } from "./OrderMarginService";
  */
 export class OrderCancellationService {
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly marginService: OrderMarginService,
-    private readonly matchingEngine: IOrderMatchingEngine
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _marginService: OrderMarginService,
+    private readonly _matchingEngine: IOrderMatchingEngine
   ) {}
 
   async cancelOrder(order: Order, reason?: string): Promise<Order> {
@@ -22,12 +22,12 @@ export class OrderCancellationService {
     }
 
     order.markCancelled(reason);
-    await this.orderRepo.update(order);
+    await this._orderRepo.update(order);
 
-    this.matchingEngine.removeOrderFromBook(order.id, order.symbol);
+    this._matchingEngine.removeOrderFromBook(order.id, order.symbol);
 
     if (order.blockedMargin > 0) {
-      await this.marginService.releaseMargin(order.userId, order.blockedMargin);
+      await this._marginService.releaseMargin(order.userId, order.blockedMargin);
     }
 
     return order;

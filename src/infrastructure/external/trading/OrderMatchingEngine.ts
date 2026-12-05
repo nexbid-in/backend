@@ -22,10 +22,10 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
   private executingOrderIds = new Set<string>();
 
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly marketStream: IMarketStreamService,
-    private readonly tradeExecutionService: OrderTradeExecutionService,
-    private readonly logger: ILogger
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _marketStream: IMarketStreamService,
+    private readonly _tradeExecutionService: OrderTradeExecutionService,
+    private readonly _logger: ILogger
   ) {}
 
   /**
@@ -34,7 +34,7 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
    */
   public async start(): Promise<void> {
     try {
-      const pendingOrders = await this.orderRepo.findPendingOrders();
+      const pendingOrders = await this._orderRepo.findPendingOrders();
       const symbolsToSubscribe = new Set<string>();
 
       for (const order of pendingOrders) {
@@ -42,7 +42,7 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
         symbolsToSubscribe.add(order.symbol);
       }
 
-      this.logger.info(
+      this._logger.info(
         {
           pendingCount: pendingOrders.length,
           symbols: Array.from(symbolsToSubscribe),
@@ -51,19 +51,19 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
       );
 
       if (symbolsToSubscribe.size > 0) {
-        await this.marketStream.subscribe(Array.from(symbolsToSubscribe));
+        await this._marketStream.subscribe(Array.from(symbolsToSubscribe));
       }
     } catch (err) {
-      this.logger.error(
+      this._logger.error(
         { err },
         "Failed to hydrate order book on matching engine startup"
       );
     }
 
-    this.marketStream.onTick((tick) => {
+    this._marketStream.onTick((tick) => {
       void this.processTick(tick);
     });
-    this.logger.info(
+    this._logger.info(
       {},
       "Virtual Order Matching Engine started and listening to market ticks"
     );
@@ -75,7 +75,7 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
     if (!existing.some((o) => o.id === order.id)) {
       existing.push(order);
       this.orderBook.set(sym, existing);
-      this.logger.info(
+      this._logger.info(
         { orderId: order.id, symbol: sym, price: order.price, side: order.side },
         "Added pending order to in-memory limit order book"
       );
@@ -96,7 +96,7 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
   }
 
   public async executeOrder(order: Order, fillPrice: number): Promise<Order> {
-    const executedOrder = await this.tradeExecutionService.executeOrder(
+    const executedOrder = await this._tradeExecutionService.executeOrder(
       order,
       fillPrice
     );
@@ -124,7 +124,7 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
       this.removeOrderFromBook(order.id, sym);
 
       try {
-        this.logger.info(
+        this._logger.info(
           {
             orderId: order.id,
             symbol: sym,
@@ -137,7 +137,7 @@ export class OrderMatchingEngine implements IOrderMatchingEngine {
         );
         await this.executeOrder(order, executionPrice);
       } catch (execErr) {
-        this.logger.error(
+        this._logger.error(
           { execErr, orderId: order.id, symbol: sym },
           "Failed to execute matched limit order"
         );

@@ -11,7 +11,7 @@ import { GetHistoricalCandlesRequestDTO } from "../../dto/market/GetHistoricalCa
  * @throws {VALIDATION_FAILED} If instrument symbol is omitted.
  */
 export class GetHistoricalCandlesUseCase implements IGetHistoricalCandlesUseCase {
-    constructor(private readonly historicalDataReader: IHistoricalMarketDataReader) { }
+    constructor(private readonly _historicalDataReader: IHistoricalMarketDataReader) { }
 
     async execute(data: GetHistoricalCandlesRequestDTO): Promise<Candle[]> {
         if (!data.symbol) {
@@ -21,7 +21,7 @@ export class GetHistoricalCandlesUseCase implements IGetHistoricalCandlesUseCase
         const toTimestamp = data.to || Date.now();
         const fromTimestamp = data.from || toTimestamp - 30 * 24 * 60 * 60 * 1000;
 
-        return await this.historicalDataReader.getHistoricalCandles(
+        return await this._historicalDataReader.getHistoricalCandles(
             data.symbol.toUpperCase().trim(),
             data.resolution,
             fromTimestamp,
