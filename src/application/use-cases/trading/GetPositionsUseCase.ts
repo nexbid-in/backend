@@ -13,9 +13,9 @@ import { MarketHoursService } from "../../services/trading/MarketHoursService";
  */
 export class GetPositionsUseCase implements IGetPositionsUseCase {
   constructor(
-    private readonly positionRepo: IPositionRepository,
-    private readonly tradeRepo: ITradeRepository,
-    private readonly quoteBatchService: MarketQuoteBatchService
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _tradeRepo: ITradeRepository,
+    private readonly _quoteBatchService: MarketQuoteBatchService
   ) {}
 
   async execute(
@@ -24,8 +24,8 @@ export class GetPositionsUseCase implements IGetPositionsUseCase {
   ): Promise<GetPositionsResponseDTO> {
     const startOfTodayIst = MarketHoursService.getStartOfTodayIst();
     const [allPositions, todayTrades] = await Promise.all([
-      this.positionRepo.findAllPositionsByUserId(userId),
-      this.tradeRepo.findByUserId(userId, { from: startOfTodayIst }),
+      this._positionRepo.findAllPositionsByUserId(userId),
+      this._tradeRepo.findByUserId(userId, { from: startOfTodayIst }),
     ]);
 
     const sessionPositions =
@@ -34,7 +34,7 @@ export class GetPositionsUseCase implements IGetPositionsUseCase {
         startOfTodayIst
       );
 
-    const quotesBySymbol = await this.quoteBatchService.fetchQuotes(
+    const quotesBySymbol = await this._quoteBatchService.fetchQuotes(
       sessionPositions.map((pos) => pos.symbol)
     );
 

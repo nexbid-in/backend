@@ -33,10 +33,10 @@ interface CandleChunkRange {
  */
 export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader {
   constructor(
-    private readonly brokerAuthService: IBrokerAuthService,
-    private readonly symbolRegistry: IMarketSymbolRegistry,
-    private readonly tickCache: MarketTickCache,
-    private readonly logger: ILogger
+    private readonly _brokerAuthService: IBrokerAuthService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry,
+    private readonly _tickCache: MarketTickCache,
+    private readonly _logger: ILogger
   ) {}
 
   /**
@@ -67,7 +67,7 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
       return token;
     }
 
-    const fyersSymbol = this.symbolRegistry.toFeedSymbol(symbol);
+    const fyersSymbol = this._symbolRegistry.toFeedSymbol(symbol);
     const fyersResolution =
       resolution === "1D" || resolution === "D" ? "D" : resolution;
     const isEOD = ["D", "W", "M", "1D", "1W", "1M"].includes(fyersResolution);
@@ -103,7 +103,7 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
 
       const stale = await redis.get(staleCacheKey);
       if (stale) {
-        this.logger.warn(
+        this._logger.warn(
           { symbol, resolution },
           "Upstream Fyers market data unreachable; serving resilient stale cached candles"
         );
@@ -120,11 +120,11 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
     staleCacheKey: string
   ): Promise<string | Candle[]> {
     try {
-      return await this.brokerAuthService.getOrRefreshToken();
+      return await this._brokerAuthService.getOrRefreshToken();
     } catch (tokenErr) {
       const stale = await redis.get(staleCacheKey);
       if (stale) {
-        this.logger.warn(
+        this._logger.warn(
           { symbol, resolution, tokenErr },
           "Active Fyers access token unavailable; serving resilient stale cached candles"
         );
@@ -209,11 +209,11 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
       return await fetchWithToken(initialToken);
     } catch (firstErr) {
       if (axios.isAxiosError(firstErr) && firstErr.response?.status === 401) {
-        this.logger.warn(
+        this._logger.warn(
           { symbol, fyersSymbol },
           "Fyers returned 401 Unauthorized; generating fresh token and retrying..."
         );
-        const freshToken = await this.brokerAuthService.getOrRefreshToken(true);
+        const freshToken = await this._brokerAuthService.getOrRefreshToken(true);
         return await fetchWithToken(freshToken);
       }
       throw firstErr;
@@ -227,7 +227,7 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
   ): Promise<Candle[]> {
     const stale = await redis.get(staleCacheKey);
     if (stale) {
-      this.logger.warn(
+      this._logger.warn(
         { symbol, resolution },
         "Fyers returned empty candle array; serving existing stale cached candles"
       );
@@ -267,9 +267,9 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
     candles: Candle[],
     isEOD: boolean
   ): void {
-    const cleanSymbol = this.symbolRegistry.fromFeedSymbol(symbol);
+    const cleanSymbol = this._symbolRegistry.fromFeedSymbol(symbol);
     const lastCandle = candles[candles.length - 1];
-    if (!lastCandle || this.tickCache.has(cleanSymbol)) {
+    if (!lastCandle || this._tickCache.has(cleanSymbol)) {
       return;
     }
 
@@ -282,7 +282,7 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
         ? +(((lastCandle.close - referenceClose) / referenceClose) * 100).toFixed(2)
         : 0;
 
-    this.tickCache.setIfAbsent(cleanSymbol, {
+    this._tickCache.setIfAbsent(cleanSymbol, {
       symbol: cleanSymbol,
       ltp: lastCandle.close,
       open: lastCandle.open,
@@ -302,7 +302,7 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
     fyersSymbol: string
   ): void {
     if (axios.isAxiosError(error)) {
-      this.logger.error(
+      this._logger.error(
         {
           status: error.response?.status,
           message:
@@ -315,6 +315,6 @@ export class FyersHistoricalCandleClient implements IHistoricalMarketDataReader 
       );
       return;
     }
-    this.logger.error({ error, symbol }, "Failed to fetch historical candles from Fyers");
+    this._logger.error({ error, symbol }, "Failed to fetch historical candles from Fyers");
   }
 }

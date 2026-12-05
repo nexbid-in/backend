@@ -24,24 +24,24 @@ export class GetDashboardOverviewUseCase
   implements IGetDashboardOverviewUseCase
 {
   constructor(
-    private readonly userRepo: IUserRepository,
-    private readonly walletRepo: IWalletRepository,
-    private readonly positionRepo: IPositionRepository,
-    private readonly tradeRepo: ITradeRepository,
-    private readonly stockRepo: IStockRepository,
-    private readonly quoteBatchService: MarketQuoteBatchService,
-    private readonly enforceMarketHours: boolean
+    private readonly _userRepo: IUserRepository,
+    private readonly _walletRepo: IWalletRepository,
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _tradeRepo: ITradeRepository,
+    private readonly _stockRepo: IStockRepository,
+    private readonly _quoteBatchService: MarketQuoteBatchService,
+    private readonly _enforceMarketHours: boolean
   ) {}
 
   async execute(userId: string): Promise<DashboardOverviewResponseDTO> {
     const startOfTodayIst = MarketHoursService.getStartOfTodayIst();
 
     const [user, wallet, allPositions, todayTrades, allStocks] = await Promise.all([
-      this.userRepo.findById(userId),
-      this.walletRepo.findOrCreateByUserId(userId),
-      this.positionRepo.findAllPositionsByUserId(userId),
-      this.tradeRepo.findByUserId(userId, { from: startOfTodayIst }),
-      this.stockRepo.findAll(),
+      this._userRepo.findById(userId),
+      this._walletRepo.findOrCreateByUserId(userId),
+      this._positionRepo.findAllPositionsByUserId(userId),
+      this._tradeRepo.findByUserId(userId, { from: startOfTodayIst }),
+      this._stockRepo.findAll(),
     ]);
 
     const stocksBySymbol = new Map<string, Stock>();
@@ -58,7 +58,7 @@ export class GetDashboardOverviewUseCase
     }
 
     const marketStatus = MarketHoursService.getMarketStatus(
-      this.enforceMarketHours
+      this._enforceMarketHours
     );
 
     const { active: activeHoldings } =
@@ -70,7 +70,7 @@ export class GetDashboardOverviewUseCase
       );
     const openMisPositions = sessionMisPositions.filter((pos) => pos.isOpen());
 
-    const quotesBySymbol = await this.quoteBatchService.fetchQuotes(
+    const quotesBySymbol = await this._quoteBatchService.fetchQuotes(
       [
         ...activeHoldings.filter(
           (pos) => stocksBySymbol.get(pos.symbol)?.isActive !== false

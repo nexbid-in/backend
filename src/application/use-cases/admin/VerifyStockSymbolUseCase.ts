@@ -10,13 +10,13 @@ import { StockFeedVerificationService } from "../../services/admin/StockFeedVeri
  */
 export class VerifyStockSymbolUseCase implements IVerifyStockSymbolUseCase {
   constructor(
-    private readonly feedVerificationService: StockFeedVerificationService
+    private readonly _feedVerificationService: StockFeedVerificationService
   ) {}
 
   async execute(
     dto: VerifyStockSymbolDTO
   ): Promise<VerifyStockSymbolResponseDTO> {
-    return this.feedVerificationService.verifyTicker(
+    return this._feedVerificationService.verifyTicker(
       dto.symbol,
       dto.feedSymbol
     );

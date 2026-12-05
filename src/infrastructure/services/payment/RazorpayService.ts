@@ -33,12 +33,12 @@ export class RazorpayService implements IPaymentGatewayService {
   private readonly _keyId: string;
   private readonly _keySecret: string;
 
-  constructor(keyId: string, keySecret: string) {
-    this._keyId = keyId;
-    this._keySecret = keySecret;
+  constructor(_keyId: string, _keySecret: string) {
+    this._keyId = _keyId;
+    this._keySecret = _keySecret;
     this._razorpay = new Razorpay({
-      key_id: keyId,
-      key_secret: keySecret,
+      key_id: _keyId,
+      key_secret: _keySecret,
     });
   }
 

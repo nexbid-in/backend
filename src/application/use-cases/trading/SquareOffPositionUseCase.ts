@@ -31,18 +31,18 @@ import { OrderPricingService } from "../../services/trading/OrderPricingService"
  */
 export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
   constructor(
-    private readonly positionRepo: IPositionRepository,
-    private readonly orderRepo: IOrderRepository,
-    private readonly tradeRepo: ITradeRepository,
-    private readonly stockRepo: IStockRepository,
-    private readonly pricingService: OrderPricingService,
-    private readonly executionService: OrderExecutionService,
-    private readonly idGenerator: IIdGenerator,
-    private readonly enforceMarketHours: boolean
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _tradeRepo: ITradeRepository,
+    private readonly _stockRepo: IStockRepository,
+    private readonly _pricingService: OrderPricingService,
+    private readonly _executionService: OrderExecutionService,
+    private readonly _idGenerator: IIdGenerator,
+    private readonly _enforceMarketHours: boolean
   ) {}
 
   async execute(dto: SquareOffPositionRequestDTO): Promise<PositionResponseDTO> {
-    const position = await this.positionRepo.findById(dto.positionId);
+    const position = await this._positionRepo.findById(dto.positionId);
     if (!position || position.userId !== dto.userId) {
       throw new AppError(ErrorCodes.POSITION_NOT_FOUND);
     }
@@ -51,7 +51,7 @@ export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
       throw new AppError(ErrorCodes.POSITION_ALREADY_CLOSED);
     }
 
-    const stock = await this.stockRepo.findById(position.stockId);
+    const stock = await this._stockRepo.findById(position.stockId);
     const isDeactivatedCncExit =
       position.productType === ProductType.CNC &&
       stock !== null &&
@@ -67,7 +67,7 @@ export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
     }
 
     const marketStatus = MarketHoursService.getMarketStatus(
-      dto.forceImmediate || isDeactivatedCncExit ? false : this.enforceMarketHours
+      dto.forceImmediate || isDeactivatedCncExit ? false : this._enforceMarketHours
     );
     const isAmo = marketStatus.enforceMarketHours ? !marketStatus.isOpen : false;
     const opposingSide =
@@ -77,14 +77,14 @@ export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
       ? stock.deactivatedPrice && stock.deactivatedPrice > 0
         ? stock.deactivatedPrice
         : position.averagePrice
-      : await this.pricingService.resolveMarketPrice(
+      : await this._pricingService.resolveMarketPrice(
           position.symbol,
           opposingSide,
           position.averagePrice
         );
 
     let squareOffOrder = Order.create({
-      id: this.idGenerator.generate("ORD"),
+      id: this._idGenerator.generate("ORD"),
       userId: dto.userId,
       stockId: position.stockId,
       symbol: position.symbol,
@@ -97,17 +97,17 @@ export class SquareOffPositionUseCase implements ISquareOffPositionUseCase {
       isAmo,
     });
 
-    squareOffOrder = await this.orderRepo.save(squareOffOrder);
+    squareOffOrder = await this._orderRepo.save(squareOffOrder);
 
-    await this.executionService.dispatchOrder(
+    await this._executionService.dispatchOrder(
       squareOffOrder,
       exitPrice,
       marketStatus
     );
 
     const [updatedPosition, todayTrades] = await Promise.all([
-      this.positionRepo.findById(position.id),
-      this.tradeRepo.findByUserId(dto.userId, {
+      this._positionRepo.findById(position.id),
+      this._tradeRepo.findByUserId(dto.userId, {
         from: MarketHoursService.getStartOfTodayIst(),
         symbol: position.symbol,
         productType: position.productType,

@@ -17,8 +17,8 @@ import { TradebookDTOMapper } from "../../mapper/trading/TradebookDTOMapper";
  */
 export class GetTradebookUseCase implements IGetTradebookUseCase {
   constructor(
-    private readonly tradeRepo: ITradeRepository,
-    private readonly stockRepo: IStockRepository
+    private readonly _tradeRepo: ITradeRepository,
+    private readonly _stockRepo: IStockRepository
   ) {}
 
   async execute(
@@ -31,8 +31,8 @@ export class GetTradebookUseCase implements IGetTradebookUseCase {
     const side = this.resolveOrderSide(query.side);
 
     const [allStocks, allMatchingTrades] = await Promise.all([
-      this.stockRepo.findAll(),
-      this.tradeRepo.findByUserId(userId, {
+      this._stockRepo.findAll(),
+      this._tradeRepo.findByUserId(userId, {
         from: query.from,
         to: query.to,
         symbol: query.symbol,

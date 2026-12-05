@@ -14,24 +14,24 @@ export class EodOrderExpiryCron {
   private isExecuting = false;
 
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly matchingEngine: IOrderMatchingEngine,
-    private readonly cancellationService: OrderCancellationService,
-    private readonly enforceMarketHours: boolean,
-    private readonly eodSchedule: string = "31 15 * * 1-5",
-    private readonly rolloverSchedule: string = "0 0 * * *"
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _matchingEngine: IOrderMatchingEngine,
+    private readonly _cancellationService: OrderCancellationService,
+    private readonly _enforceMarketHours: boolean,
+    private readonly _eodSchedule: string = "31 15 * * 1-5",
+    private readonly _rolloverSchedule: string = "0 0 * * *"
   ) {}
 
   public start(): void {
     logger.info(
-      { eodSchedule: this.eodSchedule, rolloverSchedule: this.rolloverSchedule },
+      { eodSchedule: this._eodSchedule, rolloverSchedule: this._rolloverSchedule },
       "Initializing EOD Day-Order Expiry & Midnight Rollover Crons"
     );
 
     cron.schedule(
-      this.eodSchedule,
+      this._eodSchedule,
       async () => {
-        if (this.enforceMarketHours) {
+        if (this._enforceMarketHours) {
           await this.expirePendingDayOrders();
         }
       },
@@ -39,7 +39,7 @@ export class EodOrderExpiryCron {
     );
 
     cron.schedule(
-      this.rolloverSchedule,
+      this._rolloverSchedule,
       async () => {
         await this.expireStaleDayOrders();
       },
@@ -60,7 +60,7 @@ export class EodOrderExpiryCron {
 
     this.isExecuting = true;
     try {
-      const pendingDayOrders = await this.orderRepo.findPendingDayOrders(beforeDate);
+      const pendingDayOrders = await this._orderRepo.findPendingDayOrders(beforeDate);
       if (pendingDayOrders.length === 0) {
         return;
       }
@@ -72,14 +72,14 @@ export class EodOrderExpiryCron {
 
       for (const order of pendingDayOrders) {
         try {
-          this.matchingEngine.removeOrderFromBook(order.id, order.symbol);
+          this._matchingEngine.removeOrderFromBook(order.id, order.symbol);
 
-          const current = await this.orderRepo.findById(order.id);
+          const current = await this._orderRepo.findById(order.id);
           if (!current || !current.isPending()) {
             continue;
           }
 
-          await this.cancellationService.cancelOrder(
+          await this._cancellationService.cancelOrder(
             current,
             "Day order expired at market close"
           );

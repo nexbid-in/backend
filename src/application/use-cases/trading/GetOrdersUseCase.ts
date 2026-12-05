@@ -8,13 +8,13 @@ import { IGetOrdersUseCase } from "../../interface/use-cases/trading/IGetOrdersU
  * Retrieves the user's order history, filtered by session scope (current session or all-time) and status.
  */
 export class GetOrdersUseCase implements IGetOrdersUseCase {
-  constructor(private readonly orderRepo: IOrderRepository) {}
+  constructor(private readonly _orderRepo: IOrderRepository) {}
 
   async execute(dto: GetOrdersRequestDTO): Promise<OrderResponseDTO[]> {
     const sessionStart =
       dto.scope === "ALL" ? undefined : MarketHoursService.getStartOfTodayIst();
 
-    const orders = await this.orderRepo.findByUserId(
+    const orders = await this._orderRepo.findByUserId(
       dto.userId,
       dto.status,
       sessionStart

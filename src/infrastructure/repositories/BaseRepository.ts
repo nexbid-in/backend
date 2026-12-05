@@ -11,10 +11,10 @@ export interface IRepositoryMethods<TEntity> {
  * Generic abstract base repository encapsulating common Prisma delegate CRUD operations.
  */
 export abstract class BaseRepository<TEntity, TDelegate> {
-    constructor(protected readonly model: TDelegate) {}
+    constructor(protected readonly _model: TDelegate) {}
 
     private get delegate(): IRepositoryMethods<TEntity> {
-        return this.model as unknown as IRepositoryMethods<TEntity>;
+        return this._model as unknown as IRepositoryMethods<TEntity>;
     }
 
     protected async _findById(id: string): Promise<TEntity | null> {

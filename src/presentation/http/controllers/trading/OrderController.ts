@@ -22,10 +22,10 @@ import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
  */
 export class OrderController {
   constructor(
-    private readonly placeOrderUseCase: IPlaceOrderUseCase,
-    private readonly getOrdersUseCase: IGetOrdersUseCase,
-    private readonly cancelOrderUseCase: ICancelOrderUseCase,
-    private readonly getMarketStatusUseCase: IGetMarketStatusUseCase
+    private readonly _placeOrderUseCase: IPlaceOrderUseCase,
+    private readonly _getOrdersUseCase: IGetOrdersUseCase,
+    private readonly _cancelOrderUseCase: ICancelOrderUseCase,
+    private readonly _getMarketStatusUseCase: IGetMarketStatusUseCase
   ) {}
 
   async placeOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -37,7 +37,7 @@ export class OrderController {
 
       const body = placeOrderSchema.parse(req.body);
 
-      const order = await this.placeOrderUseCase.execute({
+      const order = await this._placeOrderUseCase.execute({
         userId,
         symbol: body.symbol,
         side: body.side,
@@ -62,7 +62,7 @@ export class OrderController {
 
   getMarketStatus(_req: Request, res: Response, next: NextFunction): void {
     try {
-      const status = this.getMarketStatusUseCase.execute();
+      const status = this._getMarketStatusUseCase.execute();
       ApiResponse.success(
         res,
         HttpStatus.OK,
@@ -83,7 +83,7 @@ export class OrderController {
 
       const query = getOrdersQuerySchema.parse(req.query);
 
-      const orders = await this.getOrdersUseCase.execute({
+      const orders = await this._getOrdersUseCase.execute({
         userId,
         status: query.status,
         scope: query.scope,
@@ -109,7 +109,7 @@ export class OrderController {
 
       const params = cancelOrderParamsSchema.parse(req.params);
 
-      const order = await this.cancelOrderUseCase.execute({
+      const order = await this._cancelOrderUseCase.execute({
         userId,
         orderId: params.id,
       });

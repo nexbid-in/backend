@@ -6,7 +6,7 @@ import {
 import { IGetAdminOrdersUseCase } from "../../interface/use-cases/admin/IGetAdminOrdersUseCase";
 
 export class GetAdminOrdersUseCase implements IGetAdminOrdersUseCase {
-  constructor(private readonly orderQueryRepo: IAdminOrderQueryRepository) {}
+  constructor(private readonly _orderQueryRepo: IAdminOrderQueryRepository) {}
 
   async execute(
     query: AdminOrdersQueryDTO
@@ -18,7 +18,7 @@ export class GetAdminOrdersUseCase implements IGetAdminOrdersUseCase {
       endDate.setHours(23, 59, 59, 999);
     }
 
-    const { data: orders, total } = await this.orderQueryRepo.findManyWithFilters({
+    const { data: orders, total } = await this._orderQueryRepo.findManyWithFilters({
       page: query.page,
       limit: query.limit,
       search: query.search,

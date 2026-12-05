@@ -13,6 +13,8 @@ const envSchema = z.object({
 
     REDIS_HOST: z.string().default("localhost"),
     REDIS_PORT: z.string().default("6379").transform(Number),
+    REDIS_USERNAME: z.string().default("default"),
+    REDIS_PASSWORD: z.string().optional(),
 
     JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
     JWT_EXPIRES_IN: z.string().default("15m"),
@@ -33,6 +35,7 @@ const envSchema = z.object({
     CLOUDINARY_API_SECRET: z.string().min(1, "CLOUDINARY_API_SECRET is required"),
 
     VIRTUAL_CURRENCY_RATE: z.string().default("10").transform(Number),
+    SIGNUP_BONUS_AMOUNT: z.string().default("10000").transform(Number),
 
     RAZORPAY_KEY_ID: z.string().min(1, "RAZORPAY_KEY_ID is required"),
     RAZORPAY_KEY_SECRET: z.string().min(1, "RAZORPAY_KEY_SECRET is required"),

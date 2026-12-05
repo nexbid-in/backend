@@ -17,16 +17,16 @@ import { MarketHoursService } from "../../services/trading/MarketHoursService";
  */
 export class GetHoldingsUseCase implements IGetHoldingsUseCase {
   constructor(
-    private readonly positionRepo: IPositionRepository,
-    private readonly stockRepo: IStockRepository,
-    private readonly quoteBatchService: MarketQuoteBatchService
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _stockRepo: IStockRepository,
+    private readonly _quoteBatchService: MarketQuoteBatchService
   ) {}
 
   async execute(userId: string): Promise<GetHoldingsResponseDTO> {
     const startOfTodayIst = MarketHoursService.getStartOfTodayIst();
     const [allPositions, allStocks] = await Promise.all([
-      this.positionRepo.findAllPositionsByUserId(userId),
-      this.stockRepo.findAll(),
+      this._positionRepo.findAllPositionsByUserId(userId),
+      this._stockRepo.findAll(),
     ]);
 
     const stocksBySymbol = new Map<string, Stock>();
@@ -44,7 +44,7 @@ export class GetHoldingsUseCase implements IGetHoldingsUseCase {
       .map((pos) => pos.symbol);
 
     const quotesBySymbol =
-      await this.quoteBatchService.fetchQuotes(activeQuoteSymbols);
+      await this._quoteBatchService.fetchQuotes(activeQuoteSymbols);
 
     const evaluation = HoldingsValuationCalculator.evaluate({
       positions: allPositions,

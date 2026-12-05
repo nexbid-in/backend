@@ -21,11 +21,11 @@ import { ErrorCodes } from "../../../../shared/errors/ErrorCodes";
  */
 export class PortfolioController {
   constructor(
-    private readonly getPositionsUseCase: IGetPositionsUseCase,
-    private readonly getHoldingsUseCase: IGetHoldingsUseCase,
-    private readonly squareOffUseCase: ISquareOffPositionUseCase,
-    private readonly getPnlStatementUseCase: IGetPnlStatementUseCase,
-    private readonly getTradebookUseCase: IGetTradebookUseCase
+    private readonly _getPositionsUseCase: IGetPositionsUseCase,
+    private readonly _getHoldingsUseCase: IGetHoldingsUseCase,
+    private readonly _squareOffUseCase: ISquareOffPositionUseCase,
+    private readonly _getPnlStatementUseCase: IGetPnlStatementUseCase,
+    private readonly _getTradebookUseCase: IGetTradebookUseCase
   ) {}
 
   async getPositions(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -37,7 +37,7 @@ export class PortfolioController {
 
       const query = getPositionsQuerySchema.parse(req.query);
 
-      const result = await this.getPositionsUseCase.execute(userId, query.filter);
+      const result = await this._getPositionsUseCase.execute(userId, query.filter);
 
       ApiResponse.success(
         res,
@@ -57,7 +57,7 @@ export class PortfolioController {
         throw new AppError(ErrorCodes.UNAUTHORIZED);
       }
 
-      const result = await this.getHoldingsUseCase.execute(userId);
+      const result = await this._getHoldingsUseCase.execute(userId);
 
       ApiResponse.success(
         res,
@@ -79,7 +79,7 @@ export class PortfolioController {
 
       const query = getPnlQuerySchema.parse(req.query);
 
-      const result = await this.getPnlStatementUseCase.execute(userId, query);
+      const result = await this._getPnlStatementUseCase.execute(userId, query);
 
       ApiResponse.success(
         res,
@@ -101,7 +101,7 @@ export class PortfolioController {
 
       const query = getTradebookQuerySchema.parse(req.query);
 
-      const result = await this.getTradebookUseCase.execute(userId, query);
+      const result = await this._getTradebookUseCase.execute(userId, query);
 
       ApiResponse.success(
         res,
@@ -123,7 +123,7 @@ export class PortfolioController {
 
       const params = squareOffParamsSchema.parse(req.params);
 
-      const result = await this.squareOffUseCase.execute({
+      const result = await this._squareOffUseCase.execute({
         userId,
         positionId: params.id,
       });

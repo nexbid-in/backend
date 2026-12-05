@@ -11,16 +11,16 @@ import { IMarketSymbolRegistry } from "../../interface/services/IMarketSymbolReg
  */
 export class StockFeedVerificationService {
   constructor(
-    private readonly stockRepo: IStockRepository,
-    private readonly symbolVerifier: IMarketSymbolVerifier,
-    private readonly symbolRegistry: IMarketSymbolRegistry
+    private readonly _stockRepo: IStockRepository,
+    private readonly _symbolVerifier: IMarketSymbolVerifier,
+    private readonly _symbolRegistry: IMarketSymbolRegistry
   ) {}
 
   async assertUniqueFeedSymbol(
     feedSymbol: string,
     excludeStockId?: string
   ): Promise<void> {
-    const existingFeed = await this.stockRepo.findByFeedSymbol(feedSymbol);
+    const existingFeed = await this._stockRepo.findByFeedSymbol(feedSymbol);
     if (existingFeed && existingFeed.id !== excludeStockId) {
       throw new AppError(ErrorCodes.STOCK_FEED_SYMBOL_ALREADY_EXISTS);
     }
@@ -30,8 +30,8 @@ export class StockFeedVerificationService {
     symbol: string,
     feedSymbol: string | null
   ): Promise<void> {
-    const targetFeedSymbol = feedSymbol ?? this.symbolRegistry.toFeedSymbol(symbol);
-    const verification = await this.symbolVerifier.verifySymbol(targetFeedSymbol);
+    const targetFeedSymbol = feedSymbol ?? this._symbolRegistry.toFeedSymbol(symbol);
+    const verification = await this._symbolVerifier.verifySymbol(targetFeedSymbol);
     if (!verification.valid) {
       throw new AppError(ErrorCodes.INVALID_BROKER_FEED_SYMBOL);
     }
@@ -44,9 +44,9 @@ export class StockFeedVerificationService {
     const symbol = rawSymbol.toUpperCase().trim();
     const resolvedFeedSymbol = rawFeedSymbol
       ? rawFeedSymbol.toUpperCase().trim()
-      : this.symbolRegistry.toFeedSymbol(symbol);
+      : this._symbolRegistry.toFeedSymbol(symbol);
 
-    const verification = await this.symbolVerifier.verifySymbol(resolvedFeedSymbol);
+    const verification = await this._symbolVerifier.verifySymbol(resolvedFeedSymbol);
 
     if (!verification.valid) {
       return {

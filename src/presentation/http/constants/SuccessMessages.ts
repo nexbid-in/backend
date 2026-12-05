@@ -31,6 +31,7 @@ export const SuccessMessages = {
   ADMIN_STOCK_UPDATED: "Instrument updated successfully",
   ADMIN_STOCK_DELETED: "Instrument deleted successfully",
   ADMIN_STOCK_VERIFIED: "Instrument ticker verified successfully",
+  ADMIN_DASHBOARD_RETRIEVED: "Admin dashboard retrieved successfully",
   ADMIN_FUNDS_METRICS_RETRIEVED: "Funds metrics retrieved successfully",
   ADMIN_PAYMENTS_RETRIEVED: "Payment orders retrieved successfully",
   ADMIN_PAYMENT_RECONCILED: "Payment order reconciliation processed",

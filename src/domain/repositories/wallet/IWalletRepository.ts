@@ -1,6 +1,15 @@
 import { Wallet } from "../../entities/Wallet";
 import { WalletTransaction } from "../../entities/WalletTransaction";
 import { PaymentOrder } from "../../entities/PaymentOrder";
+import { MoneyInput } from "../../value-objects/Money";
+
+export interface SignupBonusCreditParams {
+  userId: string;
+  amount: MoneyInput;
+  referenceId: string;
+  description: string;
+  metadata: Record<string, unknown>;
+}
 
 export interface IWalletRepository {
   findById(id: string): Promise<Wallet | null>;
@@ -25,4 +34,10 @@ export interface IWalletRepository {
     transaction: WalletTransaction,
     paymentOrder: PaymentOrder
   ): Promise<void>;
+
+  /**
+   * Atomically creates or locks the user's wallet and credits the one-time signup bonus
+   * only if no prior signup bonus transaction exists. Returns `true` if credited.
+   */
+  creditSignupBonusIfEligible(params: SignupBonusCreditParams): Promise<boolean>;
 }

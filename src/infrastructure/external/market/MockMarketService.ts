@@ -74,17 +74,17 @@ export class MockMarketService implements IMarketDataService {
   private timer: NodeJS.Timeout | null = null;
 
   constructor(
-    private readonly symbolRegistry: IMarketSymbolRegistry = new MarketSymbolRegistry()
+    private readonly _symbolRegistry: IMarketSymbolRegistry = new MarketSymbolRegistry()
   ) {
     this.startMockTickGenerator();
   }
 
   private cleanSymbol(symbol: string): string {
-    return this.symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
+    return this._symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
   }
 
   private isIndex(cleanSymbol: string): boolean {
-    const fyersSymbol = this.symbolRegistry.toFeedSymbol(cleanSymbol);
+    const fyersSymbol = this._symbolRegistry.toFeedSymbol(cleanSymbol);
     return fyersSymbol.includes("-INDEX");
   }
 

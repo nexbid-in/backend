@@ -23,7 +23,7 @@ export class StockRepository
   implements IStockRepository
 {
   constructor(
-    private readonly priorityBenchmarks: readonly string[] = DEFAULT_PRIORITY_BENCHMARKS
+    private readonly _priorityBenchmarks: readonly string[] = DEFAULT_PRIORITY_BENCHMARKS
   ) {
     super(prisma.stock);
   }
@@ -114,8 +114,8 @@ export class StockRepository
         });
       } else {
         filtered.sort((a, b) => {
-          const rankA = this.getBrowseScore(a, this.priorityBenchmarks);
-          const rankB = this.getBrowseScore(b, this.priorityBenchmarks);
+          const rankA = this.getBrowseScore(a, this._priorityBenchmarks);
+          const rankB = this.getBrowseScore(b, this._priorityBenchmarks);
           if (rankA !== rankB) return rankA - rankB;
           return a.symbol.localeCompare(b.symbol);
         });

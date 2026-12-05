@@ -16,17 +16,17 @@ import { OrderCancellationService } from "../../services/trading/OrderCancellati
  */
 export class AdminCancelOrderUseCase implements IAdminCancelOrderUseCase {
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly cancellationService: OrderCancellationService
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _cancellationService: OrderCancellationService
   ) {}
 
   async execute(dto: AdminCancelOrderDTO): Promise<OrderResponseDTO> {
-    const order = await this.orderRepo.findById(dto.orderId);
+    const order = await this._orderRepo.findById(dto.orderId);
     if (!order) {
       throw new AppError(ErrorCodes.ORDER_NOT_FOUND);
     }
 
-    const cancelled = await this.cancellationService.cancelOrder(
+    const cancelled = await this._cancellationService.cancelOrder(
       order,
       "Cancelled by administrator"
     );

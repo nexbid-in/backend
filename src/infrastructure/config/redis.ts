@@ -5,6 +5,8 @@ import { env } from "./env";
 const redis = new IORedis({
   host: env.REDIS_HOST,
   port: env.REDIS_PORT,
+  username: env.REDIS_PASSWORD ? env.REDIS_USERNAME : undefined,
+  password: env.REDIS_PASSWORD || undefined,
   maxRetriesPerRequest: null,
   enableReadyCheck: true,
   lazyConnect: true,

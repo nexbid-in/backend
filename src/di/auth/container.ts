@@ -13,6 +13,7 @@ import { RedisUserActivityService } from "../../infrastructure/redis/RedisUserAc
 import { OtpDispatchService } from "../../application/services/auth/OtpDispatchService";
 import { OtpVerificationService } from "../../application/services/auth/OtpVerificationService";
 import { AuthSessionService } from "../../application/services/auth/AuthSessionService";
+import { signupBonusService } from "../wallet/container";
 
 import { RegisterUserUseCase } from "../../application/use-cases/auth/RegisterUserUseCase";
 import { VerifyEmailAndCreateAccountUseCase } from "../../application/use-cases/auth/VerifyEmailAndCreateAccountUseCase";
@@ -74,7 +75,8 @@ const verifyEmailAndCreateAccountUseCase = new VerifyEmailAndCreateAccountUseCas
   otpVerificationService,
   userRepository,
   uniqueUserIdService,
-  authSessionService
+  authSessionService,
+  signupBonusService
 );
 
 const resendOtpUseCase = new ResendOtpUseCase(
@@ -112,7 +114,8 @@ const googleAuthUseCase = new GoogleAuthUseCase(
   googleAuthService,
   userRepository,
   uniqueUserIdService,
-  authSessionService
+  authSessionService,
+  signupBonusService
 );
 
 export const authMiddleware = createAuthMiddleware(

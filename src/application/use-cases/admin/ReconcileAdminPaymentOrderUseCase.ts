@@ -28,19 +28,19 @@ export class ReconcileAdminPaymentOrderUseCase
   implements IReconcileAdminPaymentOrderUseCase
 {
   constructor(
-    private readonly paymentOrderRepo: IPaymentOrderRepository,
-    private readonly walletRepo: IWalletRepository,
-    private readonly paymentGateway: IPaymentGatewayService,
-    private readonly settlementService: WalletTopupSettlementService,
-    private readonly logger: ILogger
+    private readonly _paymentOrderRepo: IPaymentOrderRepository,
+    private readonly _walletRepo: IWalletRepository,
+    private readonly _paymentGateway: IPaymentGatewayService,
+    private readonly _settlementService: WalletTopupSettlementService,
+    private readonly _logger: ILogger
   ) {}
 
   async execute(
     dto: ReconcileAdminPaymentOrderDTO
   ): Promise<ReconcileAdminPaymentOrderResponseDTO> {
     const paymentOrder =
-      (await this.paymentOrderRepo.findById(dto.paymentOrderId)) ??
-      (await this.paymentOrderRepo.findByOrderId(dto.paymentOrderId));
+      (await this._paymentOrderRepo.findById(dto.paymentOrderId)) ??
+      (await this._paymentOrderRepo.findByOrderId(dto.paymentOrderId));
 
     if (!paymentOrder) {
       throw new AppError(ErrorCodes.PAYMENT_ORDER_NOT_FOUND);
@@ -57,18 +57,18 @@ export class ReconcileAdminPaymentOrderUseCase
       };
     }
 
-    const payments = await this.paymentGateway.getOrderPayments(
+    const payments = await this._paymentGateway.getOrderPayments(
       paymentOrder.orderId
     );
     const capturedPayment = payments.find((p) => p.status === "captured");
 
     if (capturedPayment) {
-      const wallet = await this.walletRepo.findByUserId(paymentOrder.userId);
+      const wallet = await this._walletRepo.findByUserId(paymentOrder.userId);
       if (!wallet) {
         throw new AppError(ErrorCodes.WALLET_NOT_FOUND);
       }
 
-      await this.settlementService.settleTopupSuccess({
+      await this._settlementService.settleTopupSuccess({
         wallet,
         paymentOrder,
         paymentId: capturedPayment.id,
@@ -80,7 +80,7 @@ export class ReconcileAdminPaymentOrderUseCase
         },
       });
 
-      this.logger.info(
+      this._logger.info(
         { orderId: paymentOrder.orderId, paymentId: capturedPayment.id },
         "Admin manually reconciled pending payment order to SUCCESS"
       );
@@ -102,9 +102,9 @@ export class ReconcileAdminPaymentOrderUseCase
         failedPayment.id,
         "Gateway reported payment failure"
       );
-      await this.paymentOrderRepo.save(paymentOrder);
+      await this._paymentOrderRepo.save(paymentOrder);
 
-      this.logger.info(
+      this._logger.info(
         { orderId: paymentOrder.orderId, paymentId: failedPayment.id },
         "Admin manually reconciled payment order to FAILED"
       );

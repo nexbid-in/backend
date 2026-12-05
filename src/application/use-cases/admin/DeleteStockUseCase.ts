@@ -13,22 +13,22 @@ import { IDeleteStockUseCase } from "../../interface/use-cases/admin/IDeleteStoc
  */
 export class DeleteStockUseCase implements IDeleteStockUseCase {
   constructor(
-    private readonly stockRepo: IStockRepository,
-    private readonly symbolRegistry: IMarketSymbolRegistry
+    private readonly _stockRepo: IStockRepository,
+    private readonly _symbolRegistry: IMarketSymbolRegistry
   ) {}
 
   async execute(dto: DeleteStockDTO): Promise<void> {
-    const stock = await this.stockRepo.findById(dto.stockId);
+    const stock = await this._stockRepo.findById(dto.stockId);
     if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
 
-    const orderCount = await this.stockRepo.countOrdersByStockId(stock.id);
+    const orderCount = await this._stockRepo.countOrdersByStockId(stock.id);
     if (orderCount > 0) {
       throw new AppError(ErrorCodes.CANNOT_DELETE_STOCK_WITH_ORDERS);
     }
 
-    await this.stockRepo.delete(stock.id);
-    this.symbolRegistry.unregister(stock.symbol);
+    await this._stockRepo.delete(stock.id);
+    this._symbolRegistry.unregister(stock.symbol);
   }
 }

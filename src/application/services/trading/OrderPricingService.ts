@@ -8,7 +8,7 @@ import { IMarketQuoteReader } from "../../interface/services/IMarketDataService"
  * Resolves executable reference prices for market and limit orders from live broker quote feeds.
  */
 export class OrderPricingService {
-  constructor(private readonly quoteReader: IMarketQuoteReader) {}
+  constructor(private readonly _quoteReader: IMarketQuoteReader) {}
 
   async resolveReferencePrice(
     dto: PlaceOrderRequestDTO,
@@ -39,7 +39,7 @@ export class OrderPricingService {
     side: OrderSide,
     fallbackPrice = 0
   ): Promise<number> {
-    const quote = await this.quoteReader.getQuote(symbol);
+    const quote = await this._quoteReader.getQuote(symbol);
     const ltp = quote?.ltp && quote.ltp > 0 ? quote.ltp : 0;
 
     if (side === OrderSide.BUY) {

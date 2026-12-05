@@ -14,11 +14,11 @@ export const DEFAULT_PRODUCT_LEVERAGES: Readonly<Record<ProductType, number>> = 
  */
 export class MarginCalculatorService {
   constructor(
-    private readonly leverageByProduct: Readonly<Record<ProductType, number>> = DEFAULT_PRODUCT_LEVERAGES
+    private readonly _leverageByProduct: Readonly<Record<ProductType, number>> = DEFAULT_PRODUCT_LEVERAGES
   ) {}
 
   getLeverage(productType: ProductType): number {
-    return this.leverageByProduct[productType] ?? 1;
+    return this._leverageByProduct[productType] ?? 1;
   }
 
   calculateRequiredMargin(

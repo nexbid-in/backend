@@ -18,15 +18,15 @@ export interface PositionFillResult {
  */
 export class PositionFillService {
   constructor(
-    private readonly positionRepo: IPositionRepository,
-    private readonly marginCalculator: MarginCalculatorService
+    private readonly _positionRepo: IPositionRepository,
+    private readonly _marginCalculator: MarginCalculatorService
   ) {}
 
   async applyOrderFill(
     order: Order,
     fillPrice: number
   ): Promise<PositionFillResult> {
-    let position = await this.positionRepo.findByUserAndSymbol(
+    let position = await this._positionRepo.findByUserAndSymbol(
       order.userId,
       order.symbol,
       order.productType
@@ -63,9 +63,9 @@ export class PositionFillService {
       fillPrice
     );
 
-    if (this.marginCalculator.getLeverage(order.productType) > 1) {
+    if (this._marginCalculator.getLeverage(order.productType) > 1) {
       const remainingMargin = position.isOpen()
-        ? this.marginCalculator.calculateRequiredMargin(
+        ? this._marginCalculator.calculateRequiredMargin(
             order.productType,
             position.quantity,
             position.averagePrice
@@ -75,9 +75,9 @@ export class PositionFillService {
     }
 
     if (isNewPosition) {
-      await this.positionRepo.save(position);
+      await this._positionRepo.save(position);
     } else {
-      await this.positionRepo.update(position);
+      await this._positionRepo.update(position);
     }
 
     return {

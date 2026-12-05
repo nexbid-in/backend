@@ -17,7 +17,7 @@ export interface SettleTopupSuccessParams {
  * with corresponding audit ledger transactions.
  */
 export class WalletTopupSettlementService {
-  constructor(private readonly walletRepo: IWalletRepository) {}
+  constructor(private readonly _walletRepo: IWalletRepository) {}
 
   async settleTopupSuccess(params: SettleTopupSuccessParams): Promise<void> {
     const { wallet, paymentOrder, paymentId, description, metadata } = params;
@@ -44,6 +44,6 @@ export class WalletTopupSettlementService {
       metadata: metadata ?? null,
     });
 
-    await this.walletRepo.saveTopupWithTransaction(wallet, transaction, paymentOrder);
+    await this._walletRepo.saveTopupWithTransaction(wallet, transaction, paymentOrder);
   }
 }

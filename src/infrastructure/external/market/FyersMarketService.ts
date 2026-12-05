@@ -32,33 +32,33 @@ export class FyersMarketService implements IMarketDataService {
   private readonly depthClient: FyersMarketDepthClient;
 
   constructor(
-    brokerAuthService: IBrokerAuthService,
-    private readonly symbolRegistry: IMarketSymbolRegistry,
-    logger: ILogger
+    _brokerAuthService: IBrokerAuthService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry,
+    _logger: ILogger
   ) {
     this.tickCache = new MarketTickCache();
     this.streamClient = new FyersStreamClient(
-      brokerAuthService,
-      symbolRegistry,
+      _brokerAuthService,
+      _symbolRegistry,
       this.tickCache,
-      logger
+      _logger
     );
     this.historicalClient = new FyersHistoricalCandleClient(
-      brokerAuthService,
-      symbolRegistry,
+      _brokerAuthService,
+      _symbolRegistry,
       this.tickCache,
-      logger
+      _logger
     );
     this.symbolVerifier = new FyersSymbolVerifier(
-      brokerAuthService,
-      symbolRegistry,
+      _brokerAuthService,
+      _symbolRegistry,
       this.tickCache
     );
     this.depthClient = new FyersMarketDepthClient(
-      brokerAuthService,
-      symbolRegistry,
+      _brokerAuthService,
+      _symbolRegistry,
       this.tickCache,
-      logger
+      _logger
     );
   }
 
@@ -77,7 +77,7 @@ export class FyersMarketService implements IMarketDataService {
   }
 
   getQuote(symbol: string): Promise<MarketQuote | null> {
-    const clean = this.symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
+    const clean = this._symbolRegistry.fromFeedSymbol(symbol.toUpperCase().trim());
     return Promise.resolve(this.tickCache.toQuote(clean));
   }
 

@@ -38,6 +38,9 @@ import { ReconcileAdminPaymentOrderUseCase } from "../../application/use-cases/a
 import { GetAdminWalletsUseCase } from "../../application/use-cases/admin/GetAdminWalletsUseCase";
 import { UpdateAdminWalletStatusUseCase } from "../../application/use-cases/admin/UpdateAdminWalletStatusUseCase";
 import { AdminFundsController } from "../../presentation/http/controllers/admin/AdminFundsController";
+import { AdminDashboardQueryRepository } from "../../infrastructure/repositories/admin/AdminDashboardQueryRepository";
+import { GetAdminDashboardUseCase } from "../../application/use-cases/admin/GetAdminDashboardUseCase";
+import { AdminDashboardController } from "../../presentation/http/controllers/admin/AdminDashboardController";
 import {
   paymentGatewayService,
   paymentOrderRepository,
@@ -164,4 +167,13 @@ export const adminFundsController = new AdminFundsController(
   reconcileAdminPaymentOrderUseCase,
   getAdminWalletsUseCase,
   updateAdminWalletStatusUseCase
+);
+
+const adminDashboardQueryRepository = new AdminDashboardQueryRepository();
+const getAdminDashboardUseCase = new GetAdminDashboardUseCase(
+  adminDashboardQueryRepository
+);
+
+export const adminDashboardController = new AdminDashboardController(
+  getAdminDashboardUseCase
 );

@@ -42,14 +42,14 @@ export class MarketWebSocketGateway {
   private readonly brokerUnsubscribeTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(
-    server: HttpServer,
-    private readonly marketStream: IMarketStreamService,
-    private readonly quoteReader: IMarketQuoteReader,
-    private readonly symbolRegistry: IMarketSymbolRegistry,
-    private readonly statusBroadcaster?: InstrumentStatusBroadcaster,
-    private readonly symbolAliases: SymbolAliasLookup = buildSymbolAliasLookup()
+    _server: HttpServer,
+    private readonly _marketStream: IMarketStreamService,
+    private readonly _quoteReader: IMarketQuoteReader,
+    private readonly _symbolRegistry: IMarketSymbolRegistry,
+    private readonly _statusBroadcaster?: InstrumentStatusBroadcaster,
+    private readonly _symbolAliases: SymbolAliasLookup = buildSymbolAliasLookup()
   ) {
-    this.wss = new WebSocketServer({ server, path: "/ws/market-feed" });
+    this.wss = new WebSocketServer({ server: _server, path: "/ws/market-feed" });
     this.initialize();
   }
 
@@ -63,8 +63,8 @@ export class MarketWebSocketGateway {
       ws.on("close", () => this.handleClientDisconnect(ws));
     });
 
-    this.marketStream.onTick((tick) => this.broadcastTick(tick));
-    this.statusBroadcaster?.onStatusChange((event) =>
+    this._marketStream.onTick((tick) => this.broadcastTick(tick));
+    this._statusBroadcaster?.onStatusChange((event) =>
       this.broadcastInstrumentStatus(event)
     );
     logger.info("Market WebSocket Gateway initialized on /ws/market-feed");
@@ -90,8 +90,8 @@ export class MarketWebSocketGateway {
 
       const message = parsed as ClientWsMessage;
       const rawSym = String(message.symbol).toUpperCase().trim();
-      const cleanSym = this.symbolRegistry.fromFeedSymbol(rawSym);
-      const fyersSym = this.symbolRegistry.toFeedSymbol(rawSym);
+      const cleanSym = this._symbolRegistry.fromFeedSymbol(rawSym);
+      const fyersSym = this._symbolRegistry.toFeedSymbol(rawSym);
 
       if (message.action === "subscribe") {
         this.handleSubscribe(ws, rawSym, cleanSym, fyersSym);
@@ -139,7 +139,7 @@ export class MarketWebSocketGateway {
     );
 
     if (isFirstSubscriber) {
-      void this.marketStream.subscribe([cleanSym]);
+      void this._marketStream.subscribe([cleanSym]);
     }
 
     void this.sendInitialQuoteSnapshot(ws, cleanSym);
@@ -150,7 +150,7 @@ export class MarketWebSocketGateway {
     cleanSym: string
   ): Promise<void> {
     try {
-      const quote = await this.quoteReader.getQuote(cleanSym);
+      const quote = await this._quoteReader.getQuote(cleanSym);
       if (quote && ws.readyState === WebSocket.OPEN) {
         ws.send(serializeMarketTickPayload(quote));
       }
@@ -229,7 +229,7 @@ export class MarketWebSocketGateway {
       const current = this.symbolSubscribers.get(cleanSym);
       if (!current || current.size === 0) {
         logger.info({ cleanSym }, logMessage);
-        void this.marketStream.unsubscribe([cleanSym]);
+        void this._marketStream.unsubscribe([cleanSym]);
         this.symbolSubscribers.delete(cleanSym);
       }
       this.brokerUnsubscribeTimers.delete(cleanSym);
@@ -250,9 +250,9 @@ export class MarketWebSocketGateway {
 
   private broadcastTick(tick: MarketTick): void {
     const payload = serializeMarketTickPayload(tick);
-    const fyersSym = this.symbolRegistry.toFeedSymbol(tick.symbol);
+    const fyersSym = this._symbolRegistry.toFeedSymbol(tick.symbol);
     const spaceless = tick.symbol.replace(/\s+/g, "");
-    const aliases = this.symbolAliases.get(tick.symbol);
+    const aliases = this._symbolAliases.get(tick.symbol);
 
     for (const [ws, symbols] of this.subscriptions.entries()) {
       if (ws.readyState !== WebSocket.OPEN) {

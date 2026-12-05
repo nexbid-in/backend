@@ -14,8 +14,8 @@ export class OtpVerificationService {
   private static readonly MAX_ATTEMPTS = 5;
 
   constructor(
-    private readonly otpSessionService: IOtpSessionService,
-    private readonly otpService: IOtpService
+    private readonly _otpSessionService: IOtpSessionService,
+    private readonly _otpService: IOtpService
   ) {}
 
   async verify(params: {
@@ -24,7 +24,7 @@ export class OtpVerificationService {
     expectedPurpose?: "RESET_PASSWORD";
   }): Promise<OtpSessionData | undefined> {
     const { email, otp, expectedPurpose } = params;
-    const record = await this.otpSessionService.get(email);
+    const record = await this._otpSessionService.get(email);
 
     if (!record) {
       throw new AppError(ErrorCodes.OTP_EXPIRED);
@@ -38,9 +38,9 @@ export class OtpVerificationService {
       throw new AppError(ErrorCodes.OTP_TOO_MANY_ATTEMPTS);
     }
 
-    const isValid = await this.otpService.compare(otp, record.otpHash);
+    const isValid = await this._otpService.compare(otp, record.otpHash);
     if (!isValid) {
-      await this.otpSessionService.incrementAttempts(email);
+      await this._otpSessionService.incrementAttempts(email);
       throw new AppError(ErrorCodes.OTP_INVALID);
     }
 
@@ -48,6 +48,6 @@ export class OtpVerificationService {
   }
 
   async consume(email: string): Promise<void> {
-    await this.otpSessionService.delete(email);
+    await this._otpSessionService.delete(email);
   }
 }

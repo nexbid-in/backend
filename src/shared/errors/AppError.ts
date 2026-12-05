@@ -11,11 +11,11 @@ export class AppError extends Error {
   public readonly isOperational: boolean;
 
   constructor(
-    code: ErrorCodes,
-    message?: string
+    _code: ErrorCodes,
+    _message?: string
   ) {
-    super(message);
-    this.code = code;
+    super(_message);
+    this.code = _code;
     this.isOperational = true;
 
     Object.setPrototypeOf(this, new.target.prototype);

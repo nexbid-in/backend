@@ -16,22 +16,22 @@ export class AmoDispatchCron {
   private isExecuting = false;
 
   constructor(
-    private readonly orderRepo: IOrderRepository,
-    private readonly stockRepo: IStockRepository,
-    private readonly pricingService: OrderPricingService,
-    private readonly matchingEngine: IOrderMatchingEngine,
-    private readonly cancellationService: OrderCancellationService,
-    private readonly cronSchedule: string = "15 9 * * 1-5"
+    private readonly _orderRepo: IOrderRepository,
+    private readonly _stockRepo: IStockRepository,
+    private readonly _pricingService: OrderPricingService,
+    private readonly _matchingEngine: IOrderMatchingEngine,
+    private readonly _cancellationService: OrderCancellationService,
+    private readonly _cronSchedule: string = "15 9 * * 1-5"
   ) {}
 
   public start(): void {
     logger.info(
-      { schedule: this.cronSchedule },
+      { schedule: this._cronSchedule },
       "Initializing After-Market Orders (AMO) Dispatch Cron (09:15 AM IST)"
     );
 
     cron.schedule(
-      this.cronSchedule,
+      this._cronSchedule,
       async () => {
         await this.runJob();
       },
@@ -48,7 +48,7 @@ export class AmoDispatchCron {
     this.isExecuting = true;
     try {
       logger.info("Executing scheduled After-Market Orders (AMO) dispatch job...");
-      const pendingAmos = await this.orderRepo.findPendingAmoOrders();
+      const pendingAmos = await this._orderRepo.findPendingAmoOrders();
 
       if (pendingAmos.length === 0) {
         logger.info("No pending AMOs found to dispatch");
@@ -69,7 +69,7 @@ export class AmoDispatchCron {
             tradableCache
           );
           if (!isTradable) {
-            await this.cancellationService.cancelOrder(
+            await this._cancellationService.cancelOrder(
               order,
               "Instrument is not eligible for trading at market open."
             );
@@ -81,13 +81,13 @@ export class AmoDispatchCron {
           }
 
           if (order.orderType === OrderType.MARKET) {
-            const fillPrice = await this.pricingService.resolveMarketPrice(
+            const fillPrice = await this._pricingService.resolveMarketPrice(
               order.symbol,
               order.side,
               100
             );
 
-            await this.matchingEngine.executeOrder(order, fillPrice);
+            await this._matchingEngine.executeOrder(order, fillPrice);
             logger.info(
               { orderId: order.id, symbol: order.symbol, fillPrice },
               "Successfully executed pending Market AMO at market open"
@@ -121,7 +121,7 @@ export class AmoDispatchCron {
       return cached;
     }
 
-    const stock = await this.stockRepo.findById(stockId);
+    const stock = await this._stockRepo.findById(stockId);
     const isTradable = Boolean(stock?.isTradable);
     cache.set(stockId, isTradable);
     return isTradable;

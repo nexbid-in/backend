@@ -13,13 +13,13 @@ import { StockFeedVerificationService } from "../../services/admin/StockFeedVeri
 
 export class UpdateStockUseCase implements IUpdateStockUseCase {
   constructor(
-    private readonly stockRepo: IStockRepository,
-    private readonly feedVerificationService: StockFeedVerificationService,
-    private readonly symbolRegistry: IMarketSymbolRegistry
+    private readonly _stockRepo: IStockRepository,
+    private readonly _feedVerificationService: StockFeedVerificationService,
+    private readonly _symbolRegistry: IMarketSymbolRegistry
   ) {}
 
   async execute(dto: UpdateStockDTO): Promise<AdminStockItemDTO> {
-    const stock = await this.stockRepo.findById(dto.stockId);
+    const stock = await this._stockRepo.findById(dto.stockId);
     if (!stock) {
       throw new AppError(ErrorCodes.STOCK_NOT_FOUND);
     }
@@ -30,18 +30,18 @@ export class UpdateStockUseCase implements IUpdateStockUseCase {
         : undefined;
 
     if (newFeedSymbol && newFeedSymbol !== stock.feedSymbol) {
-      await this.feedVerificationService.assertUniqueFeedSymbol(
+      await this._feedVerificationService.assertUniqueFeedSymbol(
         newFeedSymbol,
         stock.id
       );
-      await this.feedVerificationService.assertValidFeedSymbol(
+      await this._feedVerificationService.assertValidFeedSymbol(
         stock.symbol,
         newFeedSymbol
       );
     }
 
     if (stock.feedSymbol) {
-      this.symbolRegistry.unregister(stock.symbol);
+      this._symbolRegistry.unregister(stock.symbol);
     }
 
     stock.updateMetadata({
@@ -56,13 +56,13 @@ export class UpdateStockUseCase implements IUpdateStockUseCase {
       stock.updateStatus(undefined, false);
     }
 
-    const updated = await this.stockRepo.update(stock);
+    const updated = await this._stockRepo.update(stock);
 
     if (updated.feedSymbol) {
-      this.symbolRegistry.register(updated.symbol, updated.feedSymbol);
+      this._symbolRegistry.register(updated.symbol, updated.feedSymbol);
     }
 
-    const orderCount = await this.stockRepo.countOrdersByStockId(updated.id);
+    const orderCount = await this._stockRepo.countOrdersByStockId(updated.id);
 
     return AdminStockDTOMapper.toItemDTO(updated, orderCount === 0);
   }
