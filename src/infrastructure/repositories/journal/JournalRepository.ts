@@ -11,28 +11,37 @@ import {
 } from "../../../domain/entities/journal/JournalTag";
 import {
   IJournalRepository,
+  JournalLinkedTradeSummary,
   JournalNoteView,
 } from "../../../domain/repositories/journal/IJournalRepository";
-import { OrderSide, ProductType } from "../../../domain/entities/trading/Order";
-import { Money } from "../../../domain/value-objects/Money";
+import {
+  OrderSide,
+  OrderType,
+  ProductType,
+} from "../../../domain/entities/trading/Order";
+
+const journalTradeSummarySelect = {
+  id: true,
+  orderId: true,
+  symbol: true,
+  side: true,
+  productType: true,
+  quantity: true,
+  price: true,
+  tradeValue: true,
+  executedAt: true,
+  order: {
+    select: {
+      orderType: true,
+    },
+  },
+} satisfies Prisma.TradeSelect;
 
 const journalNoteWithRelations = {
   trades: {
     include: {
       trade: {
-        select: {
-          id: true,
-          orderId: true,
-          symbol: true,
-          side: true,
-          productType: true,
-          quantity: true,
-          price: true,
-          tradeValue: true,
-          realizedPnL: true,
-          totalCharges: true,
-          executedAt: true,
-        },
+        select: journalTradeSummarySelect,
       },
     },
   },
@@ -49,6 +58,10 @@ const journalNoteWithRelations = {
     },
   },
 } satisfies Prisma.JournalNoteInclude;
+
+type RawJournalTradeSummary = Prisma.TradeGetPayload<{
+  select: typeof journalTradeSummarySelect;
+}>;
 
 type RawJournalNoteWithRelations = Prisma.JournalNoteGetPayload<{
   include: typeof journalNoteWithRelations;
@@ -201,6 +214,30 @@ export class JournalRepository implements IJournalRepository {
       });
 
       return rawNotes.map((r) => this.toNoteView(r));
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async findDayTrades(
+    userId: string,
+    from: Date,
+    to: Date
+  ): Promise<JournalLinkedTradeSummary[]> {
+    try {
+      const rawTrades = await prisma.trade.findMany({
+        where: {
+          userId,
+          executedAt: {
+            gte: from,
+            lte: to,
+          },
+        },
+        orderBy: { executedAt: "desc" },
+        select: journalTradeSummarySelect,
+      });
+
+      return rawTrades.map((trade) => this.toTradeSummary(trade));
     } catch (error) {
       handlePrismaError(error);
     }
@@ -384,6 +421,23 @@ export class JournalRepository implements IJournalRepository {
     }
   }
 
+  private toTradeSummary(
+    trade: RawJournalTradeSummary
+  ): JournalLinkedTradeSummary {
+    return {
+      id: trade.id,
+      orderId: trade.orderId,
+      symbol: trade.symbol,
+      side: trade.side as OrderSide,
+      orderType: trade.order.orderType as OrderType,
+      productType: trade.productType as ProductType,
+      quantity: trade.quantity,
+      price: Number(trade.price),
+      tradeValue: Number(trade.tradeValue),
+      executedAt: trade.executedAt,
+    };
+  }
+
   private toNoteView(raw: RawJournalNoteWithRelations): JournalNoteView {
     return {
       id: raw.id,
@@ -393,24 +447,7 @@ export class JournalRepository implements IJournalRepository {
       content: raw.content,
       mood: (raw.mood as JournalMood | null) ?? null,
       rating: raw.rating,
-      trades: raw.trades.map(({ trade }) => {
-        const realized = Money.of(trade.realizedPnL.toString());
-        const charges = Money.of(trade.totalCharges.toString());
-        return {
-          id: trade.id,
-          orderId: trade.orderId,
-          symbol: trade.symbol,
-          side: trade.side as OrderSide,
-          productType: trade.productType as ProductType,
-          quantity: trade.quantity,
-          price: Number(trade.price),
-          tradeValue: Number(trade.tradeValue),
-          realizedPnL: realized.toNumber(),
-          totalCharges: charges.toNumber(),
-          netPnL: realized.subtract(charges).toNumber(),
-          executedAt: trade.executedAt,
-        };
-      }),
+      trades: raw.trades.map(({ trade }) => this.toTradeSummary(trade)),
       tags: raw.tags.map(({ tag }) => ({
         id: tag.id,
         name: tag.name,

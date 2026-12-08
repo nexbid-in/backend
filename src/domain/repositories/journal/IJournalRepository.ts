@@ -1,19 +1,17 @@
 import { JournalMood, JournalNote } from "../../entities/journal/JournalNote";
 import { JournalTag, JournalTagCategory } from "../../entities/journal/JournalTag";
-import { OrderSide, ProductType } from "../../entities/trading/Order";
+import { OrderSide, OrderType, ProductType } from "../../entities/trading/Order";
 
 export interface JournalLinkedTradeSummary {
   id: string;
   orderId: string;
   symbol: string;
   side: OrderSide;
+  orderType: OrderType;
   productType: ProductType;
   quantity: number;
   price: number;
   tradeValue: number;
-  realizedPnL: number;
-  totalCharges: number;
-  netPnL: number;
   executedAt: Date;
 }
 
@@ -47,6 +45,11 @@ export interface IJournalRepository {
   findNoteByIdAndUserId(id: string, userId: string): Promise<JournalNote | null>;
   deleteNote(id: string, userId: string): Promise<boolean>;
   findNotesByDate(userId: string, date: string): Promise<JournalNoteView[]>;
+  findDayTrades(
+    userId: string,
+    from: Date,
+    to: Date
+  ): Promise<JournalLinkedTradeSummary[]>;
   findNoteCountsByDate(
     userId: string,
     fromDate: string,
