@@ -92,4 +92,14 @@ export const ApiRoutes = {
     BASE: "/dashboard",
     OVERVIEW: "/overview",
   },
+
+  JOURNAL: {
+    BASE: "/journal",
+    CALENDAR: "/calendar",
+    DAY: "/day/:date",
+    NOTES: "/notes",
+    NOTE_ITEM: "/notes/:id",
+    TAGS: "/tags",
+    TAG_ITEM: "/tags/:id",
+  },
 } as const;

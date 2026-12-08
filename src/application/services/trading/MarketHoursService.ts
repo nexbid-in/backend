@@ -58,6 +58,37 @@ export class MarketHoursService {
     return new Date(nowIst.getTime() - istOffsetMs);
   }
 
+  public static toIstDateKey(date: Date = new Date()): string {
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const istDate = new Date(date.getTime() + istOffsetMs);
+    return istDate.toISOString().split("T")[0];
+  }
+
+  public static getIstDayBounds(dateKey: string): { start: Date; end: Date } {
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const [year, month, day] = dateKey.split("-").map(Number);
+    const utcMidnight = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
+    const start = new Date(utcMidnight - istOffsetMs);
+    const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1);
+    return { start, end };
+  }
+
+  public static getDefaultIstMonthRange(referenceDate: Date = new Date()): {
+    fromDate: string;
+    toDate: string;
+  } {
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const istDate = new Date(referenceDate.getTime() + istOffsetMs);
+    const year = istDate.getUTCFullYear();
+    const month = istDate.getUTCMonth();
+    const firstDay = new Date(Date.UTC(year, month, 1));
+    const lastDay = new Date(Date.UTC(year, month + 1, 0));
+    return {
+      fromDate: firstDay.toISOString().split("T")[0],
+      toDate: lastDay.toISOString().split("T")[0],
+    };
+  }
+
   public static getMarketStatus(
     enforceMarketHours: boolean,
     date: Date = new Date()

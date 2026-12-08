@@ -42,6 +42,8 @@ model User {
   orders             Order[]
   positions          Position[]
   trades             Trade[]
+  journalNotes       JournalNote[]
+  journalTags        JournalTag[]
 }
 
 // =============================================================
@@ -320,8 +322,88 @@ model Trade {
 
   executedAt  DateTime    @default(now())
 
+  journalNoteLinks JournalNoteTrade[]
+
   @@index([userId, executedAt(sort: Desc)])
   @@index([userId, symbol, productType, executedAt(sort: Desc)])
   @@index([orderId])
+}
+
+// =============================================================
+// 11. TRADING JOURNAL (NOTES & TAGS)
+// =============================================================
+
+enum JournalMood {
+  DISCIPLINED
+  CONFIDENT
+  NEUTRAL
+  ANXIOUS
+  FOMO
+  GREEDY
+  REVENGE
+}
+
+enum JournalTagCategory {
+  STRATEGY
+  MISTAKE
+  GENERAL
+}
+
+model JournalNote {
+  id        String       @id @default(uuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tradeDate String       // IST trading day (YYYY-MM-DD) for calendar grouping
+  title     String
+  content   String
+  mood      JournalMood?
+  rating    Int?
+
+  trades    JournalNoteTrade[]
+  tags      JournalNoteTag[]
+
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([userId, tradeDate(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model JournalTag {
+  id        String             @id @default(uuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name      String
+  category  JournalTagCategory @default(GENERAL)
+  color     String             @default("#10B981")
+
+  notes     JournalNoteTag[]
+
+  createdAt DateTime           @default(now())
+
+  @@unique([userId, name])
+  @@index([userId, category])
+}
+
+model JournalNoteTrade {
+  noteId  String
+  note    JournalNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tradeId String
+  trade   Trade       @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tradeId])
+  @@index([tradeId])
+}
+
+model JournalNoteTag {
+  noteId String
+  note   JournalNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    JournalTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@index([tagId])
 }
 
