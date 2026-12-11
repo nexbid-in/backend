@@ -51,8 +51,20 @@ export class GetJournalCalendarUseCase implements IGetJournalCalendarUseCase {
       to: end,
     });
 
+    const executedCountsByDate = new Map<string, number>();
+    for (const trade of allTrades) {
+      if (trade.executedAt >= start && trade.executedAt <= end) {
+        const dayKey = MarketHoursService.toIstDateKey(trade.executedAt);
+        executedCountsByDate.set(
+          dayKey,
+          (executedCountsByDate.get(dayKey) ?? 0) + 1
+        );
+      }
+    }
+
     const dateKeys = new Set<string>([
       ...matching.dailyPnlMap.keys(),
+      ...executedCountsByDate.keys(),
       ...noteCountsByDate.keys(),
     ]);
 
@@ -64,7 +76,8 @@ export class GetJournalCalendarUseCase implements IGetJournalCalendarUseCase {
           date,
           grossPnL: pnlEntry ? pnlEntry.gross.toNumber() : 0,
           netPnL: pnlEntry ? pnlEntry.net.toNumber() : 0,
-          tradesCount: pnlEntry ? pnlEntry.count : 0,
+          tradesCount: executedCountsByDate.get(date) ?? 0,
+          closedTradesCount: pnlEntry ? pnlEntry.count : 0,
           notesCount: noteCountsByDate.get(date) ?? 0,
         };
       });

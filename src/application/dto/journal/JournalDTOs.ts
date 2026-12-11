@@ -41,6 +41,7 @@ export interface JournalCalendarDayDTO {
   grossPnL: number;
   netPnL: number;
   tradesCount: number;
+  closedTradesCount: number;
   notesCount: number;
 }
 
@@ -57,6 +58,7 @@ export interface JournalDayDetailResponseDTO {
     netPnL: number;
     totalCharges: number;
     tradesCount: number;
+    closedTradesCount: number;
     notesCount: number;
   };
   trades: JournalLinkedTradeSummary[];

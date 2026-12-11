@@ -2,7 +2,6 @@ import { IJournalRepository } from "../../../domain/repositories/journal/IJourna
 import { IPositionRepository } from "../../../domain/repositories/trading/IPositionRepository";
 import { ITradeRepository } from "../../../domain/repositories/trading/ITradeRepository";
 import { FifoLotMatcher } from "../../../domain/services/trading/FifoLotMatcher";
-import { Money } from "../../../domain/value-objects/Money";
 import { JournalDayDetailResponseDTO } from "../../dto/journal/JournalDTOs";
 import { IGetJournalDayDetailUseCase } from "../../interface/use-cases/journal/IGetJournalDayDetailUseCase";
 import { MarketHoursService } from "../../services/trading/MarketHoursService";
@@ -36,20 +35,18 @@ export class GetJournalDayDetailUseCase implements IGetJournalDayDetailUseCase {
     });
 
     const dayEntry = matching.dailyPnlMap.get(date);
-    let totalCharges = Money.zero();
-    for (const trade of allTradesUpToDay) {
-      if (trade.executedAt >= start && trade.executedAt <= end) {
-        totalCharges = totalCharges.add(trade.charges.total);
-      }
-    }
+    const realizedCharges = dayEntry
+      ? dayEntry.gross.subtract(dayEntry.net).toNumber()
+      : 0;
 
     return {
       date,
       summary: {
         grossPnL: dayEntry ? dayEntry.gross.toNumber() : 0,
         netPnL: dayEntry ? dayEntry.net.toNumber() : 0,
-        totalCharges: totalCharges.toNumber(),
+        totalCharges: realizedCharges,
         tradesCount: trades.length,
+        closedTradesCount: dayEntry ? dayEntry.count : 0,
         notesCount: dayNotes.length,
       },
       trades,
