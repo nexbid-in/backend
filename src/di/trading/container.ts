@@ -54,7 +54,8 @@ export const positionFillService = new PositionFillService(
 );
 export const orderWalletSettlementService = new OrderWalletSettlementService(
   walletRepository,
-  marginCalculatorService
+  marginCalculatorService,
+  tradeRepository
 );
 export const orderTradeExecutionService = new OrderTradeExecutionService(
   orderRepository,

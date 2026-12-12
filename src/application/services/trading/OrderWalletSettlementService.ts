@@ -7,11 +7,14 @@ import {
 import { Wallet } from "../../../domain/entities/Wallet";
 import { WalletTransaction } from "../../../domain/entities/WalletTransaction";
 import { IWalletRepository } from "../../../domain/repositories/wallet/IWalletRepository";
+import { ITradeRepository } from "../../../domain/repositories/trading/ITradeRepository";
 import { Money } from "../../../domain/value-objects/Money";
+import { TradeCharges } from "../../../domain/value-objects/trading/TradeCharges";
 import { MarginCalculatorService } from "./MarginCalculatorService";
 
 export interface ExecutedOrderSettlementContext {
   order: Order;
+  tradeId: string;
   fillPriceMoney: Money;
   tradeValueMoney: Money;
   incrementalPnLMoney: Money;
@@ -35,7 +38,8 @@ export class OrderWalletSettlementService {
 
   constructor(
     private readonly _walletRepo: IWalletRepository,
-    private readonly _marginCalculator: MarginCalculatorService
+    private readonly _marginCalculator: MarginCalculatorService,
+    private readonly _tradeRepo: ITradeRepository
   ) {
     this.settlementHandlers = {
       [ProductType.CNC]: (wallet, context) => this.settleCncOrder(wallet, context),
@@ -100,6 +104,7 @@ export class OrderWalletSettlementService {
   ): Promise<void> {
     const {
       order,
+      tradeId,
       fillPriceMoney,
       incrementalPnLMoney,
       chargesTotal,
@@ -114,9 +119,27 @@ export class OrderWalletSettlementService {
         closedQty,
         Money.of(prevAvgPrice)
       );
-      const netRealizedPnL = incrementalPnLMoney.subtract(chargesTotal);
+      const roundTripCharges = await this.computeClosedRoundTripCharges(
+        order,
+        tradeId,
+        chargesTotal,
+        closedQty
+      );
+      const netRealizedPnL = incrementalPnLMoney.subtract(roundTripCharges);
 
       wallet.settlePosition(marginReleased, netRealizedPnL);
+
+      const excessFlipQty = order.quantity - closedQty;
+      if (excessFlipQty > 0) {
+        const flipMargin = this._marginCalculator.calculateRequiredMarginMoney(
+          order.productType,
+          excessFlipQty,
+          fillPriceMoney
+        );
+        if (flipMargin.isPositive() && wallet.canDebit(flipMargin)) {
+          wallet.blockMargin(flipMargin);
+        }
+      }
 
       const tx = WalletTransaction.create({
         id: crypto.randomUUID(),
@@ -128,14 +151,98 @@ export class OrderWalletSettlementService {
         balanceAfter: wallet.balance,
         description: `${order.productType} Square-off ${closedQty} ${order.symbol} @ ₹${fillPriceMoney.toString()} (Net Realized P&L: ₹${
           netRealizedPnL.isGreaterThanOrEqual(Money.zero()) ? "+" : ""
-        }${netRealizedPnL.toString()}, Charges: ₹${chargesTotal.toString()})`,
+        }${netRealizedPnL.toString()}, Charges: ₹${roundTripCharges.toString()})`,
       });
       await this._walletRepo.saveWithTransaction(wallet, tx);
       return;
     }
 
     await this.reconcileOpeningBlockedMargin(wallet, order, fillPriceMoney);
-    await this.debitIntradayCharges(wallet, order, fillPriceMoney, chargesTotal);
+  }
+
+  private async computeClosedRoundTripCharges(
+    order: Order,
+    closingTradeId: string,
+    fallbackExitCharges: Money,
+    closedQty: number
+  ): Promise<Money> {
+    const misTrades = await this._tradeRepo.findByUserId(order.userId, {
+      symbol: order.symbol,
+      productType: ProductType.MIS,
+      orderBy: "asc",
+    });
+
+    interface ChargeLot {
+      remainingQty: number;
+      originalQty: number;
+      originalCharges: TradeCharges;
+      remainingCharges: TradeCharges;
+    }
+
+    const buyQueue: ChargeLot[] = [];
+    const sellQueue: ChargeLot[] = [];
+
+    for (const trade of misTrades) {
+      const isBuy = trade.side === OrderSide.BUY;
+      const counterQueue = isBuy ? sellQueue : buyQueue;
+      const openQueue = isBuy ? buyQueue : sellQueue;
+
+      let qtyRemaining = trade.quantity;
+      let remainingTradeCharges = trade.charges;
+      let matchedChargesForThisTrade = Money.zero();
+
+      while (qtyRemaining > 0 && counterQueue.length > 0) {
+        const counterLot = counterQueue[0];
+        const matchedQty = Math.min(counterLot.remainingQty, qtyRemaining);
+
+        const counterShare = counterLot.remainingCharges.allocateShare({
+          original: counterLot.originalCharges,
+          matchedQty,
+          remainingQty: counterLot.remainingQty,
+          originalQty: counterLot.originalQty,
+        });
+        counterLot.remainingCharges = counterShare.remaining;
+
+        const currentShare = remainingTradeCharges.allocateShare({
+          original: trade.charges,
+          matchedQty,
+          remainingQty: qtyRemaining,
+          originalQty: trade.quantity,
+        });
+        remainingTradeCharges = currentShare.remaining;
+
+        if (trade.id === closingTradeId) {
+          matchedChargesForThisTrade = matchedChargesForThisTrade
+            .add(counterShare.allocated.total)
+            .add(currentShare.allocated.total);
+        }
+
+        counterLot.remainingQty -= matchedQty;
+        qtyRemaining -= matchedQty;
+
+        if (counterLot.remainingQty === 0) {
+          counterQueue.shift();
+        }
+      }
+
+      if (trade.id === closingTradeId) {
+        return matchedChargesForThisTrade;
+      }
+
+      if (qtyRemaining > 0) {
+        openQueue.push({
+          remainingQty: qtyRemaining,
+          originalQty: trade.quantity,
+          originalCharges: trade.charges,
+          remainingCharges: remainingTradeCharges,
+        });
+      }
+    }
+
+    if (closedQty < order.quantity && order.quantity > 0) {
+      return fallbackExitCharges.multiply(closedQty).divide(order.quantity);
+    }
+    return fallbackExitCharges;
   }
 
   private async reconcileOpeningBlockedMargin(
@@ -161,29 +268,5 @@ export class OrderWalletSettlementService {
         await this._walletRepo.update(wallet);
       }
     }
-  }
-
-  private async debitIntradayCharges(
-    wallet: Wallet,
-    order: Order,
-    fillPriceMoney: Money,
-    chargesTotal: Money
-  ): Promise<void> {
-    if (!chargesTotal.isPositive() || !wallet.canDebit(chargesTotal)) {
-      return;
-    }
-
-    wallet.debitTradeCost(chargesTotal);
-    const feeTx = WalletTransaction.create({
-      id: crypto.randomUUID(),
-      walletId: wallet.id,
-      userId: wallet.userId,
-      referenceId: `${order.id}-CHG`,
-      type: order.side === OrderSide.BUY ? "BUY" : "SELL",
-      amount: chargesTotal.multiply(-1),
-      balanceAfter: wallet.balance,
-      description: `${order.productType} Trade Charges for ${order.quantity} ${order.symbol} @ ₹${fillPriceMoney.toString()} (Charges: ₹${chargesTotal.toString()})`,
-    });
-    await this._walletRepo.saveWithTransaction(wallet, feeTx);
   }
 }
