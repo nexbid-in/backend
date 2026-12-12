@@ -263,5 +263,30 @@ export const HttpErrorMap: Record<
     status: HttpStatus.UNAUTHORIZED,
     message: ErrorMessages.GOOGLE_AUTH_FAILED,
   },
+
+  [ErrorCodes.JOURNAL_NOTE_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.JOURNAL_NOTE_NOT_FOUND,
+  },
+
+  [ErrorCodes.JOURNAL_TAG_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.JOURNAL_TAG_NOT_FOUND,
+  },
+
+  [ErrorCodes.JOURNAL_TAG_ALREADY_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: ErrorMessages.JOURNAL_TAG_ALREADY_EXISTS,
+  },
+
+  [ErrorCodes.INVALID_JOURNAL_TRADE_LINK]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.INVALID_JOURNAL_TRADE_LINK,
+  },
+
+  [ErrorCodes.INVALID_JOURNAL_TAG_LINK]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.INVALID_JOURNAL_TAG_LINK,
+  },
 };
 

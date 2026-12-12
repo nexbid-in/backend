@@ -70,6 +70,7 @@ export class OrderTradeExecutionService {
 
     await this._walletSettlementService.settleExecutedOrder({
       order,
+      tradeId: trade.id,
       fillPriceMoney,
       tradeValueMoney,
       incrementalPnLMoney,

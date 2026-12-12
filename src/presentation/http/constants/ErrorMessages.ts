@@ -59,4 +59,10 @@ export const ErrorMessages = {
   MARKET_CLOSED: "Indian Stock Exchange (NSE/BSE) is currently closed. Regular trading hours are Mon-Fri 09:15 AM to 03:30 PM IST. You can place an After Market Order (AMO).",
   MIS_ORDER_CUTOFF_EXCEEDED: "New intraday (MIS) orders are blocked after 03:20 PM IST due to auto-square-off cutoffs.",
   AMO_NOT_ALLOWED_DURING_MARKET: "After Market Orders (AMO) cannot be placed during live market hours (09:15 AM - 03:30 PM IST).",
+
+  JOURNAL_NOTE_NOT_FOUND: "Journal note not found.",
+  JOURNAL_TAG_NOT_FOUND: "Journal tag not found.",
+  JOURNAL_TAG_ALREADY_EXISTS: "A journal tag with this name already exists.",
+  INVALID_JOURNAL_TRADE_LINK: "One or more selected trades do not exist or do not belong to your account.",
+  INVALID_JOURNAL_TAG_LINK: "One or more selected tags do not exist or do not belong to your account.",
 } as const;

@@ -54,4 +54,13 @@ export const SuccessMessages = {
   POSITION_SQUARED_OFF: "Position squared off successfully",
   MARKET_STATUS_RETRIEVED: "Market status retrieved successfully",
   DASHBOARD_OVERVIEW_RETRIEVED: "Dashboard overview retrieved successfully",
+
+  JOURNAL_CALENDAR_RETRIEVED: "Journal calendar retrieved successfully",
+  JOURNAL_DAY_RETRIEVED: "Journal day details retrieved successfully",
+  JOURNAL_NOTE_CREATED: "Journal note created successfully",
+  JOURNAL_NOTE_UPDATED: "Journal note updated successfully",
+  JOURNAL_NOTE_DELETED: "Journal note deleted successfully",
+  JOURNAL_TAGS_RETRIEVED: "Journal tags retrieved successfully",
+  JOURNAL_TAG_CREATED: "Journal tag created successfully",
+  JOURNAL_TAG_DELETED: "Journal tag deleted successfully",
 } as const;
