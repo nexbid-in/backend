@@ -1,8 +1,14 @@
+import {
+  NotificationSeverity,
+  NotificationType,
+} from "../../../domain/entities/notification/Notification";
 import { Stock } from "../../../domain/entities/Stock";
 import { IOrderRepository } from "../../../domain/repositories/trading/IOrderRepository";
 import { IPositionRepository } from "../../../domain/repositories/trading/IPositionRepository";
 import { IWatchlistRepository } from "../../../domain/repositories/watchlist/IWatchlistRepository";
 import { ILogger } from "../../interface/services/ILogger";
+import { INotificationService } from "../../interface/services/INotificationService";
+import { NotifyUserInput } from "../../interface/services/INotificationService";
 import { ISquareOffPositionUseCase } from "../../interface/use-cases/trading/ISquareOffPositionUseCase";
 import { OrderCancellationService } from "../trading/OrderCancellationService";
 
@@ -19,7 +25,8 @@ export class StockLifecycleCleanupService {
     private readonly _watchlistRepo: IWatchlistRepository,
     private readonly _orderCancellationService: OrderCancellationService,
     private readonly _squareOffUseCase: ISquareOffPositionUseCase,
-    private readonly _logger: ILogger
+    private readonly _logger: ILogger,
+    private readonly _notificationService?: INotificationService
   ) {}
 
   async handleStatusTransition(params: {
@@ -75,16 +82,35 @@ export class StockLifecycleCleanupService {
       : "Instrument deactivated by administrator.";
 
     let cancelledCount = 0;
+    const cancelNotifications: NotifyUserInput[] = [];
     for (const order of pendingOrders) {
       try {
         await this._orderCancellationService.cancelOrder(order, reason);
         cancelledCount++;
+        cancelNotifications.push({
+          userId: order.userId,
+          type: NotificationType.ORDER_CANCELLED,
+          severity: NotificationSeverity.WARNING,
+          title: `Order Cancelled: ${symbol}`,
+          message: `Your pending ${order.side} order for ${order.quantity} shares of ${symbol} was cancelled: ${reason}`,
+          metadata: {
+            orderId: order.id,
+            stockId,
+            symbol,
+            reason,
+          },
+          dedupKey: `stock_halt_cancel:${order.id}`,
+        });
       } catch (err) {
         this._logger.error(
           { err, orderId: order.id, symbol },
           "Failed to auto-cancel pending order after instrument trading halt"
         );
       }
+    }
+
+    if (cancelNotifications.length > 0) {
+      await this._notificationService?.notifyUsers(cancelNotifications);
     }
 
     this._logger.info(
@@ -104,6 +130,7 @@ export class StockLifecycleCleanupService {
     }
 
     let squaredOffCount = 0;
+    const squareOffNotifications: NotifyUserInput[] = [];
     for (const position of openMisPositions) {
       try {
         await this._squareOffUseCase.execute({
@@ -112,12 +139,29 @@ export class StockLifecycleCleanupService {
           forceImmediate: true,
         });
         squaredOffCount++;
+        squareOffNotifications.push({
+          userId: position.userId,
+          type: NotificationType.AUTO_SQUARE_OFF,
+          severity: NotificationSeverity.CRITICAL,
+          title: `Intraday Position Squared Off: ${symbol}`,
+          message: `Your open MIS position of ${position.quantity} shares in ${symbol} was squared off because trading was halted or deactivated by administration.`,
+          metadata: {
+            positionId: position.id,
+            stockId,
+            symbol,
+            quantity: position.quantity,
+          },
+        });
       } catch (err) {
         this._logger.error(
           { err, positionId: position.id, userId: position.userId, symbol },
           "Failed to auto-square-off open MIS position after instrument trading halt"
         );
       }
+    }
+
+    if (squareOffNotifications.length > 0) {
+      await this._notificationService?.notifyUsers(squareOffNotifications);
     }
 
     this._logger.info(

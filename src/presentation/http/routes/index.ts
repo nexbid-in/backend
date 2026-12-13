@@ -12,6 +12,7 @@ import orderRoutes from "./trading/order.routes";
 import portfolioRoutes from "./trading/portfolio.routes";
 import dashboardRoutes from "./dashboard/dashboard.routes";
 import journalRoutes from "./journal/journal.routes";
+import notificationRoutes from "./notification/notification.routes";
 
 /**
  * Root API router mounting modular sub-routers across auth, admin, trading, wallet, and market domains.
@@ -29,5 +30,6 @@ router.use(ApiRoutes.ORDERS.BASE, orderRoutes);
 router.use(ApiRoutes.PORTFOLIO.BASE, portfolioRoutes);
 router.use(ApiRoutes.DASHBOARD.BASE, dashboardRoutes);
 router.use(ApiRoutes.JOURNAL.BASE, journalRoutes);
+router.use(ApiRoutes.NOTIFICATIONS.BASE, notificationRoutes);
 
 export default router;

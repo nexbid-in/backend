@@ -5,7 +5,9 @@ import { IOrderRepository } from "../../../domain/repositories/trading/IOrderRep
 import { ITradeRepository } from "../../../domain/repositories/trading/ITradeRepository";
 import { TradeChargesCalculator } from "../../../domain/services/trading/TradeChargesCalculator";
 import { Money } from "../../../domain/value-objects/Money";
+import { NotificationSeverity, NotificationType } from "../../../domain/entities/notification/Notification";
 import { ILogger } from "../../interface/services/ILogger";
+import { INotificationService } from "../../interface/services/INotificationService";
 import { OrderWalletSettlementService } from "./OrderWalletSettlementService";
 import { PositionFillService } from "./PositionFillService";
 
@@ -19,7 +21,8 @@ export class OrderTradeExecutionService {
     private readonly _tradeRepo: ITradeRepository,
     private readonly _positionFillService: PositionFillService,
     private readonly _walletSettlementService: OrderWalletSettlementService,
-    private readonly _logger: ILogger
+    private readonly _logger: ILogger,
+    private readonly _notificationService?: INotificationService
   ) {}
 
   async executeOrder(order: Order, fillPrice: number): Promise<Order> {
@@ -78,6 +81,25 @@ export class OrderTradeExecutionService {
       isClosingPosition: fillOutcome.isClosingPosition,
       prevAvgPrice: fillOutcome.prevAvgPrice,
       closedQty: fillOutcome.closedQty,
+    });
+
+    await this._notificationService?.notifyUser({
+      userId: order.userId,
+      type: NotificationType.ORDER_EXECUTED,
+      severity: NotificationSeverity.SUCCESS,
+      title: `Order Executed: ${order.side} ${order.symbol}`,
+      message: `Your ${order.productType} ${order.orderType} ${order.side} order for ${order.quantity} shares of ${order.symbol} executed at ₹${fillPrice.toFixed(2)}.`,
+      metadata: {
+        orderId: order.id,
+        tradeId: trade.id,
+        symbol: order.symbol,
+        side: order.side,
+        orderType: order.orderType,
+        productType: order.productType,
+        quantity: order.quantity,
+        fillPrice,
+      },
+      dedupKey: `order_exec:${order.id}`,
     });
 
     return order;

@@ -8,6 +8,7 @@ import {
 } from "../../../../di/admin/container";
 import { requireRole } from "../../middlewares/roleMiddleware";
 import { authMiddleware } from "../../../../di/auth/container";
+import { notificationController } from "../../../../di/notification/container";
 import { ApiRoutes } from "../../constants/ApiRoutes";
 
 /**
@@ -139,6 +140,13 @@ router.patch(
   authMiddleware,
   requireRole(["ADMIN"]),
   adminFundsController.updateWalletStatus.bind(adminFundsController)
+);
+
+router.post(
+  ApiRoutes.ADMIN.BROADCAST_NOTIFICATION,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  notificationController.broadcastAnnouncement.bind(notificationController)
 );
 
 export default router;

@@ -33,6 +33,7 @@ import { EodOrderExpiryCron } from "../../infrastructure/cron/EodOrderExpiryCron
 import { OrderController } from "../../presentation/http/controllers/trading/OrderController";
 import { PortfolioController } from "../../presentation/http/controllers/trading/PortfolioController";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
+import { notificationService } from "../notification/container";
 
 /**
  * Composition root for the Trading domain.
@@ -62,7 +63,8 @@ export const orderTradeExecutionService = new OrderTradeExecutionService(
   tradeRepository,
   positionFillService,
   orderWalletSettlementService,
-  logger
+  logger,
+  notificationService
 );
 
 export const orderMatchingEngine = new OrderMatchingEngine(
@@ -98,7 +100,8 @@ export const orderRejectionService = new OrderRejectionService(
   idGenerator,
   {
     resolve: (code) => HttpErrorMap[code]?.message,
-  }
+  },
+  notificationService
 );
 
 export const placeOrderUseCase = new PlaceOrderUseCase(
@@ -145,7 +148,9 @@ export const squareOffPositionUseCase = new SquareOffPositionUseCase(
 
 export const autoSquareOffCron = new AutoSquareOffCron(
   positionRepository,
-  squareOffPositionUseCase
+  squareOffPositionUseCase,
+  "20 15 * * 1-5",
+  notificationService
 );
 
 export const amoDispatchCron = new AmoDispatchCron(
@@ -153,14 +158,19 @@ export const amoDispatchCron = new AmoDispatchCron(
   stockRepository,
   orderPricingService,
   orderMatchingEngine,
-  orderCancellationService
+  orderCancellationService,
+  "15 9 * * 1-5",
+  notificationService
 );
 
 export const eodOrderExpiryCron = new EodOrderExpiryCron(
   orderRepository,
   orderMatchingEngine,
   orderCancellationService,
-  env.ENFORCE_MARKET_HOURS
+  env.ENFORCE_MARKET_HOURS,
+  "31 15 * * 1-5",
+  "0 0 * * *",
+  notificationService
 );
 
 export const getMarketStatusUseCase = new GetMarketStatusUseCase(

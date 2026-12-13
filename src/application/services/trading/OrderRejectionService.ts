@@ -1,9 +1,11 @@
+import { NotificationSeverity, NotificationType } from "../../../domain/entities/notification/Notification";
 import { Order, OrderStatus, OrderType } from "../../../domain/entities/trading/Order";
 import { IOrderRepository } from "../../../domain/repositories/trading/IOrderRepository";
 import { AppError } from "../../../shared/errors/AppError";
 import { PlaceOrderRequestDTO } from "../../dto/trading/OrderDTOs";
 import { IErrorMessageResolver } from "../../interface/services/IErrorMessageResolver";
 import { IIdGenerator } from "../../interface/services/IIdGenerator";
+import { INotificationService } from "../../interface/services/INotificationService";
 import { OrderMarginService } from "./OrderMarginService";
 
 /**
@@ -15,7 +17,8 @@ export class OrderRejectionService {
     private readonly _orderRepo: IOrderRepository,
     private readonly _marginService: OrderMarginService,
     private readonly _idGenerator: IIdGenerator,
-    private readonly _errorMessageResolver: IErrorMessageResolver
+    private readonly _errorMessageResolver: IErrorMessageResolver,
+    private readonly _notificationService?: INotificationService
   ) {}
 
   async handlePlacementFailure(params: {
@@ -44,6 +47,12 @@ export class OrderRejectionService {
     if (existingOrder) {
       existingOrder.markRejected(rejectionReason);
       await this._orderRepo.update(existingOrder);
+      await this.notifyRejection(
+        existingOrder.userId,
+        existingOrder.id,
+        cleanSymbol,
+        rejectionReason
+      );
       return;
     }
 
@@ -65,6 +74,29 @@ export class OrderRejectionService {
     });
 
     await this._orderRepo.save(rejectedOrder);
+    await this.notifyRejection(
+      dto.userId,
+      rejectedOrder.id,
+      cleanSymbol,
+      rejectionReason
+    );
+  }
+
+  private async notifyRejection(
+    userId: string,
+    orderId: string,
+    symbol: string,
+    rejectionReason: string
+  ): Promise<void> {
+    await this._notificationService?.notifyUser({
+      userId,
+      type: NotificationType.ORDER_REJECTED,
+      severity: NotificationSeverity.WARNING,
+      title: `Order Rejected: ${symbol}`,
+      message: `Your order for ${symbol} was rejected: ${rejectionReason}`,
+      metadata: { orderId, symbol, rejectionReason },
+      dedupKey: `order_reject:${orderId}`,
+    });
   }
 
   private extractRejectionReason(err: unknown): string {

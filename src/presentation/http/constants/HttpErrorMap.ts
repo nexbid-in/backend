@@ -288,5 +288,10 @@ export const HttpErrorMap: Record<
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.INVALID_JOURNAL_TAG_LINK,
   },
+
+  [ErrorCodes.NOTIFICATION_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.NOTIFICATION_NOT_FOUND,
+  },
 };
 

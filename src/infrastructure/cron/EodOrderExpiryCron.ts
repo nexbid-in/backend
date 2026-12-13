@@ -1,7 +1,12 @@
 import cron from "node-cron";
+import { INotificationService } from "../../application/interface/services/INotificationService";
 import { IOrderMatchingEngine } from "../../application/interface/services/IOrderMatchingEngine";
 import { MarketHoursService } from "../../application/services/trading/MarketHoursService";
 import { OrderCancellationService } from "../../application/services/trading/OrderCancellationService";
+import {
+  NotificationSeverity,
+  NotificationType,
+} from "../../domain/entities/notification/Notification";
 import { IOrderRepository } from "../../domain/repositories/trading/IOrderRepository";
 import { logger } from "../logging/logger";
 
@@ -19,7 +24,8 @@ export class EodOrderExpiryCron {
     private readonly _cancellationService: OrderCancellationService,
     private readonly _enforceMarketHours: boolean,
     private readonly _eodSchedule: string = "31 15 * * 1-5",
-    private readonly _rolloverSchedule: string = "0 0 * * *"
+    private readonly _rolloverSchedule: string = "0 0 * * *",
+    private readonly _notificationService?: INotificationService
   ) {}
 
   public start(): void {
@@ -83,6 +89,21 @@ export class EodOrderExpiryCron {
             current,
             "Day order expired at market close"
           );
+
+          await this._notificationService?.notifyUser({
+            userId: current.userId,
+            type: NotificationType.EOD_ORDER_EXPIRED,
+            severity: NotificationSeverity.INFO,
+            title: `Order Expired: ${current.symbol}`,
+            message: `Your pending ${current.side} order for ${current.quantity} shares of ${current.symbol} expired at market close. Any blocked margin has been released.`,
+            metadata: {
+              orderId: current.id,
+              symbol: current.symbol,
+              side: current.side,
+              quantity: current.quantity,
+            },
+            dedupKey: `eod_expire:${current.id}`,
+          });
 
           logger.info(
             { orderId: current.id, symbol: current.symbol, userId: current.userId },
