@@ -5,6 +5,7 @@ import {
   adminStockController,
   adminFundsController,
   adminDashboardController,
+  adminSupportController,
 } from "../../../../di/admin/container";
 import { requireRole } from "../../middlewares/roleMiddleware";
 import { authMiddleware } from "../../../../di/auth/container";
@@ -154,6 +155,48 @@ router.post(
   authMiddleware,
   requireRole(["ADMIN"]),
   notificationController.broadcastAnnouncement.bind(notificationController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.TICKET_METRICS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminSupportController.getMetrics.bind(adminSupportController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.TICKET_UPLOAD_SIGNATURE,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminSupportController.getUploadSignature.bind(adminSupportController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.TICKETS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminSupportController.getTickets.bind(adminSupportController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.TICKET_DETAILS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminSupportController.getTicketDetail.bind(adminSupportController)
+);
+
+router.post(
+  ApiRoutes.ADMIN.TICKET_MESSAGES,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminSupportController.replyToTicket.bind(adminSupportController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.TICKET_STATUS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminSupportController.updateTicketStatus.bind(adminSupportController)
 );
 
 export default router;

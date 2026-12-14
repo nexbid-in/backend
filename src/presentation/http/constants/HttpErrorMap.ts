@@ -293,5 +293,40 @@ export const HttpErrorMap: Record<
     status: HttpStatus.NOT_FOUND,
     message: ErrorMessages.NOTIFICATION_NOT_FOUND,
   },
+
+  [ErrorCodes.TICKET_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.TICKET_NOT_FOUND,
+  },
+
+  [ErrorCodes.TICKET_ALREADY_CLOSED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.TICKET_ALREADY_CLOSED,
+  },
+
+  [ErrorCodes.TICKET_INVALID_STATUS_TRANSITION]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.TICKET_INVALID_STATUS_TRANSITION,
+  },
+
+  [ErrorCodes.TICKET_REOPEN_NOT_ALLOWED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.TICKET_REOPEN_NOT_ALLOWED,
+  },
+
+  [ErrorCodes.TICKET_RATE_LIMIT_EXCEEDED]: {
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    message: ErrorMessages.TICKET_RATE_LIMIT_EXCEEDED,
+  },
+
+  [ErrorCodes.INVALID_TICKET_REFERENCE_LINK]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.INVALID_TICKET_REFERENCE_LINK,
+  },
+
+  [ErrorCodes.INVALID_TICKET_ATTACHMENT_URL]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.INVALID_TICKET_ATTACHMENT_URL,
+  },
 };
 

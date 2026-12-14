@@ -46,6 +46,8 @@ model User {
   journalTags        JournalTag[]
   notifications      Notification[]
   notificationReads  NotificationRead[]
+  supportTickets     SupportTicket[]
+  ticketMessages     TicketMessage[]
 }
 
 // =============================================================
@@ -131,6 +133,8 @@ model PaymentOrder {
 
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+
+  supportTickets SupportTicket[]
 
   @@index([userId])
 }
@@ -253,6 +257,7 @@ model Order {
   updatedAt       DateTime     @updatedAt
 
   trades          Trade[]
+  supportTickets  SupportTicket[]
 
   @@index([userId, status])
   @@index([symbol, status])
@@ -427,6 +432,9 @@ enum NotificationType {
   INSTRUMENT_LISTED
   INSTRUMENT_STATUS_CHANGED
   SYSTEM_ANNOUNCEMENT
+  TICKET_CREATED
+  TICKET_REPLIED
+  TICKET_STATUS_CHANGED
 }
 
 enum NotificationSeverity {
@@ -470,6 +478,86 @@ model NotificationRead {
 
   @@unique([notificationId, userId])
   @@index([userId, notificationId])
+}
+
+// =============================================================
+// 13. SUPPORT TICKET SYSTEM
+// =============================================================
+
+enum TicketCategory {
+  PAYMENTS_AND_WALLET
+  ORDERS_AND_TRADING
+  PORTFOLIO_AND_CHARGES
+  ACCOUNT_AND_SECURITY
+  BUG_OR_GENERAL
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_USER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketSenderRole {
+  USER
+  ADMIN
+  SYSTEM
+}
+
+model SupportTicket {
+  id                    String           @id @default(uuid())
+  ticketNumber          String           @unique
+  userId                String
+  user                  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  category              TicketCategory
+  priority              TicketPriority   @default(MEDIUM)
+  status                TicketStatus     @default(OPEN)
+  subject               String
+
+  relatedOrderId        String?
+  relatedOrder          Order?           @relation(fields: [relatedOrderId], references: [id], onDelete: SetNull)
+  relatedPaymentOrderId String?
+  relatedPaymentOrder   PaymentOrder?    @relation(fields: [relatedPaymentOrderId], references: [id], onDelete: SetNull)
+
+  lastMessageAt         DateTime         @default(now())
+  lastMessageBy         TicketSenderRole @default(USER)
+  resolvedAt            DateTime?
+  closedAt              DateTime?
+
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  messages              TicketMessage[]
+
+  @@index([userId, status, lastMessageAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, priority, lastMessageAt(sort: Desc)])
+  @@index([category, status])
+}
+
+model TicketMessage {
+  id             String           @id @default(uuid())
+  ticketId       String
+  ticket         SupportTicket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId       String?
+  sender         User?            @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  senderRole     TicketSenderRole
+  body           String
+  attachmentUrls String[]         @default([])
+
+  createdAt      DateTime         @default(now())
+
+  @@index([ticketId, createdAt(sort: Asc)])
 }
 
 

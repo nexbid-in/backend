@@ -67,4 +67,12 @@ export const ErrorMessages = {
   INVALID_JOURNAL_TAG_LINK: "One or more selected tags do not exist or do not belong to your account.",
 
   NOTIFICATION_NOT_FOUND: "Notification not found.",
+
+  TICKET_NOT_FOUND: "Support ticket not found.",
+  TICKET_ALREADY_CLOSED: "This support ticket is already closed and cannot be modified.",
+  TICKET_INVALID_STATUS_TRANSITION: "Invalid support ticket status transition.",
+  TICKET_REOPEN_NOT_ALLOWED: "Only resolved support tickets can be reopened.",
+  TICKET_RATE_LIMIT_EXCEEDED: "You have reached the support ticket creation limit. Please try again later.",
+  INVALID_TICKET_REFERENCE_LINK: "The selected order or payment reference does not exist or does not belong to your account.",
+  INVALID_TICKET_ATTACHMENT_URL: "One or more attachment URLs are invalid or not permitted.",
 } as const;

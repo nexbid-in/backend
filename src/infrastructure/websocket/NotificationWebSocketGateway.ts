@@ -9,6 +9,7 @@ import { logger } from "../logging/logger";
 interface AuthenticatedSocket extends WebSocket {
   isAlive?: boolean;
   userId?: string;
+  role?: string;
 }
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
@@ -24,6 +25,7 @@ const HEARTBEAT_INTERVAL_MS = 30_000;
 export class NotificationWebSocketGateway implements INotificationChannel {
   private readonly wss: WebSocketServer;
   private readonly userSockets = new Map<string, Set<AuthenticatedSocket>>();
+  private readonly adminSockets = new Set<AuthenticatedSocket>();
   private readonly heartbeatTimer: NodeJS.Timeout;
 
   constructor(private readonly _tokenService: IAuthTokenService) {
@@ -48,6 +50,7 @@ export class NotificationWebSocketGateway implements INotificationChannel {
     }
 
     let userId: string;
+    let role: string;
     try {
       const decoded = this._tokenService.verifyAccessToken(token);
       if (!decoded.userId) {
@@ -55,13 +58,14 @@ export class NotificationWebSocketGateway implements INotificationChannel {
         return;
       }
       userId = decoded.userId;
+      role = decoded.role;
     } catch {
       this.rejectUpgrade(socket, 401, "Unauthorized");
       return;
     }
 
     this.wss.handleUpgrade(request, socket, head, (ws) => {
-      this.registerConnection(ws as AuthenticatedSocket, userId);
+      this.registerConnection(ws as AuthenticatedSocket, userId, role);
     });
   }
 
@@ -109,6 +113,33 @@ export class NotificationWebSocketGateway implements INotificationChannel {
     return Promise.resolve();
   }
 
+  public sendEventToUser(userId: string, type: string, data: unknown): void {
+    const sockets = this.userSockets.get(userId);
+    if (!sockets || sockets.size === 0) {
+      return;
+    }
+
+    const payload = JSON.stringify({ type, data });
+    for (const ws of sockets) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(payload);
+      }
+    }
+  }
+
+  public sendEventToAdmins(type: string, data: unknown): void {
+    if (this.adminSockets.size === 0) {
+      return;
+    }
+
+    const payload = JSON.stringify({ type, data });
+    for (const ws of this.adminSockets) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(payload);
+      }
+    }
+  }
+
   public close(): void {
     clearInterval(this.heartbeatTimer);
     this.wss.close();
@@ -118,9 +149,14 @@ export class NotificationWebSocketGateway implements INotificationChannel {
     logger.info("Notification WebSocket Gateway initialized on /ws/notifications");
   }
 
-  private registerConnection(ws: AuthenticatedSocket, userId: string): void {
+  private registerConnection(
+    ws: AuthenticatedSocket,
+    userId: string,
+    role: string
+  ): void {
     ws.isAlive = true;
     ws.userId = userId;
+    ws.role = role;
 
     let sockets = this.userSockets.get(userId);
     if (!sockets) {
@@ -128,6 +164,10 @@ export class NotificationWebSocketGateway implements INotificationChannel {
       this.userSockets.set(userId, sockets);
     }
     sockets.add(ws);
+
+    if (role === "ADMIN") {
+      this.adminSockets.add(ws);
+    }
 
     logger.debug(
       { userId, activeTabs: sockets.size },
@@ -184,6 +224,8 @@ export class NotificationWebSocketGateway implements INotificationChannel {
   }
 
   private unregisterConnection(ws: AuthenticatedSocket): void {
+    this.adminSockets.delete(ws);
+
     const userId = ws.userId;
     if (!userId) {
       return;
