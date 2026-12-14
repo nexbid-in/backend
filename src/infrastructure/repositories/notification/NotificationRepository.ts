@@ -118,15 +118,6 @@ export class NotificationRepository implements INotificationRepository {
     }
   }
 
-  async findById(id: string): Promise<Notification | null> {
-    try {
-      const raw = await prisma.notification.findUnique({ where: { id } });
-      return raw ? this.toDomain(raw) : null;
-    } catch (error) {
-      handlePrismaError(error);
-    }
-  }
-
   async findForUser(
     params: FindUserNotificationsParams
   ): Promise<NotificationListResult> {

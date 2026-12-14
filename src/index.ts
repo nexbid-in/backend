@@ -51,7 +51,14 @@ const startServer = async () => {
         );
 
         server.on("upgrade", (request, socket, head) => {
-            const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+            let pathname = "/";
+            try {
+                pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+            } catch {
+                socket.write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+                socket.destroy();
+                return;
+            }
 
             if (pathname === "/ws/market-feed") {
                 marketWebSocketGateway.handleUpgrade(request, socket, head);
@@ -90,6 +97,14 @@ process.on("uncaughtException", (error: Error) => {
 
 process.on("unhandledRejection", (reason: unknown) => {
     logger.error({ reason }, "Unhandled promise rejection in process event loop");
+});
+
+process.on("SIGINT", () => {
+    notificationWebSocketGateway.close();
+});
+
+process.on("SIGTERM", () => {
+    notificationWebSocketGateway.close();
 });
 
 void startServer();

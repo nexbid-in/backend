@@ -162,32 +162,37 @@ export class NotificationService implements INotificationService {
     userId: string,
     dto: NotificationResponseDTO
   ): Promise<void> {
-    const results = await Promise.allSettled(
-      this._channels.map((channel) => channel.sendToUser(userId, dto))
+    await this.dispatchChannels(
+      (channel) => channel.sendToUser(userId, dto),
+      { userId, notificationId: dto.id },
+      "Notification channel delivery failed for user"
     );
-
-    for (const result of results) {
-      if (result.status === "rejected") {
-        this._logger.warn(
-          { error: result.reason, userId, notificationId: dto.id },
-          "Notification channel delivery failed for user"
-        );
-      }
-    }
   }
 
   private async dispatchBroadcastChannels(
     dto: NotificationResponseDTO
   ): Promise<void> {
+    await this.dispatchChannels(
+      (channel) => channel.broadcastToAll(dto),
+      { notificationId: dto.id },
+      "Notification channel broadcast failed"
+    );
+  }
+
+  private async dispatchChannels(
+    send: (channel: INotificationChannel) => Promise<void>,
+    logContext: Record<string, unknown>,
+    failureMessage: string
+  ): Promise<void> {
     const results = await Promise.allSettled(
-      this._channels.map((channel) => channel.broadcastToAll(dto))
+      this._channels.map((channel) => send(channel))
     );
 
     for (const result of results) {
       if (result.status === "rejected") {
         this._logger.warn(
-          { error: result.reason, notificationId: dto.id },
-          "Notification channel broadcast failed"
+          { error: result.reason, ...logContext },
+          failureMessage
         );
       }
     }

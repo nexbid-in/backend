@@ -157,14 +157,4 @@ export class Notification {
   get createdAt(): Date {
     return this.props.createdAt;
   }
-
-  markAsRead(readAt: Date = new Date()): void {
-    if (this.props.isGlobal) {
-      throw new AppError(ErrorCodes.VALIDATION_FAILED);
-    }
-    if (!this.props.isRead) {
-      this.props.isRead = true;
-      this.props.readAt = readAt;
-    }
-  }
 }

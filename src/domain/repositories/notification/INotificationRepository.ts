@@ -58,7 +58,6 @@ export interface BroadcastHistoryResult {
 export interface INotificationRepository {
   save(notification: Notification): Promise<Notification>;
   saveMany(notifications: Notification[]): Promise<Notification[]>;
-  findById(id: string): Promise<Notification | null>;
   findForUser(params: FindUserNotificationsParams): Promise<NotificationListResult>;
   findBroadcastHistory(
     params: FindBroadcastHistoryParams
