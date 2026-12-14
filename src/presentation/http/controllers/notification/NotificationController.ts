@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { IBroadcastAnnouncementUseCase } from "../../../../application/interface/use-cases/notification/IBroadcastAnnouncementUseCase";
+import { IGetBroadcastHistoryUseCase } from "../../../../application/interface/use-cases/notification/IGetBroadcastHistoryUseCase";
 import { IGetNotificationsUseCase } from "../../../../application/interface/use-cases/notification/IGetNotificationsUseCase";
 import { IGetUnreadCountUseCase } from "../../../../application/interface/use-cases/notification/IGetUnreadCountUseCase";
 import { IMarkAllNotificationsReadUseCase } from "../../../../application/interface/use-cases/notification/IMarkAllNotificationsReadUseCase";
@@ -11,6 +12,7 @@ import { SuccessMessages } from "../../constants/SuccessMessages";
 import { ApiResponse } from "../../utils/ApiResponse";
 import {
   broadcastAnnouncementSchema,
+  getBroadcastHistoryQuerySchema,
   getNotificationsQuerySchema,
   notificationParamsSchema,
 } from "../../validators/NotificationValidator";
@@ -25,7 +27,8 @@ export class NotificationController {
     private readonly _getUnreadCountUseCase: IGetUnreadCountUseCase,
     private readonly _markNotificationReadUseCase: IMarkNotificationReadUseCase,
     private readonly _markAllNotificationsReadUseCase: IMarkAllNotificationsReadUseCase,
-    private readonly _broadcastAnnouncementUseCase: IBroadcastAnnouncementUseCase
+    private readonly _broadcastAnnouncementUseCase: IBroadcastAnnouncementUseCase,
+    private readonly _getBroadcastHistoryUseCase: IGetBroadcastHistoryUseCase
   ) {}
 
   private requireUserId(req: Request): string {
@@ -131,6 +134,26 @@ export class NotificationController {
         res,
         HttpStatus.CREATED,
         SuccessMessages.NOTIFICATION_BROADCAST_SENT,
+        result
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getBroadcastHistory(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const query = getBroadcastHistoryQuerySchema.parse(req.query);
+      const result = await this._getBroadcastHistoryUseCase.execute(query);
+
+      ApiResponse.success(
+        res,
+        HttpStatus.OK,
+        SuccessMessages.NOTIFICATION_BROADCAST_HISTORY_RETRIEVED,
         result
       );
     } catch (error) {

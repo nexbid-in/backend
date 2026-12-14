@@ -142,6 +142,13 @@ router.patch(
   adminFundsController.updateWalletStatus.bind(adminFundsController)
 );
 
+router.get(
+  ApiRoutes.ADMIN.BROADCAST_NOTIFICATION,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  notificationController.getBroadcastHistory.bind(notificationController)
+);
+
 router.post(
   ApiRoutes.ADMIN.BROADCAST_NOTIFICATION,
   authMiddleware,

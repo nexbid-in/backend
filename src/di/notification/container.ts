@@ -1,5 +1,6 @@
 import { NotificationService } from "../../application/services/notification/NotificationService";
 import { BroadcastAnnouncementUseCase } from "../../application/use-cases/notification/BroadcastAnnouncementUseCase";
+import { GetBroadcastHistoryUseCase } from "../../application/use-cases/notification/GetBroadcastHistoryUseCase";
 import { GetNotificationsUseCase } from "../../application/use-cases/notification/GetNotificationsUseCase";
 import { GetUnreadCountUseCase } from "../../application/use-cases/notification/GetUnreadCountUseCase";
 import { MarkAllNotificationsReadUseCase } from "../../application/use-cases/notification/MarkAllNotificationsReadUseCase";
@@ -53,11 +54,15 @@ const markAllNotificationsReadUseCase = new MarkAllNotificationsReadUseCase(
 const broadcastAnnouncementUseCase = new BroadcastAnnouncementUseCase(
   notificationService
 );
+const getBroadcastHistoryUseCase = new GetBroadcastHistoryUseCase(
+  notificationRepository
+);
 
 export const notificationController = new NotificationController(
   getNotificationsUseCase,
   getUnreadCountUseCase,
   markNotificationReadUseCase,
   markAllNotificationsReadUseCase,
-  broadcastAnnouncementUseCase
+  broadcastAnnouncementUseCase,
+  getBroadcastHistoryUseCase
 );

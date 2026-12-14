@@ -28,3 +28,14 @@ export const broadcastAnnouncementSchema = z.object({
   severity: z.nativeEnum(NotificationSeverity).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
+
+export const getBroadcastHistoryQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+  severity: z.nativeEnum(NotificationSeverity).optional(),
+  search: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
+});

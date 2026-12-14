@@ -8,6 +8,8 @@ import {
   NotificationType,
 } from "../../../domain/entities/notification/Notification";
 import {
+  BroadcastHistoryResult,
+  FindBroadcastHistoryParams,
   FindUserNotificationsParams,
   INotificationRepository,
   NotificationListResult,
@@ -164,6 +166,50 @@ export class NotificationRepository implements INotificationRepository {
         items: rows.map((row) => this.toView(row)),
         total,
         unreadCount,
+        page,
+        limit,
+        totalPages: total === 0 ? 0 : Math.ceil(total / limit),
+      };
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async findBroadcastHistory(
+    params: FindBroadcastHistoryParams
+  ): Promise<BroadcastHistoryResult> {
+    const { page, limit, severity, search } = params;
+    const skip = (page - 1) * limit;
+    const trimmedSearch = search?.trim();
+
+    const where: Prisma.NotificationWhereInput = {
+      isGlobal: true,
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
+      ...(severity ? { severity } : {}),
+      ...(trimmedSearch
+        ? {
+            OR: [
+              { title: { contains: trimmedSearch, mode: "insensitive" } },
+              { message: { contains: trimmedSearch, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    };
+
+    try {
+      const [rows, total] = await Promise.all([
+        prisma.notification.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: limit,
+        }),
+        prisma.notification.count({ where }),
+      ]);
+
+      return {
+        items: rows.map((row) => this.toDomain(row)),
+        total,
         page,
         limit,
         totalPages: total === 0 ? 0 : Math.ceil(total / limit),

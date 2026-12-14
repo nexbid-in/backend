@@ -48,3 +48,20 @@ export interface BroadcastAnnouncementRequestDTO {
   severity?: NotificationSeverity;
   metadata?: NotificationMetadata;
 }
+
+export interface GetBroadcastHistoryQueryDTO {
+  page: number;
+  limit: number;
+  severity?: NotificationSeverity;
+  search?: string;
+}
+
+export interface GetBroadcastHistoryResponseDTO {
+  broadcasts: NotificationResponseDTO[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}

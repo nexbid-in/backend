@@ -69,4 +69,5 @@ export const SuccessMessages = {
   NOTIFICATION_MARKED_READ: "Notification marked as read",
   ALL_NOTIFICATIONS_MARKED_READ: "All notifications marked as read",
   NOTIFICATION_BROADCAST_SENT: "System announcement broadcast successfully",
+  NOTIFICATION_BROADCAST_HISTORY_RETRIEVED: "Broadcast history retrieved successfully",
 } as const;

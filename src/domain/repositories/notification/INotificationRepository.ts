@@ -40,11 +40,29 @@ export interface NotificationListResult {
   totalPages: number;
 }
 
+export interface FindBroadcastHistoryParams {
+  page: number;
+  limit: number;
+  severity?: NotificationSeverity;
+  search?: string;
+}
+
+export interface BroadcastHistoryResult {
+  items: Notification[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export interface INotificationRepository {
   save(notification: Notification): Promise<Notification>;
   saveMany(notifications: Notification[]): Promise<Notification[]>;
   findById(id: string): Promise<Notification | null>;
   findForUser(params: FindUserNotificationsParams): Promise<NotificationListResult>;
+  findBroadcastHistory(
+    params: FindBroadcastHistoryParams
+  ): Promise<BroadcastHistoryResult>;
   countUnreadForUser(userId: string, userCreatedAt: Date): Promise<number>;
   markAsRead(
     notificationId: string,
