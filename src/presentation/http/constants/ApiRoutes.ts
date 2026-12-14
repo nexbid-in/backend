@@ -42,6 +42,7 @@ export const ApiRoutes = {
     RECONCILE_PAYMENT: "/funds/payments/:paymentOrderId/reconcile",
     FUNDS_WALLETS: "/funds/wallets",
     UPDATE_WALLET_STATUS: "/funds/wallets/:userId/status",
+    BROADCAST_NOTIFICATION: "/notifications/broadcast",
   },
 
   WALLET: {
@@ -101,5 +102,13 @@ export const ApiRoutes = {
     NOTE_ITEM: "/notes/:id",
     TAGS: "/tags",
     TAG_ITEM: "/tags/:id",
+  },
+
+  NOTIFICATIONS: {
+    BASE: "/notifications",
+    ROOT: "/",
+    UNREAD_COUNT: "/unread-count",
+    MARK_READ: "/:id/read",
+    MARK_ALL_READ: "/read-all",
   },
 } as const;

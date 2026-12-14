@@ -1,4 +1,5 @@
-import { Server as HttpServer } from "http";
+import { IncomingMessage } from "http";
+import { Duplex } from "stream";
 import { WebSocketServer, WebSocket, RawData } from "ws";
 import { InstrumentStatusEvent } from "../../application/interface/services/IInstrumentStatusBroadcaster";
 import {
@@ -42,15 +43,24 @@ export class MarketWebSocketGateway {
   private readonly brokerUnsubscribeTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(
-    _server: HttpServer,
     private readonly _marketStream: IMarketStreamService,
     private readonly _quoteReader: IMarketQuoteReader,
     private readonly _symbolRegistry: IMarketSymbolRegistry,
     private readonly _statusBroadcaster?: InstrumentStatusBroadcaster,
     private readonly _symbolAliases: SymbolAliasLookup = buildSymbolAliasLookup()
   ) {
-    this.wss = new WebSocketServer({ server: _server, path: "/ws/market-feed" });
+    this.wss = new WebSocketServer({ noServer: true });
     this.initialize();
+  }
+
+  public handleUpgrade(
+    request: IncomingMessage,
+    socket: Duplex,
+    head: Buffer
+  ): void {
+    this.wss.handleUpgrade(request, socket, head, (ws) => {
+      this.wss.emit("connection", ws, request);
+    });
   }
 
   private initialize(): void {

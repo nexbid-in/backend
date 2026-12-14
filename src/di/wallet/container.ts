@@ -19,6 +19,7 @@ import { WalletController } from "../../presentation/http/controllers/wallet/Wal
 import { WalletTopupSettlementService } from "../../application/services/wallet/WalletTopupSettlementService";
 import { SignupBonusService } from "../../application/services/wallet/SignupBonusService";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
+import { notificationService } from "../notification/container";
 
 /**
  * Composition root for the Wallet and Payment domain.
@@ -71,7 +72,8 @@ const verifyTopupPaymentUseCase = new VerifyTopupPaymentUseCase(
   walletRepository,
   paymentOrderRepository,
   paymentGatewayService,
-  walletTopupSettlementService
+  walletTopupSettlementService,
+  notificationService
 );
 
 const failTopupPaymentUseCase = new FailTopupPaymentUseCase(
@@ -89,7 +91,8 @@ const reconcilePendingOrdersUseCase = new ReconcilePendingOrdersUseCase(
   walletRepository,
   paymentGatewayService,
   walletTopupSettlementService,
-  logger
+  logger,
+  notificationService
 );
 
 export const paymentReconciliationCron = new PaymentReconciliationCron(

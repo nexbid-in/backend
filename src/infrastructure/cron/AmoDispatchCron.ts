@@ -1,7 +1,12 @@
 import cron from "node-cron";
+import { INotificationService } from "../../application/interface/services/INotificationService";
 import { IOrderMatchingEngine } from "../../application/interface/services/IOrderMatchingEngine";
 import { OrderCancellationService } from "../../application/services/trading/OrderCancellationService";
 import { OrderPricingService } from "../../application/services/trading/OrderPricingService";
+import {
+  NotificationSeverity,
+  NotificationType,
+} from "../../domain/entities/notification/Notification";
 import { OrderType } from "../../domain/entities/trading/Order";
 import { IStockRepository } from "../../domain/repositories/stock/IStockRepository";
 import { IOrderRepository } from "../../domain/repositories/trading/IOrderRepository";
@@ -21,7 +26,8 @@ export class AmoDispatchCron {
     private readonly _pricingService: OrderPricingService,
     private readonly _matchingEngine: IOrderMatchingEngine,
     private readonly _cancellationService: OrderCancellationService,
-    private readonly _cronSchedule: string = "15 9 * * 1-5"
+    private readonly _cronSchedule: string = "15 9 * * 1-5",
+    private readonly _notificationService?: INotificationService
   ) {}
 
   public start(): void {
@@ -73,6 +79,20 @@ export class AmoDispatchCron {
               order,
               "Instrument is not eligible for trading at market open."
             );
+            await this._notificationService?.notifyUser({
+              userId: order.userId,
+              type: NotificationType.ORDER_CANCELLED,
+              severity: NotificationSeverity.WARNING,
+              title: `AMO Cancelled: ${order.symbol}`,
+              message: `Your After Market Order (${order.side} ${order.quantity} ${order.symbol}) was cancelled at market open because the instrument is no longer tradable.`,
+              metadata: {
+                orderId: order.id,
+                symbol: order.symbol,
+                side: order.side,
+                quantity: order.quantity,
+              },
+              dedupKey: `amo_cancel:${order.id}`,
+            });
             logger.warn(
               { orderId: order.id, symbol: order.symbol },
               "Cancelled queued AMO because instrument is no longer tradable"
@@ -93,6 +113,21 @@ export class AmoDispatchCron {
               "Successfully executed pending Market AMO at market open"
             );
           } else {
+            await this._notificationService?.notifyUser({
+              userId: order.userId,
+              type: NotificationType.AMO_DISPATCHED,
+              severity: NotificationSeverity.INFO,
+              title: `AMO Active: ${order.symbol}`,
+              message: `Your After Market ${order.orderType} order (${order.side} ${order.quantity} ${order.symbol}) is now active in the live order book.`,
+              metadata: {
+                orderId: order.id,
+                symbol: order.symbol,
+                side: order.side,
+                quantity: order.quantity,
+                limitPrice: order.price,
+              },
+              dedupKey: `amo_dispatched:${order.id}`,
+            });
             logger.info(
               { orderId: order.id, symbol: order.symbol, limitPrice: order.price },
               "Limit AMO is active and awaiting tick match in order book"

@@ -1,7 +1,12 @@
+import {
+  NotificationSeverity,
+  NotificationType,
+} from "../../../domain/entities/notification/Notification";
 import { PaymentOrder } from "../../../domain/entities/PaymentOrder";
 import { IPaymentOrderRepository } from "../../../domain/repositories/payment/IPaymentOrderRepository";
 import { IWalletRepository } from "../../../domain/repositories/wallet/IWalletRepository";
 import { ILogger } from "../../interface/services/ILogger";
+import { INotificationService } from "../../interface/services/INotificationService";
 import { IPaymentGatewayService } from "../../interface/services/IPaymentGatewayService";
 import {
   IReconcilePendingOrdersUseCase,
@@ -21,7 +26,8 @@ export class ReconcilePendingOrdersUseCase
     private readonly _walletRepo: IWalletRepository,
     private readonly _paymentGateway: IPaymentGatewayService,
     private readonly _settlementService: WalletTopupSettlementService,
-    private readonly _logger: ILogger
+    private readonly _logger: ILogger,
+    private readonly _notificationService?: INotificationService
   ) {}
 
   async execute(olderThanMinutes = 15): Promise<ReconcilePendingOrdersResult> {
@@ -69,6 +75,21 @@ export class ReconcilePendingOrdersUseCase
             },
           });
 
+          await this._notificationService?.notifyUser({
+            userId: order.userId,
+            type: NotificationType.PAYMENT_SUCCESS,
+            severity: NotificationSeverity.SUCCESS,
+            title: "Wallet Top-Up Reconciled",
+            message: `Your pending payment (₹${order.realAmount}) was confirmed and ₹${order.virtualAmount.toLocaleString("en-IN")} has been credited to your wallet.`,
+            metadata: {
+              orderId: order.orderId,
+              paymentId: capturedPayment.id,
+              realAmount: order.realAmount,
+              virtualAmount: order.virtualAmount,
+            },
+            dedupKey: `pay_success:${order.orderId}`,
+          });
+
           this._logger.info(
             { orderId: order.orderId, paymentId: capturedPayment.id },
             "Reconciled pending order to SUCCESS"
@@ -83,6 +104,20 @@ export class ReconcilePendingOrdersUseCase
         : "Abandoned pending payment expired";
       order.markAsFailed(lastFailedPayment?.id, remark);
       await this._paymentOrderRepo.save(order);
+
+      await this._notificationService?.notifyUser({
+        userId: order.userId,
+        type: NotificationType.PAYMENT_FAILED,
+        severity: NotificationSeverity.WARNING,
+        title: "Wallet Top-Up Expired / Failed",
+        message: `Your pending wallet top-up order ${order.orderId} (₹${order.realAmount}) was marked failed: ${remark}.`,
+        metadata: {
+          orderId: order.orderId,
+          paymentId: lastFailedPayment?.id ?? null,
+          reason: remark,
+        },
+        dedupKey: `pay_fail:${order.orderId}`,
+      });
 
       this._logger.info(
         { orderId: order.orderId, paymentId: lastFailedPayment?.id },

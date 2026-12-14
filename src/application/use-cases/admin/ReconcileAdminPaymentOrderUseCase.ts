@@ -1,3 +1,7 @@
+import {
+  NotificationSeverity,
+  NotificationType,
+} from "../../../domain/entities/notification/Notification";
 import { PaymentStatus } from "../../../domain/entities/PaymentOrder";
 import { IPaymentOrderRepository } from "../../../domain/repositories/payment/IPaymentOrderRepository";
 import { IWalletRepository } from "../../../domain/repositories/wallet/IWalletRepository";
@@ -8,6 +12,7 @@ import {
   ReconcileAdminPaymentOrderResponseDTO,
 } from "../../dto/admin/AdminFundsDTOs";
 import { ILogger } from "../../interface/services/ILogger";
+import { INotificationService } from "../../interface/services/INotificationService";
 import { IPaymentGatewayService } from "../../interface/services/IPaymentGatewayService";
 import { IReconcileAdminPaymentOrderUseCase } from "../../interface/use-cases/admin/IReconcileAdminPaymentOrderUseCase";
 import { WalletTopupSettlementService } from "../../services/wallet/WalletTopupSettlementService";
@@ -32,7 +37,8 @@ export class ReconcileAdminPaymentOrderUseCase
     private readonly _walletRepo: IWalletRepository,
     private readonly _paymentGateway: IPaymentGatewayService,
     private readonly _settlementService: WalletTopupSettlementService,
-    private readonly _logger: ILogger
+    private readonly _logger: ILogger,
+    private readonly _notificationService?: INotificationService
   ) {}
 
   async execute(
@@ -80,6 +86,21 @@ export class ReconcileAdminPaymentOrderUseCase
         },
       });
 
+      await this._notificationService?.notifyUser({
+        userId: paymentOrder.userId,
+        type: NotificationType.PAYMENT_SUCCESS,
+        severity: NotificationSeverity.SUCCESS,
+        title: "Wallet Top-Up Reconciled",
+        message: `Your payment (₹${paymentOrder.realAmount}) was verified and ₹${paymentOrder.virtualAmount.toLocaleString("en-IN")} has been credited to your wallet.`,
+        metadata: {
+          orderId: paymentOrder.orderId,
+          paymentId: capturedPayment.id,
+          realAmount: paymentOrder.realAmount,
+          virtualAmount: paymentOrder.virtualAmount,
+        },
+        dedupKey: `pay_success:${paymentOrder.orderId}`,
+      });
+
       this._logger.info(
         { orderId: paymentOrder.orderId, paymentId: capturedPayment.id },
         "Admin manually reconciled pending payment order to SUCCESS"
@@ -103,6 +124,19 @@ export class ReconcileAdminPaymentOrderUseCase
         "Gateway reported payment failure"
       );
       await this._paymentOrderRepo.save(paymentOrder);
+
+      await this._notificationService?.notifyUser({
+        userId: paymentOrder.userId,
+        type: NotificationType.PAYMENT_FAILED,
+        severity: NotificationSeverity.WARNING,
+        title: "Wallet Top-Up Failed",
+        message: `Your payment order ${paymentOrder.orderId} (₹${paymentOrder.realAmount}) was marked failed after gateway verification.`,
+        metadata: {
+          orderId: paymentOrder.orderId,
+          paymentId: failedPayment.id,
+        },
+        dedupKey: `pay_fail:${paymentOrder.orderId}`,
+      });
 
       this._logger.info(
         { orderId: paymentOrder.orderId, paymentId: failedPayment.id },

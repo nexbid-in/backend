@@ -7,9 +7,14 @@ import { IWalletRepository } from "../../../domain/repositories/wallet/IWalletRe
 import { IPaymentOrderRepository } from "../../../domain/repositories/payment/IPaymentOrderRepository";
 import { IPaymentGatewayService } from "../../interface/services/IPaymentGatewayService";
 import { WalletTopupSettlementService } from "../../services/wallet/WalletTopupSettlementService";
+import {
+  NotificationSeverity,
+  NotificationType,
+} from "../../../domain/entities/notification/Notification";
 import { PaymentStatus } from "../../../domain/entities/PaymentOrder";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
+import { INotificationService } from "../../interface/services/INotificationService";
 
 /**
  * Verifies gateway payment signatures and credits virtual funds to the user's wallet.
@@ -27,7 +32,8 @@ export class VerifyTopupPaymentUseCase implements IVerifyTopupPaymentUseCase {
     private readonly _walletRepo: IWalletRepository,
     private readonly _paymentOrderRepo: IPaymentOrderRepository,
     private readonly _paymentGateway: IPaymentGatewayService,
-    private readonly _settlementService: WalletTopupSettlementService
+    private readonly _settlementService: WalletTopupSettlementService,
+    private readonly _notificationService?: INotificationService
   ) {}
 
   async execute(data: VerifyTopupPaymentRequestDTO): Promise<VerifyTopupPaymentResponseDTO> {
@@ -62,6 +68,19 @@ export class VerifyTopupPaymentUseCase implements IVerifyTopupPaymentUseCase {
     if (!isValid) {
       paymentOrder.markAsFailed();
       await this._paymentOrderRepo.save(paymentOrder);
+      await this._notificationService?.notifyUser({
+        userId: data.userId,
+        type: NotificationType.PAYMENT_FAILED,
+        severity: NotificationSeverity.WARNING,
+        title: "Wallet Top-Up Failed",
+        message: `Payment verification failed for order ${data.orderId} (₹${paymentOrder.realAmount}).`,
+        metadata: {
+          orderId: data.orderId,
+          paymentId: data.paymentId,
+          realAmount: paymentOrder.realAmount,
+        },
+        dedupKey: `pay_fail:${data.orderId}`,
+      });
       throw new AppError(ErrorCodes.PAYMENT_VERIFICATION_FAILED);
     }
 
@@ -73,6 +92,21 @@ export class VerifyTopupPaymentUseCase implements IVerifyTopupPaymentUseCase {
         orderId: data.orderId,
         paymentId: data.paymentId,
       },
+    });
+
+    await this._notificationService?.notifyUser({
+      userId: data.userId,
+      type: NotificationType.PAYMENT_SUCCESS,
+      severity: NotificationSeverity.SUCCESS,
+      title: "Wallet Credited",
+      message: `₹${paymentOrder.virtualAmount.toLocaleString("en-IN")} virtual funds credited to your wallet (Paid ₹${paymentOrder.realAmount}).`,
+      metadata: {
+        orderId: data.orderId,
+        paymentId: data.paymentId,
+        realAmount: paymentOrder.realAmount,
+        virtualAmount: paymentOrder.virtualAmount,
+      },
+      dedupKey: `pay_success:${data.orderId}`,
     });
 
     return {

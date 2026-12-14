@@ -18,6 +18,7 @@ import {
     eodOrderExpiryCron,
     stockRepository,
 } from "./di/trading/container";
+import { notificationWebSocketGateway } from "./di/notification/container";
 import { MarketWebSocketGateway } from "./infrastructure/websocket/MarketWebSocketGateway";
 
 /**
@@ -42,13 +43,36 @@ const startServer = async () => {
         const initialStocks = await stockRepository.findAll();
         marketSymbolRegistry.init(initialStocks);
 
-        new MarketWebSocketGateway(
-            server,
+        const marketWebSocketGateway = new MarketWebSocketGateway(
             marketDataService,
             marketDataService,
             marketSymbolRegistry,
             instrumentStatusBroadcaster
         );
+
+        server.on("upgrade", (request, socket, head) => {
+            let pathname = "/";
+            try {
+                pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+            } catch {
+                socket.write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+                socket.destroy();
+                return;
+            }
+
+            if (pathname === "/ws/market-feed") {
+                marketWebSocketGateway.handleUpgrade(request, socket, head);
+                return;
+            }
+
+            if (pathname === "/ws/notifications") {
+                notificationWebSocketGateway.handleUpgrade(request, socket, head);
+                return;
+            }
+
+            socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+            socket.destroy();
+        });
         await eodOrderExpiryCron.expireStaleDayOrders();
         await orderMatchingEngine.start();
 
@@ -73,6 +97,14 @@ process.on("uncaughtException", (error: Error) => {
 
 process.on("unhandledRejection", (reason: unknown) => {
     logger.error({ reason }, "Unhandled promise rejection in process event loop");
+});
+
+process.on("SIGINT", () => {
+    notificationWebSocketGateway.close();
+});
+
+process.on("SIGTERM", () => {
+    notificationWebSocketGateway.close();
 });
 
 void startServer();

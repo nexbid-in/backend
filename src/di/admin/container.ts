@@ -49,6 +49,7 @@ import {
 } from "../wallet/container";
 import { env } from "../../infrastructure/config/env";
 import { logger } from "../../infrastructure/logging/logger";
+import { notificationService } from "../notification/container";
 import { watchlistRepository } from "../watchlist/container";
 
 /**
@@ -61,7 +62,8 @@ const userRepository = new UserRepository();
 const getUsersUseCase = new GetUsersUseCase(userRepository);
 const updateUserStatusUseCase = new UpdateUserStatusUseCase(
   userRepository,
-  walletRepository
+  walletRepository,
+  notificationService
 );
 
 export const adminUserController = new AdminUserController(
@@ -75,7 +77,8 @@ const getAdminOrderMetricsUseCase = new GetAdminOrderMetricsUseCase(adminOrderQu
 const getAdminOrderDetailsUseCase = new GetAdminOrderDetailsUseCase(adminOrderQueryRepository);
 const adminCancelOrderUseCase = new AdminCancelOrderUseCase(
   orderRepository,
-  orderCancellationService
+  orderCancellationService,
+  notificationService
 );
 
 export const adminOrderController = new AdminOrderController(
@@ -96,7 +99,8 @@ const getAdminStocksUseCase = new GetAdminStocksUseCase(adminStockQueryRepositor
 const createStockUseCase = new CreateStockUseCase(
   stockRepository,
   stockFeedVerificationService,
-  marketSymbolRegistry
+  marketSymbolRegistry,
+  notificationService
 );
 const stockPriceSnapshotService = new StockPriceSnapshotService(
   marketDataService,
@@ -109,14 +113,16 @@ const stockLifecycleCleanupService = new StockLifecycleCleanupService(
   watchlistRepository,
   orderCancellationService,
   squareOffPositionUseCase,
-  logger
+  logger,
+  notificationService
 );
 const updateStockStatusUseCase = new UpdateStockStatusUseCase(
   stockRepository,
   stockPriceSnapshotService,
   stockLifecycleCleanupService,
   instrumentStatusBroadcaster,
-  env.ENFORCE_MARKET_HOURS
+  env.ENFORCE_MARKET_HOURS,
+  notificationService
 );
 const updateStockUseCase = new UpdateStockUseCase(
   stockRepository,
@@ -152,13 +158,15 @@ const reconcileAdminPaymentOrderUseCase = new ReconcileAdminPaymentOrderUseCase(
   walletRepository,
   paymentGatewayService,
   walletTopupSettlementService,
-  logger
+  logger,
+  notificationService
 );
 const getAdminWalletsUseCase = new GetAdminWalletsUseCase(
   adminFundsQueryRepository
 );
 const updateAdminWalletStatusUseCase = new UpdateAdminWalletStatusUseCase(
-  walletRepository
+  walletRepository,
+  notificationService
 );
 
 export const adminFundsController = new AdminFundsController(

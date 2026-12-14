@@ -63,4 +63,11 @@ export const SuccessMessages = {
   JOURNAL_TAGS_RETRIEVED: "Journal tags retrieved successfully",
   JOURNAL_TAG_CREATED: "Journal tag created successfully",
   JOURNAL_TAG_DELETED: "Journal tag deleted successfully",
+
+  NOTIFICATIONS_RETRIEVED: "Notifications retrieved successfully",
+  NOTIFICATION_UNREAD_COUNT_RETRIEVED: "Unread notification count retrieved successfully",
+  NOTIFICATION_MARKED_READ: "Notification marked as read",
+  ALL_NOTIFICATIONS_MARKED_READ: "All notifications marked as read",
+  NOTIFICATION_BROADCAST_SENT: "System announcement broadcast successfully",
+  NOTIFICATION_BROADCAST_HISTORY_RETRIEVED: "Broadcast history retrieved successfully",
 } as const;

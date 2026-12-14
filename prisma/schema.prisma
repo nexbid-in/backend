@@ -44,6 +44,8 @@ model User {
   trades             Trade[]
   journalNotes       JournalNote[]
   journalTags        JournalTag[]
+  notifications      Notification[]
+  notificationReads  NotificationRead[]
 }
 
 // =============================================================
@@ -406,4 +408,68 @@ model JournalNoteTag {
   @@id([noteId, tagId])
   @@index([tagId])
 }
+
+// =============================================================
+// 12. NOTIFICATIONS (IN-APP & REAL-TIME ALERTS)
+// =============================================================
+
+enum NotificationType {
+  ORDER_EXECUTED
+  ORDER_REJECTED
+  ORDER_CANCELLED
+  AMO_DISPATCHED
+  AUTO_SQUARE_OFF
+  EOD_ORDER_EXPIRED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  WALLET_STATUS_CHANGED
+  ACCOUNT_STATUS_CHANGED
+  INSTRUMENT_LISTED
+  INSTRUMENT_STATUS_CHANGED
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum NotificationSeverity {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+}
+
+model Notification {
+  id        String               @id @default(uuid())
+  userId    String?
+  user      User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isGlobal  Boolean              @default(false)
+
+  type      NotificationType
+  severity  NotificationSeverity @default(INFO)
+  title     String
+  message   String
+  isRead    Boolean              @default(false)
+  readAt    DateTime?
+  metadata  Json?
+  dedupKey  String?              @unique
+
+  reads     NotificationRead[]
+
+  createdAt DateTime             @default(now())
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([isGlobal, createdAt(sort: Desc)])
+}
+
+model NotificationRead {
+  id             String       @id @default(uuid())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@unique([notificationId, userId])
+  @@index([userId, notificationId])
+}
+
 

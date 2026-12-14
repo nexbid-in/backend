@@ -65,4 +65,6 @@ export const ErrorMessages = {
   JOURNAL_TAG_ALREADY_EXISTS: "A journal tag with this name already exists.",
   INVALID_JOURNAL_TRADE_LINK: "One or more selected trades do not exist or do not belong to your account.",
   INVALID_JOURNAL_TAG_LINK: "One or more selected tags do not exist or do not belong to your account.",
+
+  NOTIFICATION_NOT_FOUND: "Notification not found.",
 } as const;
