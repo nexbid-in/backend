@@ -145,9 +145,7 @@ export class CommunityDTOMapper {
       },
       message: {
         ...view.message,
-        body: view.message.isDeleted
-          ? DELETED_MESSAGE_PLACEHOLDER
-          : view.message.body,
+        body: view.message.body,
         createdAt: view.message.createdAt.toISOString(),
       },
     };
