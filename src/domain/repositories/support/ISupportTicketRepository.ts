@@ -136,6 +136,11 @@ export interface ISupportTicketRepository {
     systemMessage: TicketMessage
   ): Promise<SupportTicket>;
 
+  findResolvedTicketsOlderThan(
+    cutoffDate: Date,
+    limit?: number
+  ): Promise<SupportTicket[]>;
+
   validateOrderOwnership(orderId: string, userId: string): Promise<boolean>;
 
   validatePaymentOrderOwnership(

@@ -28,6 +28,7 @@ export class SupportTicketDTOMapper {
       relatedPaymentOrderId: ticket.relatedPaymentOrderId,
       lastMessageAt: ticket.lastMessageAt.toISOString(),
       lastMessageBy: ticket.lastMessageBy,
+      reopenCount: ticket.reopenCount,
       resolvedAt: ticket.resolvedAt ? ticket.resolvedAt.toISOString() : null,
       closedAt: ticket.closedAt ? ticket.closedAt.toISOString() : null,
       createdAt: ticket.createdAt.toISOString(),

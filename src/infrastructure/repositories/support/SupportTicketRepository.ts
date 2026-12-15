@@ -58,6 +58,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
             relatedPaymentOrderId: ticket.relatedPaymentOrderId,
             lastMessageAt: ticket.lastMessageAt,
             lastMessageBy: ticket.lastMessageBy,
+            reopenCount: ticket.reopenCount,
             resolvedAt: ticket.resolvedAt,
             closedAt: ticket.closedAt,
             createdAt: ticket.createdAt,
@@ -397,6 +398,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
             priority: ticket.priority,
             lastMessageAt: ticket.lastMessageAt,
             lastMessageBy: ticket.lastMessageBy,
+            reopenCount: ticket.reopenCount,
             resolvedAt: ticket.resolvedAt,
             closedAt: ticket.closedAt,
             updatedAt: ticket.updatedAt,
@@ -459,6 +461,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
             priority: ticket.priority,
             lastMessageAt: ticket.lastMessageAt,
             lastMessageBy: ticket.lastMessageBy,
+            reopenCount: ticket.reopenCount,
             resolvedAt: ticket.resolvedAt,
             closedAt: ticket.closedAt,
             updatedAt: ticket.updatedAt,
@@ -481,6 +484,28 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       });
 
       return this.toTicketDomain(updated);
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async findResolvedTicketsOlderThan(
+    cutoffDate: Date,
+    limit: number = 100
+  ): Promise<SupportTicket[]> {
+    try {
+      const rows = await prisma.supportTicket.findMany({
+        where: {
+          status: TicketStatus.RESOLVED,
+          resolvedAt: {
+            lte: cutoffDate,
+          },
+        },
+        orderBy: { resolvedAt: "asc" },
+        take: limit,
+      });
+
+      return rows.map((row) => this.toTicketDomain(row));
     } catch (error) {
       handlePrismaError(error);
     }
@@ -526,6 +551,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       relatedPaymentOrderId: raw.relatedPaymentOrderId,
       lastMessageAt: raw.lastMessageAt,
       lastMessageBy: raw.lastMessageBy as TicketSenderRole,
+      reopenCount: raw.reopenCount,
       resolvedAt: raw.resolvedAt,
       closedAt: raw.closedAt,
       createdAt: raw.createdAt,

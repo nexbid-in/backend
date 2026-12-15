@@ -19,6 +19,7 @@ import {
     stockRepository,
 } from "./di/trading/container";
 import { notificationWebSocketGateway } from "./di/notification/container";
+import { ticketAutoCloseCron } from "./di/support/container";
 import { MarketWebSocketGateway } from "./infrastructure/websocket/MarketWebSocketGateway";
 
 /**
@@ -84,6 +85,7 @@ const startServer = async () => {
             autoSquareOffCron.start();
             amoDispatchCron.start();
             eodOrderExpiryCron.start();
+            ticketAutoCloseCron.start();
         });
     } catch (error: unknown) {
         logger.error({ error }, "Failed to start server");

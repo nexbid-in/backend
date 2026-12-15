@@ -1,4 +1,5 @@
 import { SupportTicketCoordinator } from "../../application/services/support/SupportTicketCoordinator";
+import { AutoCloseResolvedTicketsUseCase } from "../../application/use-cases/support/AutoCloseResolvedTicketsUseCase";
 import { CloseUserTicketUseCase } from "../../application/use-cases/support/CloseUserTicketUseCase";
 import { CreateSupportTicketUseCase } from "../../application/use-cases/support/CreateSupportTicketUseCase";
 import { GetAdminSupportMetricsUseCase } from "../../application/use-cases/support/GetAdminSupportMetricsUseCase";
@@ -10,6 +11,8 @@ import { ReplyToAdminTicketUseCase } from "../../application/use-cases/support/R
 import { ReplyToUserTicketUseCase } from "../../application/use-cases/support/ReplyToUserTicketUseCase";
 import { UpdateAdminTicketStatusUseCase } from "../../application/use-cases/support/UpdateAdminTicketStatusUseCase";
 import { env } from "../../infrastructure/config/env";
+import { TicketAutoCloseCron } from "../../infrastructure/cron/TicketAutoCloseCron";
+import { logger } from "../../infrastructure/logging/logger";
 import { RedisRateLimiter } from "../../infrastructure/redis/RedisRateLimiter";
 import { SupportTicketRepository } from "../../infrastructure/repositories/support/SupportTicketRepository";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
@@ -76,6 +79,16 @@ export const replyToAdminTicketUseCase = new ReplyToAdminTicketUseCase(
 export const updateAdminTicketStatusUseCase = new UpdateAdminTicketStatusUseCase(
   supportTicketRepository,
   supportTicketCoordinator
+);
+
+const autoCloseResolvedTicketsUseCase = new AutoCloseResolvedTicketsUseCase(
+  supportTicketRepository,
+  supportTicketCoordinator,
+  logger
+);
+
+export const ticketAutoCloseCron = new TicketAutoCloseCron(
+  autoCloseResolvedTicketsUseCase
 );
 
 export const supportTicketController = new SupportTicketController(

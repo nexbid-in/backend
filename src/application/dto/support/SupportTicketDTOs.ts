@@ -58,6 +58,7 @@ export interface SupportTicketSummaryDTO {
   relatedPaymentOrderId: string | null;
   lastMessageAt: string;
   lastMessageBy: TicketSenderRole;
+  reopenCount: number;
   resolvedAt: string | null;
   closedAt: string | null;
   createdAt: string;

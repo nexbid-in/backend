@@ -152,6 +152,25 @@ export class SupportTicketCoordinator {
     });
   }
 
+  async notifyUserOnAutoClose(
+    ticket: SupportTicket,
+    inactivityDays: number
+  ): Promise<void> {
+    await this._notificationService.notifyUser({
+      userId: ticket.userId,
+      type: NotificationType.TICKET_STATUS_CHANGED,
+      severity: NotificationSeverity.INFO,
+      title: `Ticket Auto-Closed: ${ticket.ticketNumber}`,
+      message: `Your resolved ticket "${ticket.subject}" was automatically closed after ${inactivityDays} days without activity.`,
+      metadata: {
+        ticketId: ticket.id,
+        ticketNumber: ticket.ticketNumber,
+        status: ticket.status,
+      },
+      dedupKey: `ticket_auto_close:${ticket.id}`,
+    });
+  }
+
   formatStatusLabel(status: TicketStatus): string {
     return status.replace(/_/g, " ");
   }

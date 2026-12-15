@@ -49,6 +49,7 @@ export interface SupportTicketProps {
   relatedPaymentOrderId?: string | null;
   lastMessageAt?: Date;
   lastMessageBy?: TicketSenderRole;
+  reopenCount?: number;
   resolvedAt?: Date | null;
   closedAt?: Date | null;
   createdAt?: Date;
@@ -58,6 +59,8 @@ export interface SupportTicketProps {
 export interface ReconstituteSupportTicketProps extends Required<SupportTicketProps> {
   priority: TicketPriority;
 }
+
+export const MAX_TICKET_REOPEN_COUNT = 3;
 
 const CATEGORY_PRIORITY_MAP: Record<TicketCategory, TicketPriority> = {
   [TicketCategory.PAYMENTS_AND_WALLET]: TicketPriority.HIGH,
@@ -87,6 +90,7 @@ export class SupportTicket {
       relatedPaymentOrderId: string | null;
       lastMessageAt: Date;
       lastMessageBy: TicketSenderRole;
+      reopenCount: number;
       resolvedAt: Date | null;
       closedAt: Date | null;
       createdAt: Date;
@@ -121,6 +125,7 @@ export class SupportTicket {
       relatedPaymentOrderId: props.relatedPaymentOrderId ?? null,
       lastMessageAt: props.lastMessageAt ?? now,
       lastMessageBy: props.lastMessageBy ?? TicketSenderRole.USER,
+      reopenCount: props.reopenCount ?? 0,
       resolvedAt: props.resolvedAt ?? null,
       closedAt: props.closedAt ?? null,
       createdAt: now,
@@ -143,10 +148,15 @@ export class SupportTicket {
     const previousStatus = this.props.status;
     let statusChanged = false;
 
-    if (
-      this.props.status === TicketStatus.WAITING_ON_USER ||
-      this.props.status === TicketStatus.RESOLVED
-    ) {
+    if (this.props.status === TicketStatus.WAITING_ON_USER) {
+      this.props.status = TicketStatus.IN_PROGRESS;
+      this.props.resolvedAt = null;
+      statusChanged = true;
+    } else if (this.props.status === TicketStatus.RESOLVED) {
+      if (this.props.reopenCount >= MAX_TICKET_REOPEN_COUNT) {
+        throw new AppError(ErrorCodes.TICKET_REOPEN_LIMIT_REACHED);
+      }
+      this.props.reopenCount += 1;
       this.props.status = TicketStatus.IN_PROGRESS;
       this.props.resolvedAt = null;
       statusChanged = true;
@@ -236,6 +246,20 @@ export class SupportTicket {
     this.props.updatedAt = now;
   }
 
+  /**
+   * Automatically closes a resolved ticket after prolonged user inactivity.
+   */
+  public autoClose(now: Date = new Date()): boolean {
+    if (this.props.status !== TicketStatus.RESOLVED) {
+      return false;
+    }
+
+    this.applyStatusTimestamps(TicketStatus.CLOSED, now);
+    this.props.status = TicketStatus.CLOSED;
+    this.props.updatedAt = now;
+    return true;
+  }
+
   private applyStatusTimestamps(targetStatus: TicketStatus, now: Date): void {
     if (targetStatus === TicketStatus.RESOLVED) {
       this.props.resolvedAt = now;
@@ -261,6 +285,7 @@ export class SupportTicket {
   get relatedPaymentOrderId(): string | null { return this.props.relatedPaymentOrderId; }
   get lastMessageAt(): Date { return this.props.lastMessageAt; }
   get lastMessageBy(): TicketSenderRole { return this.props.lastMessageBy; }
+  get reopenCount(): number { return this.props.reopenCount; }
   get resolvedAt(): Date | null { return this.props.resolvedAt; }
   get closedAt(): Date | null { return this.props.closedAt; }
   get createdAt(): Date { return this.props.createdAt; }

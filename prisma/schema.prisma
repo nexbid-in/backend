@@ -530,6 +530,7 @@ model SupportTicket {
 
   lastMessageAt         DateTime         @default(now())
   lastMessageBy         TicketSenderRole @default(USER)
+  reopenCount           Int              @default(0)
   resolvedAt            DateTime?
   closedAt              DateTime?
 
@@ -541,6 +542,7 @@ model SupportTicket {
   @@index([userId, status, lastMessageAt(sort: Desc)])
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, priority, lastMessageAt(sort: Desc)])
+  @@index([status, resolvedAt])
   @@index([category, status])
 }
 

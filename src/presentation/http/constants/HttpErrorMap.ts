@@ -309,6 +309,11 @@ export const HttpErrorMap: Record<
     message: ErrorMessages.TICKET_INVALID_STATUS_TRANSITION,
   },
 
+  [ErrorCodes.TICKET_REOPEN_LIMIT_REACHED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.TICKET_REOPEN_LIMIT_REACHED,
+  },
+
   [ErrorCodes.TICKET_RATE_LIMIT_EXCEEDED]: {
     status: HttpStatus.TOO_MANY_REQUESTS,
     message: ErrorMessages.TICKET_RATE_LIMIT_EXCEEDED,
