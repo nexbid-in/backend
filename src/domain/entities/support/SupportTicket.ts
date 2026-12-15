@@ -236,19 +236,6 @@ export class SupportTicket {
     this.props.updatedAt = now;
   }
 
-  /**
-   * Reopens a resolved ticket when the user indicates the issue persists.
-   */
-  public reopenByUser(now: Date = new Date()): void {
-    if (this.props.status !== TicketStatus.RESOLVED) {
-      throw new AppError(ErrorCodes.TICKET_REOPEN_NOT_ALLOWED);
-    }
-
-    this.props.status = TicketStatus.IN_PROGRESS;
-    this.props.resolvedAt = null;
-    this.props.updatedAt = now;
-  }
-
   private applyStatusTimestamps(targetStatus: TicketStatus, now: Date): void {
     if (targetStatus === TicketStatus.RESOLVED) {
       this.props.resolvedAt = now;

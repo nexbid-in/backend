@@ -6,7 +6,6 @@ import { GetAdminTicketDetailUseCase } from "../../application/use-cases/support
 import { GetAdminTicketsUseCase } from "../../application/use-cases/support/GetAdminTicketsUseCase";
 import { GetUserTicketDetailUseCase } from "../../application/use-cases/support/GetUserTicketDetailUseCase";
 import { GetUserTicketsUseCase } from "../../application/use-cases/support/GetUserTicketsUseCase";
-import { ReopenUserTicketUseCase } from "../../application/use-cases/support/ReopenUserTicketUseCase";
 import { ReplyToAdminTicketUseCase } from "../../application/use-cases/support/ReplyToAdminTicketUseCase";
 import { ReplyToUserTicketUseCase } from "../../application/use-cases/support/ReplyToUserTicketUseCase";
 import { UpdateAdminTicketStatusUseCase } from "../../application/use-cases/support/UpdateAdminTicketStatusUseCase";
@@ -60,10 +59,6 @@ const closeUserTicketUseCase = new CloseUserTicketUseCase(
   supportTicketRepository,
   supportTicketCoordinator
 );
-const reopenUserTicketUseCase = new ReopenUserTicketUseCase(
-  supportTicketRepository,
-  supportTicketCoordinator
-);
 
 export const getAdminSupportMetricsUseCase = new GetAdminSupportMetricsUseCase(
   supportTicketRepository
@@ -89,6 +84,5 @@ export const supportTicketController = new SupportTicketController(
   getUserTicketDetailUseCase,
   replyToUserTicketUseCase,
   closeUserTicketUseCase,
-  reopenUserTicketUseCase,
   getUploadSignatureUseCase
 );

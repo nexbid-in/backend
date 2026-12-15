@@ -3,7 +3,6 @@ import { ICloseUserTicketUseCase } from "../../../../application/interface/use-c
 import { ICreateSupportTicketUseCase } from "../../../../application/interface/use-cases/support/ICreateSupportTicketUseCase";
 import { IGetUserTicketDetailUseCase } from "../../../../application/interface/use-cases/support/IGetUserTicketDetailUseCase";
 import { IGetUserTicketsUseCase } from "../../../../application/interface/use-cases/support/IGetUserTicketsUseCase";
-import { IReopenUserTicketUseCase } from "../../../../application/interface/use-cases/support/IReopenUserTicketUseCase";
 import { IReplyToUserTicketUseCase } from "../../../../application/interface/use-cases/support/IReplyToUserTicketUseCase";
 import { IGetUploadSignatureUseCase } from "../../../../application/interface/use-cases/user/IGetUploadSignatureUseCase";
 import { AppError } from "../../../../shared/errors/AppError";
@@ -22,7 +21,7 @@ const TICKET_UPLOAD_FOLDER = "nexbid/tickets";
 
 /**
  * HTTP controller handling user support ticket creation, listing, conversation replies,
- * attachment upload signatures, and lifecycle actions (close/reopen).
+ * attachment upload signatures, and closing tickets.
  */
 export class SupportTicketController {
   constructor(
@@ -31,7 +30,6 @@ export class SupportTicketController {
     private readonly _getUserTicketDetailUseCase: IGetUserTicketDetailUseCase,
     private readonly _replyToUserTicketUseCase: IReplyToUserTicketUseCase,
     private readonly _closeUserTicketUseCase: ICloseUserTicketUseCase,
-    private readonly _reopenUserTicketUseCase: IReopenUserTicketUseCase,
     private readonly _getUploadSignatureUseCase: IGetUploadSignatureUseCase
   ) {}
 
@@ -167,27 +165,6 @@ export class SupportTicketController {
         res,
         HttpStatus.OK,
         SuccessMessages.TICKET_CLOSED,
-        result
-      );
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  async reopenTicket(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> {
-    try {
-      const userId = this.requireUserId(req);
-      const { id } = ticketParamsSchema.parse(req.params);
-      const result = await this._reopenUserTicketUseCase.execute(userId, id);
-
-      ApiResponse.success(
-        res,
-        HttpStatus.OK,
-        SuccessMessages.TICKET_REOPENED,
         result
       );
     } catch (error) {

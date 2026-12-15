@@ -76,7 +76,6 @@ export const SuccessMessages = {
   TICKET_DETAILS_RETRIEVED: "Support ticket details retrieved successfully",
   TICKET_REPLY_SENT: "Reply added to support ticket successfully",
   TICKET_CLOSED: "Support ticket closed successfully",
-  TICKET_REOPENED: "Support ticket reopened successfully",
   TICKET_STATUS_UPDATED: "Support ticket updated successfully",
   TICKET_METRICS_RETRIEVED: "Support ticket metrics retrieved successfully",
   TICKET_UPLOAD_SIGNATURE_GENERATED: "Ticket attachment upload signature generated successfully",

@@ -44,10 +44,4 @@ router.patch(
   supportTicketController.closeTicket.bind(supportTicketController)
 );
 
-router.patch(
-  ApiRoutes.TICKETS.REOPEN,
-  authMiddleware,
-  supportTicketController.reopenTicket.bind(supportTicketController)
-);
-
 export default router;

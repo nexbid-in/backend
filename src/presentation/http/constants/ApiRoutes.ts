@@ -125,6 +125,5 @@ export const ApiRoutes = {
     ITEM: "/:id",
     MESSAGES: "/:id/messages",
     CLOSE: "/:id/close",
-    REOPEN: "/:id/reopen",
   },
 } as const;
