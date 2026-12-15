@@ -46,6 +46,10 @@ export interface PaginatedCommunityReports {
 export interface ICommunityModerationRepository {
   findUserModeration(userId: string): Promise<CommunityUserModeration | null>;
 
+  findUserModerationsByUserIds(
+    userIds: string[]
+  ): Promise<CommunityUserModeration[]>;
+
   saveUserModeration(
     moderation: CommunityUserModeration
   ): Promise<CommunityUserModeration>;

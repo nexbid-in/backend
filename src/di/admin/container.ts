@@ -44,6 +44,7 @@ import { AdminDashboardController } from "../../presentation/http/controllers/ad
 import { AdminSupportController } from "../../presentation/http/controllers/admin/AdminSupportController";
 import { AdminCommunityController } from "../../presentation/http/controllers/admin/AdminCommunityController";
 import {
+  communityModerationRepository,
   createCommunityChannelUseCase,
   deleteCommunityMessageUseCase,
   getCommunityReportsUseCase,
@@ -78,7 +79,10 @@ import { watchlistRepository } from "../watchlist/container";
  * and admin HTTP controllers.
  */
 const userRepository = new UserRepository();
-const getUsersUseCase = new GetUsersUseCase(userRepository);
+const getUsersUseCase = new GetUsersUseCase(
+  userRepository,
+  communityModerationRepository
+);
 const updateUserStatusUseCase = new UpdateUserStatusUseCase(
   userRepository,
   walletRepository,

@@ -67,6 +67,23 @@ export class CommunityModerationRepository
     }
   }
 
+  async findUserModerationsByUserIds(
+    userIds: string[]
+  ): Promise<CommunityUserModeration[]> {
+    if (userIds.length === 0) {
+      return [];
+    }
+
+    try {
+      const rows = await prisma.communityUserModeration.findMany({
+        where: { userId: { in: userIds } },
+      });
+      return rows.map((row) => this.toModerationDomain(row));
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
   async saveUserModeration(
     moderation: CommunityUserModeration
   ): Promise<CommunityUserModeration> {
