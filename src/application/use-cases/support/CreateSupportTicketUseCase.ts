@@ -1,6 +1,5 @@
 import {
   SupportTicket,
-  TicketPriority,
   TicketSenderRole,
 } from "../../../domain/entities/support/SupportTicket";
 import { TicketMessage } from "../../../domain/entities/support/TicketMessage";
@@ -58,7 +57,6 @@ export class CreateSupportTicketUseCase implements ICreateSupportTicketUseCase {
       ticketNumber,
       userId,
       category: dto.category,
-      priority: dto.priority ?? TicketPriority.MEDIUM,
       subject: dto.subject,
       relatedOrderId: dto.relatedOrderId ?? null,
       relatedPaymentOrderId: dto.relatedPaymentOrderId ?? null,

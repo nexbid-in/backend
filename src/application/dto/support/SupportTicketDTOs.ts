@@ -7,7 +7,6 @@ import {
 
 export interface CreateSupportTicketRequestDTO {
   category: TicketCategory;
-  priority?: TicketPriority;
   subject: string;
   description: string;
   relatedOrderId?: string;
@@ -27,8 +26,7 @@ export interface AdminReplyTicketRequestDTO {
 }
 
 export interface AdminUpdateTicketStatusRequestDTO {
-  status?: TicketStatus;
-  priority?: TicketPriority;
+  status: TicketStatus;
 }
 
 export interface GetUserTicketsQueryDTO {

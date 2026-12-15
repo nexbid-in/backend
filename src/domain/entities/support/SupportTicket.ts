@@ -43,7 +43,6 @@ export interface SupportTicketProps {
   ticketNumber: string;
   userId: string;
   category: TicketCategory;
-  priority?: TicketPriority;
   status?: TicketStatus;
   subject: string;
   relatedOrderId?: string | null;
@@ -55,6 +54,18 @@ export interface SupportTicketProps {
   createdAt?: Date;
   updatedAt?: Date;
 }
+
+export interface ReconstituteSupportTicketProps extends Required<SupportTicketProps> {
+  priority: TicketPriority;
+}
+
+const CATEGORY_PRIORITY_MAP: Record<TicketCategory, TicketPriority> = {
+  [TicketCategory.PAYMENTS_AND_WALLET]: TicketPriority.HIGH,
+  [TicketCategory.ACCOUNT_AND_SECURITY]: TicketPriority.HIGH,
+  [TicketCategory.ORDERS_AND_TRADING]: TicketPriority.MEDIUM,
+  [TicketCategory.PORTFOLIO_AND_CHARGES]: TicketPriority.MEDIUM,
+  [TicketCategory.BUG_OR_GENERAL]: TicketPriority.LOW,
+};
 
 const MAX_SUBJECT_LENGTH = 150;
 const MIN_SUBJECT_LENGTH = 3;
@@ -103,7 +114,7 @@ export class SupportTicket {
       ticketNumber,
       userId,
       category: props.category,
-      priority: props.priority ?? TicketPriority.MEDIUM,
+      priority: CATEGORY_PRIORITY_MAP[props.category],
       status: props.status ?? TicketStatus.OPEN,
       subject,
       relatedOrderId: props.relatedOrderId ?? null,
@@ -117,7 +128,7 @@ export class SupportTicket {
     });
   }
 
-  static reconstitute(props: Required<SupportTicketProps>): SupportTicket {
+  static reconstitute(props: ReconstituteSupportTicketProps): SupportTicket {
     return new SupportTicket({ ...props });
   }
 
@@ -186,39 +197,30 @@ export class SupportTicket {
   }
 
   /**
-   * Allows an administrator to transition ticket status and/or priority directly.
+   * Allows an administrator to transition ticket status directly.
    */
-  public updateByAdmin(
-    input: { status?: TicketStatus; priority?: TicketPriority },
+  public updateStatusByAdmin(
+    targetStatus: TicketStatus,
     now: Date = new Date()
-  ): { previousStatus: TicketStatus; statusChanged: boolean; priorityChanged: boolean } {
+  ): { previousStatus: TicketStatus; statusChanged: boolean } {
     if (this.props.status === TicketStatus.CLOSED) {
       throw new AppError(ErrorCodes.TICKET_ALREADY_CLOSED);
     }
 
     const previousStatus = this.props.status;
-    let statusChanged = false;
-    let priorityChanged = false;
-
-    if (input.status !== undefined && input.status !== this.props.status) {
-      if (input.status === TicketStatus.OPEN) {
-        throw new AppError(ErrorCodes.TICKET_INVALID_STATUS_TRANSITION);
-      }
-      this.applyStatusTimestamps(input.status, now);
-      this.props.status = input.status;
-      statusChanged = true;
+    if (targetStatus === previousStatus) {
+      return { previousStatus, statusChanged: false };
     }
 
-    if (input.priority !== undefined && input.priority !== this.props.priority) {
-      this.props.priority = input.priority;
-      priorityChanged = true;
+    if (targetStatus === TicketStatus.OPEN) {
+      throw new AppError(ErrorCodes.TICKET_INVALID_STATUS_TRANSITION);
     }
 
-    if (statusChanged || priorityChanged) {
-      this.props.updatedAt = now;
-    }
+    this.applyStatusTimestamps(targetStatus, now);
+    this.props.status = targetStatus;
+    this.props.updatedAt = now;
 
-    return { previousStatus, statusChanged, priorityChanged };
+    return { previousStatus, statusChanged: true };
   }
 
   /**

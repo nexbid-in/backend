@@ -11,7 +11,7 @@ import { SupportTicketDTOMapper } from "../../mapper/support/SupportTicketDTOMap
 import { SupportTicketCoordinator } from "../../services/support/SupportTicketCoordinator";
 
 /**
- * Updates support ticket status and/or priority on behalf of an administrator,
+ * Updates support ticket status on behalf of an administrator,
  * recording a system timeline entry and notifying the user on status changes.
  */
 export class UpdateAdminTicketStatusUseCase implements IUpdateAdminTicketStatusUseCase {
@@ -30,31 +30,18 @@ export class UpdateAdminTicketStatusUseCase implements IUpdateAdminTicketStatusU
     }
 
     const now = new Date();
-    const { previousStatus, statusChanged, priorityChanged } = ticket.updateByAdmin(
-      {
-        status: dto.status,
-        priority: dto.priority,
-      },
+    const { previousStatus, statusChanged } = ticket.updateStatusByAdmin(
+      dto.status,
       now
     );
 
-    if (!statusChanged && !priorityChanged) {
+    if (!statusChanged) {
       return SupportTicketDTOMapper.toSummaryDTO(ticket);
-    }
-
-    const changeParts: string[] = [];
-    if (statusChanged) {
-      changeParts.push(
-        `status changed from ${this._coordinator.formatStatusLabel(previousStatus)} to ${this._coordinator.formatStatusLabel(ticket.status)}`
-      );
-    }
-    if (priorityChanged) {
-      changeParts.push(`priority set to ${ticket.priority}`);
     }
 
     const systemMessage = TicketMessage.createSystemEvent(
       ticket.id,
-      `Ticket ${changeParts.join(" and ")} by support.`,
+      `Ticket status changed from ${this._coordinator.formatStatusLabel(previousStatus)} to ${this._coordinator.formatStatusLabel(ticket.status)} by support.`,
       now
     );
 
@@ -68,9 +55,7 @@ export class UpdateAdminTicketStatusUseCase implements IUpdateAdminTicketStatusU
       notifyAdmins: true,
     });
 
-    if (statusChanged) {
-      await this._coordinator.notifyUserOnStatusChange(updated);
-    }
+    await this._coordinator.notifyUserOnStatusChange(updated);
 
     return SupportTicketDTOMapper.toSummaryDTO(updated);
   }
