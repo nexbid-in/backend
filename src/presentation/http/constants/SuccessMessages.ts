@@ -70,4 +70,13 @@ export const SuccessMessages = {
   ALL_NOTIFICATIONS_MARKED_READ: "All notifications marked as read",
   NOTIFICATION_BROADCAST_SENT: "System announcement broadcast successfully",
   NOTIFICATION_BROADCAST_HISTORY_RETRIEVED: "Broadcast history retrieved successfully",
+
+  TICKET_CREATED: "Support ticket created successfully",
+  TICKETS_RETRIEVED: "Support tickets retrieved successfully",
+  TICKET_DETAILS_RETRIEVED: "Support ticket details retrieved successfully",
+  TICKET_REPLY_SENT: "Reply added to support ticket successfully",
+  TICKET_CLOSED: "Support ticket closed successfully",
+  TICKET_STATUS_UPDATED: "Support ticket updated successfully",
+  TICKET_METRICS_RETRIEVED: "Support ticket metrics retrieved successfully",
+  TICKET_UPLOAD_SIGNATURE_GENERATED: "Ticket attachment upload signature generated successfully",
 } as const;

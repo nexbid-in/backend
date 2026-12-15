@@ -16,7 +16,7 @@ const userRepository = new UserRepository();
 const getUserProfileUseCase = new GetUserProfileUseCase(userRepository);
 const updateUserProfileUseCase = new UpdateUserProfileUseCase(userRepository);
 const signatureService = new CloudinarySignatureService();
-const getUploadSignatureUseCase = new GetUploadSignatureUseCase(signatureService);
+export const getUploadSignatureUseCase = new GetUploadSignatureUseCase(signatureService);
 const passwordHashService = new PasswordHashService();
 const changePasswordUseCase = new ChangePasswordUseCase(userRepository, passwordHashService);
 

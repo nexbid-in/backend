@@ -43,6 +43,12 @@ export const ApiRoutes = {
     FUNDS_WALLETS: "/funds/wallets",
     UPDATE_WALLET_STATUS: "/funds/wallets/:userId/status",
     BROADCAST_NOTIFICATION: "/notifications/broadcast",
+    TICKETS: "/tickets",
+    TICKET_METRICS: "/tickets/metrics",
+    TICKET_UPLOAD_SIGNATURE: "/tickets/upload-signature",
+    TICKET_DETAILS: "/tickets/:id",
+    TICKET_MESSAGES: "/tickets/:id/messages",
+    TICKET_STATUS: "/tickets/:id/status",
   },
 
   WALLET: {
@@ -110,5 +116,14 @@ export const ApiRoutes = {
     UNREAD_COUNT: "/unread-count",
     MARK_READ: "/:id/read",
     MARK_ALL_READ: "/read-all",
+  },
+
+  TICKETS: {
+    BASE: "/tickets",
+    ROOT: "/",
+    UPLOAD_SIGNATURE: "/upload-signature",
+    ITEM: "/:id",
+    MESSAGES: "/:id/messages",
+    CLOSE: "/:id/close",
   },
 } as const;

@@ -41,6 +41,15 @@ import { AdminFundsController } from "../../presentation/http/controllers/admin/
 import { AdminDashboardQueryRepository } from "../../infrastructure/repositories/admin/AdminDashboardQueryRepository";
 import { GetAdminDashboardUseCase } from "../../application/use-cases/admin/GetAdminDashboardUseCase";
 import { AdminDashboardController } from "../../presentation/http/controllers/admin/AdminDashboardController";
+import { AdminSupportController } from "../../presentation/http/controllers/admin/AdminSupportController";
+import {
+  getAdminSupportMetricsUseCase,
+  getAdminTicketDetailUseCase,
+  getAdminTicketsUseCase,
+  replyToAdminTicketUseCase,
+  updateAdminTicketStatusUseCase,
+} from "../support/container";
+import { getUploadSignatureUseCase } from "../user/container";
 import {
   paymentGatewayService,
   paymentOrderRepository,
@@ -184,4 +193,13 @@ const getAdminDashboardUseCase = new GetAdminDashboardUseCase(
 
 export const adminDashboardController = new AdminDashboardController(
   getAdminDashboardUseCase
+);
+
+export const adminSupportController = new AdminSupportController(
+  getAdminSupportMetricsUseCase,
+  getAdminTicketsUseCase,
+  getAdminTicketDetailUseCase,
+  replyToAdminTicketUseCase,
+  updateAdminTicketStatusUseCase,
+  getUploadSignatureUseCase
 );
