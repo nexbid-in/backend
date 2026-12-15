@@ -133,6 +133,16 @@ export class CommunityDTOMapper {
       resolutionNote: view.report.resolutionNote,
       createdAt: view.report.createdAt.toISOString(),
       reporter: { ...view.reporter },
+      reportedUser: {
+        id: view.reportedUser.id,
+        firstName: view.reportedUser.firstName,
+        lastName: view.reportedUser.lastName,
+        email: view.reportedUser.email,
+        profileImage: view.reportedUser.profileImage,
+        communityModeration: this.toModerationStatusDTO(
+          view.reportedUser.communityModeration
+        ),
+      },
       message: {
         ...view.message,
         body: view.message.isDeleted

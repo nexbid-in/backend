@@ -12,6 +12,14 @@ export interface CommunityReportView {
     firstName: string;
     lastName: string;
   };
+  reportedUser: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    profileImage: string | null;
+    communityModeration: CommunityUserModeration | null;
+  };
   message: {
     id: string;
     channelId: string;

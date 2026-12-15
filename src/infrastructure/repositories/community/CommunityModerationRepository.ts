@@ -36,8 +36,11 @@ const reportInclude = {
       },
       sender: {
         select: {
+          id: true,
           firstName: true,
           lastName: true,
+          email: true,
+          profileImage: true,
         },
       },
     },
@@ -158,7 +161,12 @@ export class CommunityModerationRepository
         where: { id },
         include: reportInclude,
       });
-      return row ? this.toReportView(row) : null;
+      if (!row) {
+        return null;
+      }
+
+      const moderation = await this.findUserModeration(row.message.senderId);
+      return this.toReportView(row, moderation);
     } catch (error) {
       handlePrismaError(error);
     }
@@ -209,8 +217,16 @@ export class CommunityModerationRepository
         prisma.communityMessageReport.count({ where }),
       ]);
 
+      const senderIds = Array.from(
+        new Set(rows.map((row) => row.message.senderId))
+      );
+      const moderations = await this.findUserModerationsByUserIds(senderIds);
+      const moderationMap = new Map(moderations.map((m) => [m.userId, m]));
+
       return {
-        items: rows.map((row) => this.toReportView(row)),
+        items: rows.map((row) =>
+          this.toReportView(row, moderationMap.get(row.message.senderId) ?? null)
+        ),
         total,
         page: options.page,
         limit: options.limit,
@@ -275,13 +291,24 @@ export class CommunityModerationRepository
     });
   }
 
-  private toReportView(row: RawReportWithRelations): CommunityReportView {
+  private toReportView(
+    row: RawReportWithRelations,
+    moderation: CommunityUserModeration | null
+  ): CommunityReportView {
     return {
       report: this.toReportDomain(row),
       reporter: {
         id: row.reporter.id,
         firstName: row.reporter.firstName,
         lastName: row.reporter.lastName,
+      },
+      reportedUser: {
+        id: row.message.sender.id,
+        firstName: row.message.sender.firstName,
+        lastName: row.message.sender.lastName,
+        email: row.message.sender.email,
+        profileImage: row.message.sender.profileImage,
+        communityModeration: moderation,
       },
       message: {
         id: row.message.id,

@@ -163,6 +163,14 @@ export interface CommunityReportItemDTO {
     firstName: string;
     lastName: string;
   };
+  reportedUser: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    profileImage: string | null;
+    communityModeration: CommunityUserModerationStatusDTO;
+  };
   message: {
     id: string;
     channelId: string;
