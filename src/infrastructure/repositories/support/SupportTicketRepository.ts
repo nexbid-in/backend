@@ -393,16 +393,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       const savedMessage = await prisma.$transaction(async (tx) => {
         await tx.supportTicket.update({
           where: { id: ticket.id },
-          data: {
-            status: ticket.status,
-            priority: ticket.priority,
-            lastMessageAt: ticket.lastMessageAt,
-            lastMessageBy: ticket.lastMessageBy,
-            reopenCount: ticket.reopenCount,
-            resolvedAt: ticket.resolvedAt,
-            closedAt: ticket.closedAt,
-            updatedAt: ticket.updatedAt,
-          },
+          data: this.buildTicketUpdateData(ticket),
         });
 
         const createdMessage = await tx.ticketMessage.create({
@@ -426,17 +417,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
         });
 
         if (systemMessage) {
-          await tx.ticketMessage.create({
-            data: {
-              id: systemMessage.id,
-              ticketId: systemMessage.ticketId,
-              senderId: null,
-              senderRole: systemMessage.senderRole,
-              body: systemMessage.body,
-              attachmentUrls: [],
-              createdAt: systemMessage.createdAt,
-            },
-          });
+          await this.createSystemMessage(tx, systemMessage);
         }
 
         return createdMessage;
@@ -456,29 +437,10 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       const updated = await prisma.$transaction(async (tx) => {
         const savedTicket = await tx.supportTicket.update({
           where: { id: ticket.id },
-          data: {
-            status: ticket.status,
-            priority: ticket.priority,
-            lastMessageAt: ticket.lastMessageAt,
-            lastMessageBy: ticket.lastMessageBy,
-            reopenCount: ticket.reopenCount,
-            resolvedAt: ticket.resolvedAt,
-            closedAt: ticket.closedAt,
-            updatedAt: ticket.updatedAt,
-          },
+          data: this.buildTicketUpdateData(ticket),
         });
 
-        await tx.ticketMessage.create({
-          data: {
-            id: systemMessage.id,
-            ticketId: systemMessage.ticketId,
-            senderId: null,
-            senderRole: systemMessage.senderRole,
-            body: systemMessage.body,
-            attachmentUrls: [],
-            createdAt: systemMessage.createdAt,
-          },
-        });
+        await this.createSystemMessage(tx, systemMessage);
 
         return savedTicket;
       });
@@ -487,6 +449,38 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     } catch (error) {
       handlePrismaError(error);
     }
+  }
+
+  private buildTicketUpdateData(
+    ticket: SupportTicket
+  ): Prisma.SupportTicketUpdateInput {
+    return {
+      status: ticket.status,
+      priority: ticket.priority,
+      lastMessageAt: ticket.lastMessageAt,
+      lastMessageBy: ticket.lastMessageBy,
+      reopenCount: ticket.reopenCount,
+      resolvedAt: ticket.resolvedAt,
+      closedAt: ticket.closedAt,
+      updatedAt: ticket.updatedAt,
+    };
+  }
+
+  private async createSystemMessage(
+    tx: Prisma.TransactionClient,
+    systemMessage: TicketMessage
+  ): Promise<void> {
+    await tx.ticketMessage.create({
+      data: {
+        id: systemMessage.id,
+        ticketId: systemMessage.ticketId,
+        senderId: null,
+        senderRole: systemMessage.senderRole,
+        body: systemMessage.body,
+        attachmentUrls: [],
+        createdAt: systemMessage.createdAt,
+      },
+    });
   }
 
   async findResolvedTicketsOlderThan(

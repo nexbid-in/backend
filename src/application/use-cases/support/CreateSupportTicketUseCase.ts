@@ -82,6 +82,8 @@ export class CreateSupportTicketUseCase implements ICreateSupportTicketUseCase {
       messageId: initialMessage.id,
     });
 
+    await this._coordinator.notifyUserOnTicketCreated(savedTicket);
+
     return SupportTicketDTOMapper.toSummaryDTO(savedTicket);
   }
 }

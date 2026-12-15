@@ -100,6 +100,22 @@ export class SupportTicketCoordinator {
     }
   }
 
+  async notifyUserOnTicketCreated(ticket: SupportTicket): Promise<void> {
+    await this._notificationService.notifyUser({
+      userId: ticket.userId,
+      type: NotificationType.TICKET_CREATED,
+      severity: NotificationSeverity.INFO,
+      title: `Ticket Submitted: ${ticket.ticketNumber}`,
+      message: `Your support ticket "${ticket.subject}" has been received and is in our queue.`,
+      metadata: {
+        ticketId: ticket.id,
+        ticketNumber: ticket.ticketNumber,
+        status: ticket.status,
+      },
+      dedupKey: `ticket_created:${ticket.id}`,
+    });
+  }
+
   async notifyUserOnAdminReply(
     ticket: SupportTicket,
     statusChanged: boolean
