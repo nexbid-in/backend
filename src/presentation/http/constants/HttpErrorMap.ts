@@ -413,5 +413,10 @@ export const HttpErrorMap: Record<
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.COMMUNITY_REPORT_ALREADY_RESOLVED,
   },
+
+  [ErrorCodes.COMMUNITY_CANNOT_MODERATE_ADMIN]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_CANNOT_MODERATE_ADMIN,
+  },
 };
 

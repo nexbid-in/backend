@@ -33,7 +33,7 @@ export class ModerateCommunityUserUseCase
       throw new AppError(ErrorCodes.NOT_FOUND);
     }
     if (targetUser.role === "ADMIN") {
-      throw new AppError(ErrorCodes.FORBIDDEN);
+      throw new AppError(ErrorCodes.COMMUNITY_CANNOT_MODERATE_ADMIN);
     }
 
     const existing = await this._moderationRepo.findUserModeration(targetUserId);

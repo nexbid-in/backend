@@ -93,4 +93,5 @@ export const ErrorMessages = {
   COMMUNITY_REPORT_ALREADY_EXISTS: "You have already reported this message.",
   COMMUNITY_REPORT_NOT_FOUND: "Community report not found.",
   COMMUNITY_REPORT_ALREADY_RESOLVED: "This community report has already been reviewed.",
+  COMMUNITY_CANNOT_MODERATE_ADMIN: "Administrator accounts cannot be muted or banned from community chat.",
 } as const;
