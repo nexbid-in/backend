@@ -328,5 +328,90 @@ export const HttpErrorMap: Record<
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.INVALID_TICKET_ATTACHMENT_URL,
   },
+
+  [ErrorCodes.COMMUNITY_CHANNEL_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.COMMUNITY_CHANNEL_NOT_FOUND,
+  },
+
+  [ErrorCodes.COMMUNITY_CHANNEL_ALREADY_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: ErrorMessages.COMMUNITY_CHANNEL_ALREADY_EXISTS,
+  },
+
+  [ErrorCodes.COMMUNITY_CHANNEL_ARCHIVED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_CHANNEL_ARCHIVED,
+  },
+
+  [ErrorCodes.COMMUNITY_CHANNEL_READ_ONLY]: {
+    status: HttpStatus.FORBIDDEN,
+    message: ErrorMessages.COMMUNITY_CHANNEL_READ_ONLY,
+  },
+
+  [ErrorCodes.COMMUNITY_MESSAGE_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.COMMUNITY_MESSAGE_NOT_FOUND,
+  },
+
+  [ErrorCodes.COMMUNITY_MESSAGE_ALREADY_DELETED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_MESSAGE_ALREADY_DELETED,
+  },
+
+  [ErrorCodes.COMMUNITY_MESSAGE_EDIT_FORBIDDEN]: {
+    status: HttpStatus.FORBIDDEN,
+    message: ErrorMessages.COMMUNITY_MESSAGE_EDIT_FORBIDDEN,
+  },
+
+  [ErrorCodes.COMMUNITY_MESSAGE_DELETE_FORBIDDEN]: {
+    status: HttpStatus.FORBIDDEN,
+    message: ErrorMessages.COMMUNITY_MESSAGE_DELETE_FORBIDDEN,
+  },
+
+  [ErrorCodes.COMMUNITY_RATE_LIMIT_EXCEEDED]: {
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    message: ErrorMessages.COMMUNITY_RATE_LIMIT_EXCEEDED,
+  },
+
+  [ErrorCodes.COMMUNITY_USER_MUTED]: {
+    status: HttpStatus.FORBIDDEN,
+    message: ErrorMessages.COMMUNITY_USER_MUTED,
+  },
+
+  [ErrorCodes.COMMUNITY_USER_BANNED]: {
+    status: HttpStatus.FORBIDDEN,
+    message: ErrorMessages.COMMUNITY_USER_BANNED,
+  },
+
+  [ErrorCodes.COMMUNITY_INVALID_ATTACHMENT_URL]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_INVALID_ATTACHMENT_URL,
+  },
+
+  [ErrorCodes.COMMUNITY_INVALID_PARENT_MESSAGE]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_INVALID_PARENT_MESSAGE,
+  },
+
+  [ErrorCodes.COMMUNITY_INVALID_REACTION]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_INVALID_REACTION,
+  },
+
+  [ErrorCodes.COMMUNITY_REPORT_ALREADY_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: ErrorMessages.COMMUNITY_REPORT_ALREADY_EXISTS,
+  },
+
+  [ErrorCodes.COMMUNITY_REPORT_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.COMMUNITY_REPORT_NOT_FOUND,
+  },
+
+  [ErrorCodes.COMMUNITY_REPORT_ALREADY_RESOLVED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.COMMUNITY_REPORT_ALREADY_RESOLVED,
+  },
 };
 

@@ -49,6 +49,13 @@ export const ApiRoutes = {
     TICKET_DETAILS: "/tickets/:id",
     TICKET_MESSAGES: "/tickets/:id/messages",
     TICKET_STATUS: "/tickets/:id/status",
+    COMMUNITY_CHANNELS: "/community/channels",
+    COMMUNITY_CHANNEL_ITEM: "/community/channels/:channelId",
+    COMMUNITY_MESSAGE_PIN: "/community/messages/:messageId/pin",
+    COMMUNITY_MESSAGE_DELETE: "/community/messages/:messageId",
+    COMMUNITY_USER_MODERATION: "/community/users/:userId/moderation",
+    COMMUNITY_REPORTS: "/community/reports",
+    COMMUNITY_REPORT_REVIEW: "/community/reports/:reportId",
   },
 
   WALLET: {
@@ -125,5 +132,17 @@ export const ApiRoutes = {
     ITEM: "/:id",
     MESSAGES: "/:id/messages",
     CLOSE: "/:id/close",
+  },
+
+  COMMUNITY: {
+    BASE: "/community",
+    UPLOAD_SIGNATURE: "/upload-signature",
+    CHANNELS: "/channels",
+    CHANNEL_MESSAGES: "/channels/:channelId/messages",
+    CHANNEL_READ: "/channels/:channelId/read",
+    MESSAGE_ITEM: "/messages/:messageId",
+    MESSAGE_REACTIONS: "/messages/:messageId/reactions",
+    MESSAGE_REPORT: "/messages/:messageId/report",
+    MEMBERS_SEARCH: "/members/search",
   },
 } as const;

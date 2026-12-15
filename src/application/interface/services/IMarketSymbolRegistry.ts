@@ -6,6 +6,7 @@ export interface IMarketSymbolRegistry {
   init(stocks: Array<{ symbol: string; feedSymbol?: string | null }>): void;
   register(symbol: string, feedSymbol: string): void;
   unregister(symbol: string): void;
+  hasSymbol(symbol: string): boolean;
   toFeedSymbol(symbol: string): string;
   fromFeedSymbol(feedSymbol: string): string;
 }

@@ -1,0 +1,71 @@
+import { CommunityUserModeration } from "../../entities/community/CommunityModeration";
+import {
+  CommunityMessageReport,
+  CommunityReportReason,
+  CommunityReportStatus,
+} from "../../entities/community/CommunityReport";
+
+export interface CommunityReportView {
+  report: CommunityMessageReport;
+  reporter: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  message: {
+    id: string;
+    channelId: string;
+    channelName: string;
+    senderId: string;
+    senderName: string;
+    body: string;
+    attachmentUrls: string[];
+    isDeleted: boolean;
+    createdAt: Date;
+  };
+}
+
+export interface CommunityReportFilterOptions {
+  page: number;
+  limit: number;
+  status?: CommunityReportStatus;
+  reason?: CommunityReportReason;
+}
+
+export interface PaginatedCommunityReports {
+  items: CommunityReportView[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/**
+ * Persistence contract for user community moderation states and abuse reports.
+ */
+export interface ICommunityModerationRepository {
+  findUserModeration(userId: string): Promise<CommunityUserModeration | null>;
+
+  saveUserModeration(
+    moderation: CommunityUserModeration
+  ): Promise<CommunityUserModeration>;
+
+  createReport(report: CommunityMessageReport): Promise<CommunityMessageReport>;
+
+  findReportById(id: string): Promise<CommunityMessageReport | null>;
+
+  findReportViewById(id: string): Promise<CommunityReportView | null>;
+
+  hasUserReportedMessage(
+    messageId: string,
+    reporterId: string
+  ): Promise<boolean>;
+
+  findReports(
+    options: CommunityReportFilterOptions
+  ): Promise<PaginatedCommunityReports>;
+
+  updateReport(
+    report: CommunityMessageReport
+  ): Promise<CommunityMessageReport>;
+}

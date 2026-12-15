@@ -20,6 +20,10 @@ export class MarketSymbolRegistry implements IMarketSymbolRegistry {
     this._mapper.unregister(symbol);
   }
 
+  hasSymbol(symbol: string): boolean {
+    return this._mapper.hasSymbol(symbol);
+  }
+
   toFeedSymbol(symbol: string): string {
     return this._mapper.toFeedSymbol(symbol);
   }

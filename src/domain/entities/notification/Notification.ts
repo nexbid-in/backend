@@ -19,6 +19,7 @@ export const NotificationType = {
   TICKET_CREATED: "TICKET_CREATED",
   TICKET_REPLIED: "TICKET_REPLIED",
   TICKET_STATUS_CHANGED: "TICKET_STATUS_CHANGED",
+  COMMUNITY_MENTION: "COMMUNITY_MENTION",
 } as const;
 
 export type NotificationType =

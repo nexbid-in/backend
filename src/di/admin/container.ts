@@ -42,6 +42,16 @@ import { AdminDashboardQueryRepository } from "../../infrastructure/repositories
 import { GetAdminDashboardUseCase } from "../../application/use-cases/admin/GetAdminDashboardUseCase";
 import { AdminDashboardController } from "../../presentation/http/controllers/admin/AdminDashboardController";
 import { AdminSupportController } from "../../presentation/http/controllers/admin/AdminSupportController";
+import { AdminCommunityController } from "../../presentation/http/controllers/admin/AdminCommunityController";
+import {
+  createCommunityChannelUseCase,
+  deleteCommunityMessageUseCase,
+  getCommunityReportsUseCase,
+  moderateCommunityUserUseCase,
+  pinCommunityMessageUseCase,
+  reviewCommunityReportUseCase,
+  updateCommunityChannelUseCase,
+} from "../community/container";
 import {
   getAdminSupportMetricsUseCase,
   getAdminTicketDetailUseCase,
@@ -202,4 +212,14 @@ export const adminSupportController = new AdminSupportController(
   replyToAdminTicketUseCase,
   updateAdminTicketStatusUseCase,
   getUploadSignatureUseCase
+);
+
+export const adminCommunityController = new AdminCommunityController(
+  createCommunityChannelUseCase,
+  updateCommunityChannelUseCase,
+  pinCommunityMessageUseCase,
+  deleteCommunityMessageUseCase,
+  moderateCommunityUserUseCase,
+  getCommunityReportsUseCase,
+  reviewCommunityReportUseCase
 );

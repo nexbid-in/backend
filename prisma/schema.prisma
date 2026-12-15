@@ -46,8 +46,13 @@ model User {
   journalTags        JournalTag[]
   notifications      Notification[]
   notificationReads  NotificationRead[]
-  supportTickets     SupportTicket[]
-  ticketMessages     TicketMessage[]
+  supportTickets            SupportTicket[]
+  ticketMessages            TicketMessage[]
+  communityMessages         CommunityMessage[]
+  communityReactions        CommunityMessageReaction[]
+  communityReadStates       CommunityChannelReadState[]
+  communityModeration       CommunityUserModeration?
+  communityReportsFiled     CommunityMessageReport[]
 }
 
 // =============================================================
@@ -435,6 +440,7 @@ enum NotificationType {
   TICKET_CREATED
   TICKET_REPLIED
   TICKET_STATUS_CHANGED
+  COMMUNITY_MENTION
 }
 
 enum NotificationSeverity {
@@ -560,6 +566,147 @@ model TicketMessage {
   createdAt      DateTime         @default(now())
 
   @@index([ticketId, createdAt(sort: Asc)])
+}
+
+// =============================================================
+// 14. COMMUNITY CHAT & MODERATION
+// =============================================================
+
+enum CommunityChannelType {
+  PUBLIC
+  ANNOUNCEMENT
+}
+
+enum CommunityMessageType {
+  TEXT
+  TRADE_IDEA
+  SYSTEM
+}
+
+enum CommunityReportReason {
+  SPAM
+  ABUSE
+  SCAM_OR_PUMP
+  FINANCIAL_ADVICE_SPAM
+  OTHER
+}
+
+enum CommunityReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+model CommunityChannel {
+  id            String               @id @default(uuid())
+  slug          String               @unique
+  name          String
+  description   String
+  type          CommunityChannelType @default(PUBLIC)
+  isArchived    Boolean              @default(false)
+  sortOrder     Int                  @default(0)
+  lastMessageAt DateTime?
+
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  messages      CommunityMessage[]
+  readStates    CommunityChannelReadState[]
+
+  @@index([isArchived, sortOrder])
+}
+
+model CommunityMessage {
+  id               String               @id @default(uuid())
+  channelId        String
+  channel          CommunityChannel     @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  senderId         String
+  sender           User                 @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  parentMessageId  String?
+  parentMessage    CommunityMessage?    @relation("CommunityMessageReplies", fields: [parentMessageId], references: [id], onDelete: SetNull)
+  replies          CommunityMessage[]   @relation("CommunityMessageReplies")
+
+  type             CommunityMessageType @default(TEXT)
+  body             String
+  attachmentUrls   String[]             @default([])
+  mentionedSymbols String[]             @default([])
+  mentionedUserIds String[]             @default([])
+  isPinned         Boolean              @default(false)
+  editedAt         DateTime?
+  deletedAt        DateTime?
+  deletedById      String?
+
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  reactions        CommunityMessageReaction[]
+  reports          CommunityMessageReport[]
+
+  @@index([channelId, createdAt(sort: Desc)])
+  @@index([senderId, createdAt(sort: Desc)])
+  @@index([channelId, isPinned])
+}
+
+model CommunityMessageReaction {
+  id        String           @id @default(uuid())
+  messageId String
+  message   CommunityMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+
+  createdAt DateTime         @default(now())
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+}
+
+model CommunityChannelReadState {
+  id                String           @id @default(uuid())
+  channelId         String
+  channel           CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt        DateTime         @default(now())
+  lastReadMessageId String?
+
+  @@unique([channelId, userId])
+  @@index([userId])
+}
+
+model CommunityUserModeration {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isMuted       Boolean  @default(false)
+  mutedUntil    DateTime?
+  isBanned      Boolean  @default(false)
+  reason        String?
+  moderatedById String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CommunityMessageReport {
+  id             String                @id @default(uuid())
+  messageId      String
+  message        CommunityMessage      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reporterId     String
+  reporter       User                  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason         CommunityReportReason
+  details        String?
+  status         CommunityReportStatus @default(PENDING)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  resolutionNote String?
+
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([messageId, reporterId])
+  @@index([status, createdAt(sort: Desc)])
 }
 
 

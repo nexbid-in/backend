@@ -20,6 +20,10 @@ import {
 } from "./di/trading/container";
 import { notificationWebSocketGateway } from "./di/notification/container";
 import { ticketAutoCloseCron } from "./di/support/container";
+import {
+    communityChannelRepository,
+    communityWebSocketGateway,
+} from "./di/community/container";
 import { MarketWebSocketGateway } from "./infrastructure/websocket/MarketWebSocketGateway";
 
 /**
@@ -71,9 +75,15 @@ const startServer = async () => {
                 return;
             }
 
+            if (pathname === "/ws/community") {
+                void communityWebSocketGateway.handleUpgrade(request, socket, head);
+                return;
+            }
+
             socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
             socket.destroy();
         });
+        await communityChannelRepository.ensureDefaultChannels();
         await eodOrderExpiryCron.expireStaleDayOrders();
         await orderMatchingEngine.start();
 
@@ -103,10 +113,12 @@ process.on("unhandledRejection", (reason: unknown) => {
 
 process.on("SIGINT", () => {
     notificationWebSocketGateway.close();
+    communityWebSocketGateway.close();
 });
 
 process.on("SIGTERM", () => {
     notificationWebSocketGateway.close();
+    communityWebSocketGateway.close();
 });
 
 void startServer();
