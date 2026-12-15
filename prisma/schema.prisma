@@ -440,7 +440,6 @@ enum NotificationType {
   TICKET_CREATED
   TICKET_REPLIED
   TICKET_STATUS_CHANGED
-  COMMUNITY_MENTION
 }
 
 enum NotificationSeverity {
@@ -579,7 +578,6 @@ enum CommunityChannelType {
 
 enum CommunityMessageType {
   TEXT
-  TRADE_IDEA
   SYSTEM
 }
 
@@ -630,8 +628,6 @@ model CommunityMessage {
   type             CommunityMessageType @default(TEXT)
   body             String
   attachmentUrls   String[]             @default([])
-  mentionedSymbols String[]             @default([])
-  mentionedUserIds String[]             @default([])
   isPinned         Boolean              @default(false)
   editedAt         DateTime?
   deletedAt        DateTime?

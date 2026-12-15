@@ -1,25 +1,14 @@
 import { CommunityChannel } from "../../../domain/entities/community/CommunityChannel";
 import { CommunityUserModeration } from "../../../domain/entities/community/CommunityModeration";
-import {
-  NotificationSeverity,
-  NotificationType,
-} from "../../../domain/entities/notification/Notification";
 import { ICommunityChannelRepository } from "../../../domain/repositories/community/ICommunityChannelRepository";
-import {
-  CommunityMessageView,
-  ICommunityMessageRepository,
-} from "../../../domain/repositories/community/ICommunityMessageRepository";
+import { CommunityMessageView } from "../../../domain/repositories/community/ICommunityMessageRepository";
 import { ICommunityModerationRepository } from "../../../domain/repositories/community/ICommunityModerationRepository";
-import { IMarketSymbolRegistry } from "../../interface/services/IMarketSymbolRegistry";
-import { INotificationService } from "../../interface/services/INotificationService";
 import { ICommunityRealtimeService } from "../../interface/services/ICommunityRealtimeService";
 import { IUserRepository } from "../../../domain/repositories/user/IUserRepository";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import { CommunityDTOMapper } from "../../mapper/community/CommunityDTOMapper";
-import {
-  CommunityReactionDTO,
-} from "../../dto/community/CommunityDTOs";
+import { CommunityReactionDTO } from "../../dto/community/CommunityDTOs";
 
 export const COMMUNITY_UPLOAD_FOLDER = "nexbid/community";
 
@@ -27,19 +16,15 @@ export const COMMUNITY_UPLOAD_FOLDER = "nexbid/community";
  * Shared application coordinator encapsulating cross-cutting community rules:
  * - User access/moderation checks
  * - Cloudinary attachment validation
- * - Validated ticker symbol filtering
- * - `@mention` notification dispatch & real-time WebSocket broadcasts
+ * - Real-time WebSocket broadcasts
  */
 export class CommunityCoordinator {
   private readonly _allowedCloudinaryPrefix: string;
 
   constructor(
     private readonly _channelRepo: ICommunityChannelRepository,
-    private readonly _messageRepo: ICommunityMessageRepository,
     private readonly _moderationRepo: ICommunityModerationRepository,
     private readonly _userRepo: IUserRepository,
-    private readonly _symbolRegistry: IMarketSymbolRegistry,
-    private readonly _notificationService: INotificationService,
     private readonly _realtimeService: ICommunityRealtimeService,
     cloudinaryCloudName: string
   ) {
@@ -118,74 +103,6 @@ export class CommunityCoordinator {
     }
 
     return cleaned;
-  }
-
-  filterKnownMarketSymbols(candidates: string[]): string[] {
-    if (candidates.length === 0) {
-      return [];
-    }
-
-    return candidates.filter((symbol) =>
-      this._symbolRegistry.hasSymbol(symbol)
-    );
-  }
-
-  async filterValidMentionedUserIds(
-    senderId: string,
-    mentionedUserIds?: string[]
-  ): Promise<string[]> {
-    if (!mentionedUserIds || mentionedUserIds.length === 0) {
-      return [];
-    }
-
-    const candidates = Array.from(
-      new Set(
-        mentionedUserIds
-          .map((id) => id.trim())
-          .filter((id) => id.length > 0 && id !== senderId)
-      )
-    ).slice(0, 10);
-
-    if (candidates.length === 0) {
-      return [];
-    }
-
-    return this._messageRepo.findActiveMemberIds(candidates);
-  }
-
-  async notifyMentionedUsers(
-    channel: CommunityChannel,
-    messageView: CommunityMessageView,
-    senderName: string
-  ): Promise<void> {
-    const recipientIds = messageView.message.mentionedUserIds.filter(
-      (id) => id !== messageView.message.senderId
-    );
-    if (recipientIds.length === 0) {
-      return;
-    }
-
-    const preview =
-      messageView.message.body.length > 120
-        ? `${messageView.message.body.slice(0, 117)}...`
-        : messageView.message.body;
-
-    await this._notificationService.notifyUsers(
-      recipientIds.map((userId) => ({
-        userId,
-        type: NotificationType.COMMUNITY_MENTION,
-        severity: NotificationSeverity.INFO,
-        title: `${senderName} mentioned you in #${channel.name}`,
-        message: preview || "Shared an image in community chat",
-        metadata: {
-          channelId: channel.id,
-          channelSlug: channel.slug,
-          messageId: messageView.message.id,
-          senderId: messageView.message.senderId,
-        },
-        dedupKey: `community_mention:${messageView.message.id}:${userId}`,
-      }))
-    );
   }
 
   emitMessageCreated(

@@ -4,7 +4,6 @@ import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 
 export const CommunityMessageType = {
   TEXT: "TEXT",
-  TRADE_IDEA: "TRADE_IDEA",
   SYSTEM: "SYSTEM",
 } as const;
 
@@ -31,8 +30,6 @@ export interface CommunityMessageProps {
   type?: CommunityMessageType;
   body: string;
   attachmentUrls?: string[];
-  mentionedSymbols?: string[];
-  mentionedUserIds?: string[];
   isPinned?: boolean;
   editedAt?: Date | null;
   deletedAt?: Date | null;
@@ -45,8 +42,6 @@ export type ReconstituteCommunityMessageProps = Required<CommunityMessageProps>;
 
 const MAX_BODY_LENGTH = 2000;
 const MAX_ATTACHMENTS = 3;
-const MAX_MENTIONED_SYMBOLS = 5;
-const MAX_MENTIONED_USERS = 10;
 
 /**
  * Domain entity representing a message in a community chat channel.
@@ -63,8 +58,6 @@ export class CommunityMessage {
       type: CommunityMessageType;
       body: string;
       attachmentUrls: string[];
-      mentionedSymbols: string[];
-      mentionedUserIds: string[];
       isPinned: boolean;
       editedAt: Date | null;
       deletedAt: Date | null;
@@ -79,8 +72,6 @@ export class CommunityMessage {
     const senderId = props.senderId?.trim() ?? "";
     const body = props.body?.trim() ?? "";
     const attachmentUrls = CommunityMessage.dedupeList(props.attachmentUrls);
-    const mentionedSymbols = CommunityMessage.dedupeList(props.mentionedSymbols);
-    const mentionedUserIds = CommunityMessage.dedupeList(props.mentionedUserIds);
 
     if (!channelId || !senderId) {
       throw new AppError(ErrorCodes.VALIDATION_FAILED);
@@ -94,14 +85,6 @@ export class CommunityMessage {
       throw new AppError(ErrorCodes.VALIDATION_FAILED);
     }
 
-    if (mentionedSymbols.length > MAX_MENTIONED_SYMBOLS) {
-      throw new AppError(ErrorCodes.VALIDATION_FAILED);
-    }
-
-    if (mentionedUserIds.length > MAX_MENTIONED_USERS) {
-      throw new AppError(ErrorCodes.VALIDATION_FAILED);
-    }
-
     const now = props.createdAt ?? new Date();
 
     return new CommunityMessage({
@@ -112,8 +95,6 @@ export class CommunityMessage {
       type: props.type ?? CommunityMessageType.TEXT,
       body,
       attachmentUrls,
-      mentionedSymbols,
-      mentionedUserIds,
       isPinned: props.isPinned ?? false,
       editedAt: props.editedAt ?? null,
       deletedAt: props.deletedAt ?? null,
@@ -127,8 +108,6 @@ export class CommunityMessage {
     return new CommunityMessage({
       ...props,
       attachmentUrls: [...props.attachmentUrls],
-      mentionedSymbols: [...props.mentionedSymbols],
-      mentionedUserIds: [...props.mentionedUserIds],
     });
   }
 
@@ -142,8 +121,6 @@ export class CommunityMessage {
   public edit(
     actorId: string,
     newBody: string,
-    mentionedSymbols: string[],
-    mentionedUserIds: string[],
     now: Date = new Date()
   ): void {
     if (this.props.deletedAt) {
@@ -160,14 +137,6 @@ export class CommunityMessage {
     }
 
     this.props.body = trimmed;
-    this.props.mentionedSymbols = CommunityMessage.dedupeList(mentionedSymbols).slice(
-      0,
-      MAX_MENTIONED_SYMBOLS
-    );
-    this.props.mentionedUserIds = CommunityMessage.dedupeList(mentionedUserIds).slice(
-      0,
-      MAX_MENTIONED_USERS
-    );
     this.props.editedAt = now;
     this.props.updatedAt = now;
   }
@@ -203,8 +172,6 @@ export class CommunityMessage {
   get type(): CommunityMessageType { return this.props.type; }
   get body(): string { return this.props.body; }
   get attachmentUrls(): string[] { return [...this.props.attachmentUrls]; }
-  get mentionedSymbols(): string[] { return [...this.props.mentionedSymbols]; }
-  get mentionedUserIds(): string[] { return [...this.props.mentionedUserIds]; }
   get isPinned(): boolean { return this.props.isPinned; }
   get isDeleted(): boolean { return this.props.deletedAt !== null; }
   get editedAt(): Date | null { return this.props.editedAt; }

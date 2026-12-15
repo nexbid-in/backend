@@ -10,7 +10,6 @@ import { ModerateCommunityUserUseCase } from "../../application/use-cases/commun
 import { PinCommunityMessageUseCase } from "../../application/use-cases/community/PinCommunityMessageUseCase";
 import { ReportCommunityMessageUseCase } from "../../application/use-cases/community/ReportCommunityMessageUseCase";
 import { ReviewCommunityReportUseCase } from "../../application/use-cases/community/ReviewCommunityReportUseCase";
-import { SearchCommunityMembersUseCase } from "../../application/use-cases/community/SearchCommunityMembersUseCase";
 import { SendCommunityMessageUseCase } from "../../application/use-cases/community/SendCommunityMessageUseCase";
 import { ToggleMessageReactionUseCase } from "../../application/use-cases/community/ToggleMessageReactionUseCase";
 import { UpdateCommunityChannelUseCase } from "../../application/use-cases/community/UpdateCommunityChannelUseCase";
@@ -24,15 +23,13 @@ import { AuthTokenService } from "../../infrastructure/services/jwt/AuthTokenSer
 import { CommunityRealtimeService } from "../../infrastructure/websocket/CommunityRealtimeService";
 import { CommunityWebSocketGateway } from "../../infrastructure/websocket/CommunityWebSocketGateway";
 import { CommunityController } from "../../presentation/http/controllers/community/CommunityController";
-import { marketSymbolRegistry } from "../market/container";
-import { notificationService } from "../notification/container";
 import { getUploadSignatureUseCase } from "../user/container";
 
 /**
  * Composition root for the Community Chat & Moderation domain.
  *
  * Wires channel/message/moderation repositories, `/ws/community` WebSocket gateway,
- * Redis rate limiting, market ticker validation, mention notifications, and use cases.
+ * Redis rate limiting, and use cases.
  */
 const userRepository = new UserRepository();
 const authTokenService = new AuthTokenService();
@@ -54,11 +51,8 @@ const communityRealtimeService = new CommunityRealtimeService(
 
 export const communityCoordinator = new CommunityCoordinator(
   communityChannelRepository,
-  communityMessageRepository,
   communityModerationRepository,
   userRepository,
-  marketSymbolRegistry,
-  notificationService,
   communityRealtimeService,
   env.CLOUDINARY_CLOUD_NAME
 );
@@ -104,10 +98,6 @@ const reportCommunityMessageUseCase = new ReportCommunityMessageUseCase(
   rateLimiter,
   communityCoordinator
 );
-const searchCommunityMembersUseCase = new SearchCommunityMembersUseCase(
-  communityMessageRepository,
-  communityCoordinator
-);
 
 export const createCommunityChannelUseCase = new CreateCommunityChannelUseCase(
   communityChannelRepository,
@@ -144,6 +134,5 @@ export const communityController = new CommunityController(
   toggleMessageReactionUseCase,
   markChannelReadUseCase,
   reportCommunityMessageUseCase,
-  searchCommunityMembersUseCase,
   getUploadSignatureUseCase
 );

@@ -143,6 +143,5 @@ export const ApiRoutes = {
     MESSAGE_ITEM: "/messages/:messageId",
     MESSAGE_REACTIONS: "/messages/:messageId/reactions",
     MESSAGE_REPORT: "/messages/:messageId/report",
-    MEMBERS_SEARCH: "/members/search",
   },
 } as const;

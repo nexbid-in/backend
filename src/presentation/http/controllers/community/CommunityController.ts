@@ -6,7 +6,6 @@ import { IGetChannelMessagesUseCase } from "../../../../application/interface/us
 import { IGetCommunityChannelsUseCase } from "../../../../application/interface/use-cases/community/IGetCommunityChannelsUseCase";
 import { IMarkChannelReadUseCase } from "../../../../application/interface/use-cases/community/IMarkChannelReadUseCase";
 import { IReportCommunityMessageUseCase } from "../../../../application/interface/use-cases/community/IReportCommunityMessageUseCase";
-import { ISearchCommunityMembersUseCase } from "../../../../application/interface/use-cases/community/ISearchCommunityMembersUseCase";
 import { ISendCommunityMessageUseCase } from "../../../../application/interface/use-cases/community/ISendCommunityMessageUseCase";
 import { IToggleMessageReactionUseCase } from "../../../../application/interface/use-cases/community/IToggleMessageReactionUseCase";
 import { IGetUploadSignatureUseCase } from "../../../../application/interface/use-cases/user/IGetUploadSignatureUseCase";
@@ -23,7 +22,6 @@ import {
   markChannelReadSchema,
   messageIdParamsSchema,
   reportMessageSchema,
-  searchMembersQuerySchema,
   sendCommunityMessageSchema,
   toggleReactionSchema,
 } from "../../validators/CommunityValidator";
@@ -31,7 +29,7 @@ import {
 /**
  * HTTP controller handling user-facing community chat operations:
  * channels, message history, posting, editing, deleting, reactions,
- * read-receipts, member mention search, reporting, and upload signatures.
+ * read-receipts, reporting, and upload signatures.
  */
 export class CommunityController {
   constructor(
@@ -43,7 +41,6 @@ export class CommunityController {
     private readonly _toggleReactionUseCase: IToggleMessageReactionUseCase,
     private readonly _markChannelReadUseCase: IMarkChannelReadUseCase,
     private readonly _reportMessageUseCase: IReportCommunityMessageUseCase,
-    private readonly _searchMembersUseCase: ISearchCommunityMembersUseCase,
     private readonly _getUploadSignatureUseCase: IGetUploadSignatureUseCase
   ) {}
 
@@ -282,28 +279,6 @@ export class CommunityController {
         res,
         HttpStatus.CREATED,
         SuccessMessages.COMMUNITY_MESSAGE_REPORTED,
-        result
-      );
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  async searchMembers(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> {
-    try {
-      const { userId } = this.requireAuth(req);
-      const { q, limit } = searchMembersQuerySchema.parse(req.query);
-
-      const result = await this._searchMembersUseCase.execute(userId, q, limit);
-
-      ApiResponse.success(
-        res,
-        HttpStatus.OK,
-        SuccessMessages.COMMUNITY_MEMBERS_RETRIEVED,
         result
       );
     } catch (error) {

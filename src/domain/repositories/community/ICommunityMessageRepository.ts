@@ -75,11 +75,4 @@ export interface ICommunityMessageRepository {
     parentMessageId: string,
     channelId: string
   ): Promise<boolean>;
-
-  findActiveMemberIds(userIds: string[]): Promise<string[]>;
-
-  searchMembers(
-    query: string,
-    limit: number
-  ): Promise<CommunitySenderSnapshot[]>;
 }

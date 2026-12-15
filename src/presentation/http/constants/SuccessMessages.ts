@@ -94,6 +94,5 @@ export const SuccessMessages = {
   COMMUNITY_REPORTS_RETRIEVED: "Community reports retrieved successfully",
   COMMUNITY_REPORT_REVIEWED: "Community report reviewed successfully",
   COMMUNITY_USER_MODERATED: "Community moderation status updated successfully",
-  COMMUNITY_MEMBERS_RETRIEVED: "Community members retrieved successfully",
   COMMUNITY_UPLOAD_SIGNATURE_GENERATED: "Community attachment upload signature generated successfully",
 } as const;

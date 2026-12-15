@@ -43,14 +43,6 @@ const DEFAULT_CHANNELS: Array<{
     type: CommunityChannelType.PUBLIC,
     sortOrder: 2,
   },
-  {
-    slug: "trade-ideas",
-    name: "Trade Ideas",
-    description:
-      "Share technical setups, chart screenshots, and symbol analysis with peers.",
-    type: CommunityChannelType.PUBLIC,
-    sortOrder: 3,
-  },
 ];
 
 /**

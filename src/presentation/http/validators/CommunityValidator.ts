@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { CommunityChannelType } from "../../../domain/entities/community/CommunityChannel";
-import { CommunityMessageType } from "../../../domain/entities/community/CommunityMessage";
 import { CommunityModerationAction } from "../../../domain/entities/community/CommunityModeration";
 import {
   CommunityReportReason,
@@ -10,16 +9,6 @@ import {
 const attachmentUrlsSchema = z
   .array(z.string().trim().url("Invalid attachment URL"))
   .max(3, "At most 3 attachments are allowed per message")
-  .optional();
-
-const mentionedSymbolsSchema = z
-  .array(z.string().trim().min(1).max(20))
-  .max(5, "At most 5 stock symbols can be tagged")
-  .optional();
-
-const mentionedUserIdsSchema = z
-  .array(z.string().trim().min(1).max(64))
-  .max(10, "At most 10 users can be mentioned")
   .optional();
 
 export const channelIdParamsSchema = z.object({
@@ -52,7 +41,6 @@ export const getChannelMessagesQuerySchema = z.object({
 
 export const sendCommunityMessageSchema = z
   .object({
-    type: z.nativeEnum(CommunityMessageType).optional(),
     body: z
       .string()
       .trim()
@@ -60,8 +48,6 @@ export const sendCommunityMessageSchema = z
       .optional(),
     parentMessageId: z.string().uuid("Invalid reply message ID").optional(),
     attachmentUrls: attachmentUrlsSchema,
-    mentionedSymbols: mentionedSymbolsSchema,
-    mentionedUserIds: mentionedUserIdsSchema,
   })
   .refine(
     (data) =>
@@ -79,8 +65,6 @@ export const editCommunityMessageSchema = z.object({
     .trim()
     .min(1, "Message body is required")
     .max(2000, "Message cannot exceed 2000 characters"),
-  mentionedSymbols: mentionedSymbolsSchema,
-  mentionedUserIds: mentionedUserIdsSchema,
 });
 
 export const toggleReactionSchema = z.object({
@@ -98,16 +82,6 @@ export const reportMessageSchema = z.object({
     .trim()
     .max(500, "Report details cannot exceed 500 characters")
     .optional(),
-});
-
-export const searchMembersQuerySchema = z.object({
-  q: z
-    .string()
-    .trim()
-    .max(50)
-    .optional()
-    .default(""),
-  limit: z.coerce.number().int().min(1).max(20).default(10),
 });
 
 export const createCommunityChannelSchema = z.object({

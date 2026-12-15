@@ -8,7 +8,6 @@ import {
 import {
   CommunityMessageView,
   CommunityReactionSummary,
-  CommunitySenderSnapshot,
   ICommunityMessageRepository,
   MessageHistoryQueryOptions,
   PaginatedMessagesResult,
@@ -66,8 +65,6 @@ export class CommunityMessageRepository implements ICommunityMessageRepository {
             type: message.type,
             body: message.body,
             attachmentUrls: message.attachmentUrls,
-            mentionedSymbols: message.mentionedSymbols,
-            mentionedUserIds: message.mentionedUserIds,
             isPinned: message.isPinned,
             editedAt: message.editedAt,
             deletedAt: message.deletedAt,
@@ -204,8 +201,6 @@ export class CommunityMessageRepository implements ICommunityMessageRepository {
         where: { id: message.id },
         data: {
           body: message.body,
-          mentionedSymbols: message.mentionedSymbols,
-          mentionedUserIds: message.mentionedUserIds,
           isPinned: message.isPinned,
           editedAt: message.editedAt,
           deletedAt: message.deletedAt,
@@ -290,59 +285,6 @@ export class CommunityMessageRepository implements ICommunityMessageRepository {
     }
   }
 
-  async findActiveMemberIds(userIds: string[]): Promise<string[]> {
-    if (userIds.length === 0) {
-      return [];
-    }
-
-    try {
-      const rows = await prisma.user.findMany({
-        where: {
-          id: { in: userIds },
-          isBlocked: false,
-        },
-        select: { id: true },
-      });
-      return rows.map((r) => r.id);
-    } catch (error) {
-      handlePrismaError(error);
-    }
-  }
-
-  async searchMembers(
-    query: string,
-    limit: number
-  ): Promise<CommunitySenderSnapshot[]> {
-    try {
-      const trimmed = query.trim();
-      const rows = await prisma.user.findMany({
-        where: {
-          isBlocked: false,
-          ...(trimmed
-            ? {
-                OR: [
-                  { firstName: { contains: trimmed, mode: "insensitive" } },
-                  { lastName: { contains: trimmed, mode: "insensitive" } },
-                ],
-              }
-            : {}),
-        },
-        orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
-        take: limit,
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          profileImage: true,
-          role: true,
-        },
-      });
-      return rows;
-    } catch (error) {
-      handlePrismaError(error);
-    }
-  }
-
   private toDomain(
     row: Prisma.CommunityMessageGetPayload<object>
   ): CommunityMessage {
@@ -354,8 +296,6 @@ export class CommunityMessageRepository implements ICommunityMessageRepository {
       type: row.type as CommunityMessageType,
       body: row.body,
       attachmentUrls: row.attachmentUrls,
-      mentionedSymbols: row.mentionedSymbols,
-      mentionedUserIds: row.mentionedUserIds,
       isPinned: row.isPinned,
       editedAt: row.editedAt,
       deletedAt: row.deletedAt,

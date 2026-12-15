@@ -52,8 +52,6 @@ export interface CommunityMessageResponseDTO {
   type: CommunityMessageType;
   body: string;
   attachmentUrls: string[];
-  mentionedSymbols: string[];
-  mentionedUserIds: string[];
   isPinned: boolean;
   isDeleted: boolean;
   editedAt: string | null;
@@ -90,18 +88,13 @@ export interface ChannelMessagesResponseDTO {
 }
 
 export interface SendCommunityMessageRequestDTO {
-  type?: CommunityMessageType;
   body?: string;
   parentMessageId?: string;
   attachmentUrls?: string[];
-  mentionedSymbols?: string[];
-  mentionedUserIds?: string[];
 }
 
 export interface EditCommunityMessageRequestDTO {
   body: string;
-  mentionedSymbols?: string[];
-  mentionedUserIds?: string[];
 }
 
 export interface ToggleMessageReactionRequestDTO {
@@ -121,14 +114,6 @@ export interface MarkChannelReadRequestDTO {
 export interface ReportCommunityMessageRequestDTO {
   reason: CommunityReportReason;
   details?: string;
-}
-
-export interface CommunityMemberSummaryDTO {
-  id: string;
-  firstName: string;
-  lastName: string;
-  profileImage: string | null;
-  role: string;
 }
 
 export interface CreateCommunityChannelRequestDTO {

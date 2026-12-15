@@ -46,13 +46,6 @@ async function main() {
       sortOrder: 2,
     },
     {
-      slug: 'trade-ideas',
-      name: 'Trade Ideas',
-      description: 'Share technical setups, chart screenshots, and symbol analysis with peers.',
-      type: 'PUBLIC' as const,
-      sortOrder: 3,
-    },
-    {
       slug: 'announcements',
       name: 'Announcements',
       description: 'Official NexBid platform updates, maintenance notices, and community guidelines.',

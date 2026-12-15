@@ -101,8 +101,6 @@ export class CommunityDTOMapper {
       type: view.message.type,
       body: isDeleted ? DELETED_MESSAGE_PLACEHOLDER : view.message.body,
       attachmentUrls: isDeleted ? [] : view.message.attachmentUrls,
-      mentionedSymbols: isDeleted ? [] : view.message.mentionedSymbols,
-      mentionedUserIds: isDeleted ? [] : view.message.mentionedUserIds,
       isPinned: isDeleted ? false : view.message.isPinned,
       isDeleted,
       editedAt: view.message.editedAt

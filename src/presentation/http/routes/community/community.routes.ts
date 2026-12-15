@@ -15,12 +15,6 @@ router.get(
 );
 
 router.get(
-  ApiRoutes.COMMUNITY.MEMBERS_SEARCH,
-  authMiddleware,
-  communityController.searchMembers.bind(communityController)
-);
-
-router.get(
   ApiRoutes.COMMUNITY.CHANNELS,
   authMiddleware,
   communityController.getChannels.bind(communityController)

@@ -4,7 +4,6 @@ import {
 } from "../../../domain/entities/community/CommunityMessage";
 import { ICommunityChannelRepository } from "../../../domain/repositories/community/ICommunityChannelRepository";
 import { ICommunityMessageRepository } from "../../../domain/repositories/community/ICommunityMessageRepository";
-import { CommunityContentParser } from "../../../domain/services/community/CommunityContentParser";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import {
@@ -20,7 +19,7 @@ const MESSAGE_RATE_LIMIT = 10;
 const MESSAGE_RATE_WINDOW_SECONDS = 15;
 
 /**
- * Validates participation permissions, rate limits, attachments, symbol tags, and parent replies
+ * Validates participation permissions, rate limits, attachments, and parent replies
  * before persisting and broadcasting a new community message.
  */
 export class SendCommunityMessageUseCase implements ISendCommunityMessageUseCase {
@@ -36,7 +35,7 @@ export class SendCommunityMessageUseCase implements ISendCommunityMessageUseCase
     channelId: string,
     payload: SendCommunityMessageRequestDTO
   ): Promise<CommunityMessageResponseDTO> {
-    const { role, fullName } = await this._coordinator.assertCanParticipate(userId);
+    const { role } = await this._coordinator.assertCanParticipate(userId);
 
     const channel = await this._channelRepo.findById(channelId);
     if (!channel) {
@@ -71,38 +70,18 @@ export class SendCommunityMessageUseCase implements ISendCommunityMessageUseCase
     );
     const body = payload.body?.trim() ?? "";
 
-    const parsedSymbols = CommunityContentParser.extractStockSymbols(
-      body,
-      payload.mentionedSymbols
-    );
-    const mentionedSymbols =
-      this._coordinator.filterKnownMarketSymbols(parsedSymbols);
-
-    const mentionedUserIds = await this._coordinator.filterValidMentionedUserIds(
-      userId,
-      payload.mentionedUserIds
-    );
-
-    const messageType =
-      payload.type === CommunityMessageType.TRADE_IDEA
-        ? CommunityMessageType.TRADE_IDEA
-        : CommunityMessageType.TEXT;
-
     const entity = CommunityMessage.create({
       channelId: channel.id,
       senderId: userId,
       parentMessageId: payload.parentMessageId ?? null,
-      type: messageType,
+      type: CommunityMessageType.TEXT,
       body,
       attachmentUrls,
-      mentionedSymbols,
-      mentionedUserIds,
     });
 
     const savedView = await this._messageRepo.create(entity);
 
     this._coordinator.emitMessageCreated(channel.id, savedView);
-    void this._coordinator.notifyMentionedUsers(channel, savedView, fullName);
 
     return CommunityDTOMapper.toMessageDTO(savedView);
   }

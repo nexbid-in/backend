@@ -1,6 +1,5 @@
 import { ICommunityChannelRepository } from "../../../domain/repositories/community/ICommunityChannelRepository";
 import { ICommunityMessageRepository } from "../../../domain/repositories/community/ICommunityMessageRepository";
-import { CommunityContentParser } from "../../../domain/services/community/CommunityContentParser";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
 import {
@@ -12,7 +11,7 @@ import { CommunityDTOMapper } from "../../mapper/community/CommunityDTOMapper";
 import { CommunityCoordinator } from "../../services/community/CommunityCoordinator";
 
 /**
- * Updates the text and extracted market tags of an existing community message owned by the caller.
+ * Updates the text of an existing community message owned by the caller.
  */
 export class EditCommunityMessageUseCase implements IEditCommunityMessageUseCase {
   constructor(
@@ -41,19 +40,7 @@ export class EditCommunityMessageUseCase implements IEditCommunityMessageUseCase
       throw new AppError(ErrorCodes.COMMUNITY_CHANNEL_ARCHIVED);
     }
 
-    const parsedSymbols = CommunityContentParser.extractStockSymbols(
-      payload.body,
-      payload.mentionedSymbols
-    );
-    const mentionedSymbols =
-      this._coordinator.filterKnownMarketSymbols(parsedSymbols);
-
-    const mentionedUserIds = await this._coordinator.filterValidMentionedUserIds(
-      userId,
-      payload.mentionedUserIds
-    );
-
-    message.edit(userId, payload.body, mentionedSymbols, mentionedUserIds);
+    message.edit(userId, payload.body);
 
     const updatedView = await this._messageRepo.update(message, userId);
     this._coordinator.emitMessageUpdated(channel.id, updatedView);

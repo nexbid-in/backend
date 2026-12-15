@@ -48,12 +48,6 @@ export class MarketSymbolMapper {
     this.symbolToFeedMap.delete(spacelessSym);
   }
 
-  hasSymbol(symbol: string): boolean {
-    const raw = symbol.toUpperCase().trim();
-    const spaceless = raw.replace(/\s+/g, "");
-    return this.symbolToFeedMap.has(raw) || this.symbolToFeedMap.has(spaceless);
-  }
-
   toFeedSymbol(symbol: string): string {
     const raw = symbol.toUpperCase().trim();
 
