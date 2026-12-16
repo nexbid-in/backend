@@ -54,7 +54,7 @@ export const communityCoordinator = new CommunityCoordinator(
   communityModerationRepository,
   userRepository,
   communityRealtimeService,
-  env.CLOUDINARY_CLOUD_NAME
+  `${env.CLOUDINARY_BASE_URL.replace(/\/+$/, "")}/${env.CLOUDINARY_CLOUD_NAME}/`
 );
 
 const getCommunityChannelsUseCase = new GetCommunityChannelsUseCase(

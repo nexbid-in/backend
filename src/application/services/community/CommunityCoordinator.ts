@@ -15,21 +15,17 @@ export const COMMUNITY_UPLOAD_FOLDER = "nexbid/community";
 /**
  * Shared application coordinator encapsulating cross-cutting community rules:
  * - User access/moderation checks
- * - Cloudinary attachment validation
+ * - Attachment URL prefix/folder validation
  * - Real-time WebSocket broadcasts
  */
 export class CommunityCoordinator {
-  private readonly _allowedCloudinaryPrefix: string;
-
   constructor(
     private readonly _channelRepo: ICommunityChannelRepository,
     private readonly _moderationRepo: ICommunityModerationRepository,
     private readonly _userRepo: IUserRepository,
     private readonly _realtimeService: ICommunityRealtimeService,
-    cloudinaryCloudName: string
-  ) {
-    this._allowedCloudinaryPrefix = `https://res.cloudinary.com/${cloudinaryCloudName}/`;
-  }
+    private readonly _allowedAttachmentUrlPrefix: string
+  ) {}
 
   async ensureDefaultChannels(): Promise<void> {
     await this._channelRepo.ensureDefaultChannels();
@@ -95,7 +91,7 @@ export class CommunityCoordinator {
 
     for (const url of cleaned) {
       if (
-        !url.startsWith(this._allowedCloudinaryPrefix) ||
+        !url.startsWith(this._allowedAttachmentUrlPrefix) ||
         !url.includes(`/${COMMUNITY_UPLOAD_FOLDER}/`)
       ) {
         throw new AppError(ErrorCodes.COMMUNITY_INVALID_ATTACHMENT_URL);
