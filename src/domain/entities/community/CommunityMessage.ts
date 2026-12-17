@@ -22,6 +22,20 @@ export const ALLOWED_COMMUNITY_REACTIONS = [
 export type AllowedCommunityReaction =
   (typeof ALLOWED_COMMUNITY_REACTIONS)[number];
 
+const SINGLE_EMOJI_REGEX =
+  /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)$/u;
+
+/**
+ * Validates that a reaction string is a single Unicode emoji grapheme.
+ */
+export function isValidCommunityReactionEmoji(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 32) {
+    return false;
+  }
+  return SINGLE_EMOJI_REGEX.test(trimmed);
+}
+
 export interface CommunityMessageProps {
   id?: string;
   channelId: string;

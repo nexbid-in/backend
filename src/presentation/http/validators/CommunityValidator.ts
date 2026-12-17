@@ -68,7 +68,7 @@ export const editCommunityMessageSchema = z.object({
 });
 
 export const toggleReactionSchema = z.object({
-  emoji: z.string().trim().min(1, "Reaction emoji is required").max(16),
+  emoji: z.string().trim().min(1, "Reaction emoji is required").max(32),
 });
 
 export const markChannelReadSchema = z.object({

@@ -1,4 +1,4 @@
-import { ALLOWED_COMMUNITY_REACTIONS } from "../../../domain/entities/community/CommunityMessage";
+import { isValidCommunityReactionEmoji } from "../../../domain/entities/community/CommunityMessage";
 import { ICommunityChannelRepository } from "../../../domain/repositories/community/ICommunityChannelRepository";
 import { ICommunityMessageRepository } from "../../../domain/repositories/community/ICommunityMessageRepository";
 import { AppError } from "../../../shared/errors/AppError";
@@ -30,9 +30,7 @@ export class ToggleMessageReactionUseCase
     await this._coordinator.assertCanParticipate(userId);
 
     const emoji = payload.emoji.trim();
-    if (
-      !(ALLOWED_COMMUNITY_REACTIONS as readonly string[]).includes(emoji)
-    ) {
+    if (!isValidCommunityReactionEmoji(emoji)) {
       throw new AppError(ErrorCodes.COMMUNITY_INVALID_REACTION);
     }
 
