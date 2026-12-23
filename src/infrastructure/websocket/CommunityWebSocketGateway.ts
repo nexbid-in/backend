@@ -2,6 +2,7 @@ import { IncomingMessage } from "http";
 import { Duplex } from "stream";
 import { RawData, WebSocket, WebSocketServer } from "ws";
 import { IAuthTokenService } from "../../application/interface/services/ITokenService";
+import { ICommunityChannelRepository } from "../../domain/repositories/community/ICommunityChannelRepository";
 import { ICommunityModerationRepository } from "../../domain/repositories/community/ICommunityModerationRepository";
 import { IUserRepository } from "../../domain/repositories/user/IUserRepository";
 import { logger } from "../logging/logger";
@@ -12,6 +13,7 @@ interface CommunitySocket extends WebSocket {
   role?: string;
   displayName?: string;
   channels?: Set<string>;
+  joinedChannelIds?: Set<string>;
 }
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
@@ -33,7 +35,8 @@ export class CommunityWebSocketGateway {
   constructor(
     private readonly _tokenService: IAuthTokenService,
     private readonly _userRepo: IUserRepository,
-    private readonly _moderationRepo: ICommunityModerationRepository
+    private readonly _moderationRepo: ICommunityModerationRepository,
+    private readonly _channelRepo: ICommunityChannelRepository
   ) {
     this.wss = new WebSocketServer({ noServer: true });
     this.heartbeatTimer = setInterval(
@@ -71,9 +74,10 @@ export class CommunityWebSocketGateway {
     }
 
     try {
-      const [user, moderation] = await Promise.all([
+      const [user, moderation, joinedChannelIds] = await Promise.all([
         this._userRepo.findById(userId),
         this._moderationRepo.findUserModeration(userId),
+        this._channelRepo.findJoinedChannelIds(userId),
       ]);
 
       if (!user || user.isBlocked || moderation?.isBanned) {
@@ -88,7 +92,8 @@ export class CommunityWebSocketGateway {
           ws as CommunitySocket,
           userId,
           role,
-          displayName
+          displayName,
+          joinedChannelIds
         );
       });
     } catch (error) {
@@ -154,13 +159,43 @@ export class CommunityWebSocketGateway {
       return 0;
     }
 
-    const uniqueUsers = new Set<string>();
+    const uniqueMembers = new Set<string>();
     for (const ws of subscribers) {
-      if (ws.userId) {
-        uniqueUsers.add(ws.userId);
+      if (ws.userId && ws.joinedChannelIds?.has(channelId)) {
+        uniqueMembers.add(ws.userId);
       }
     }
-    return uniqueUsers.size;
+    return uniqueMembers.size;
+  }
+
+  public syncUserChannelMembership(
+    userId: string,
+    channelId: string,
+    isJoined: boolean
+  ): void {
+    const sockets = this.userSockets.get(userId);
+    if (!sockets || sockets.size === 0) {
+      return;
+    }
+
+    let viewingChannel = false;
+    for (const ws of sockets) {
+      if (!ws.joinedChannelIds) {
+        ws.joinedChannelIds = new Set<string>();
+      }
+      if (isJoined) {
+        ws.joinedChannelIds.add(channelId);
+      } else {
+        ws.joinedChannelIds.delete(channelId);
+      }
+      if (ws.channels?.has(channelId)) {
+        viewingChannel = true;
+      }
+    }
+
+    if (viewingChannel) {
+      this.broadcastChannelPresence(channelId);
+    }
   }
 
   public close(): void {
@@ -172,13 +207,15 @@ export class CommunityWebSocketGateway {
     ws: CommunitySocket,
     userId: string,
     role: string,
-    displayName: string
+    displayName: string,
+    joinedChannelIds: string[]
   ): void {
     ws.isAlive = true;
     ws.userId = userId;
     ws.role = role;
     ws.displayName = displayName;
     ws.channels = new Set<string>();
+    ws.joinedChannelIds = new Set<string>(joinedChannelIds);
 
     let sockets = this.userSockets.get(userId);
     const isNewOnlineUser = !sockets || sockets.size === 0;
@@ -284,7 +321,20 @@ export class CommunityWebSocketGateway {
     }
     subscribers.add(ws);
 
-    this.broadcastChannelPresence(channelId);
+    if (ws.joinedChannelIds?.has(channelId)) {
+      this.broadcastChannelPresence(channelId);
+    } else if (ws.readyState === WebSocket.OPEN) {
+      ws.send(
+        JSON.stringify({
+          type: "CHANNEL_PRESENCE_UPDATE",
+          data: {
+            channelId,
+            channelOnlineCount: this.getChannelOnlineCount(channelId),
+            onlineUsersCount: this.getOnlineUsersCount(),
+          },
+        })
+      );
+    }
   }
 
   private leaveChannel(ws: CommunitySocket, channelId: string): void {
@@ -297,7 +347,7 @@ export class CommunityWebSocketGateway {
     subscribers.delete(ws);
     if (subscribers.size === 0) {
       this.channelSockets.delete(channelId);
-    } else {
+    } else if (ws.joinedChannelIds?.has(channelId)) {
       this.broadcastChannelPresence(channelId);
     }
   }
@@ -308,7 +358,12 @@ export class CommunityWebSocketGateway {
     isTyping: boolean
   ): void {
     const subscribers = this.channelSockets.get(channelId);
-    if (!subscribers || subscribers.size === 0 || !senderSocket.userId) {
+    if (
+      !subscribers ||
+      subscribers.size === 0 ||
+      !senderSocket.userId ||
+      !senderSocket.joinedChannelIds?.has(channelId)
+    ) {
       return;
     }
 

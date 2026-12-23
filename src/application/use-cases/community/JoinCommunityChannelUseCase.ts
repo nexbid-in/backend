@@ -35,7 +35,12 @@ export class JoinCommunityChannelUseCase
       userId
     );
 
-    this._coordinator.emitChannelMembershipUpdated(channel.id, memberCount);
+    this._coordinator.emitChannelMembershipUpdated(
+      channel.id,
+      memberCount,
+      userId,
+      true
+    );
 
     return {
       channelId: channel.id,

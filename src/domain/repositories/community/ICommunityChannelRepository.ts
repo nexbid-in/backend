@@ -49,6 +49,8 @@ export interface ICommunityChannelRepository {
 
   isUserMember(channelId: string, userId: string): Promise<boolean>;
 
+  findJoinedChannelIds(userId: string): Promise<string[]>;
+
   getMembershipSnapshot(
     channelId: string,
     userId: string

@@ -44,7 +44,8 @@ export const communityModerationRepository = new CommunityModerationRepository()
 export const communityWebSocketGateway = new CommunityWebSocketGateway(
   authTokenService,
   userRepository,
-  communityModerationRepository
+  communityModerationRepository,
+  communityChannelRepository
 );
 
 const communityRealtimeService = new CommunityRealtimeService(

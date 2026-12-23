@@ -32,7 +32,12 @@ export class LeaveCommunityChannelUseCase
       userId
     );
 
-    this._coordinator.emitChannelMembershipUpdated(channel.id, memberCount);
+    this._coordinator.emitChannelMembershipUpdated(
+      channel.id,
+      memberCount,
+      userId,
+      false
+    );
 
     return {
       channelId: channel.id,

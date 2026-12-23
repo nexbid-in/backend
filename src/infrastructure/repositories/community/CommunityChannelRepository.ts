@@ -282,6 +282,18 @@ export class CommunityChannelRepository implements ICommunityChannelRepository {
     }
   }
 
+  async findJoinedChannelIds(userId: string): Promise<string[]> {
+    try {
+      const rows = await prisma.communityChannelMember.findMany({
+        where: { userId },
+        select: { channelId: true },
+      });
+      return rows.map((row) => row.channelId);
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
   async getMembershipSnapshot(
     channelId: string,
     userId: string

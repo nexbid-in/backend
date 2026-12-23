@@ -65,7 +65,13 @@ export class CommunityRealtimeService implements ICommunityRealtimeService {
     this._wsGateway.broadcastToAll("CHANNEL_UPDATED", channel);
   }
 
-  emitChannelMembershipUpdated(channelId: string, memberCount: number): void {
+  emitChannelMembershipUpdated(
+    channelId: string,
+    memberCount: number,
+    userId: string,
+    isJoined: boolean
+  ): void {
+    this._wsGateway.syncUserChannelMembership(userId, channelId, isJoined);
     this._wsGateway.broadcastToAll("CHANNEL_MEMBERSHIP_UPDATED", {
       channelId,
       memberCount,

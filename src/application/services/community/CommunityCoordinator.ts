@@ -154,8 +154,18 @@ export class CommunityCoordinator {
     );
   }
 
-  emitChannelMembershipUpdated(channelId: string, memberCount: number): void {
-    this._realtimeService.emitChannelMembershipUpdated(channelId, memberCount);
+  emitChannelMembershipUpdated(
+    channelId: string,
+    memberCount: number,
+    userId: string,
+    isJoined: boolean
+  ): void {
+    this._realtimeService.emitChannelMembershipUpdated(
+      channelId,
+      memberCount,
+      userId,
+      isJoined
+    );
   }
 
   emitReactionUpdated(
