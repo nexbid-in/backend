@@ -14,6 +14,9 @@ export interface CommunityChannelSummaryDTO {
   type: CommunityChannelType;
   isArchived: boolean;
   isReadOnly: boolean;
+  isJoined: boolean;
+  joinedAt: string | null;
+  memberCount: number;
   sortOrder: number;
   unreadCount: number;
   lastReadAt: string | null;
@@ -109,6 +112,13 @@ export interface ToggleMessageReactionResponseDTO {
 
 export interface MarkChannelReadRequestDTO {
   lastReadMessageId?: string;
+}
+
+export interface ChannelMembershipResponseDTO {
+  channelId: string;
+  isJoined: boolean;
+  joinedAt: string | null;
+  memberCount: number;
 }
 
 export interface ReportCommunityMessageRequestDTO {

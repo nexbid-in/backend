@@ -2,6 +2,9 @@ import { CommunityChannel } from "../../entities/community/CommunityChannel";
 
 export interface ChannelListItemView {
   channel: CommunityChannel;
+  isJoined: boolean;
+  joinedAt: Date | null;
+  memberCount: number;
   unreadCount: number;
   lastReadAt: Date | null;
   lastMessagePreview: {
@@ -10,6 +13,12 @@ export interface ChannelListItemView {
     senderName: string;
     createdAt: Date;
   } | null;
+}
+
+export interface ChannelMembershipSnapshot {
+  isJoined: boolean;
+  joinedAt: Date | null;
+  memberCount: number;
 }
 
 /**
@@ -37,4 +46,24 @@ export interface ICommunityChannelRepository {
     lastReadMessageId?: string | null,
     readAt?: Date
   ): Promise<void>;
+
+  isUserMember(channelId: string, userId: string): Promise<boolean>;
+
+  getMembershipSnapshot(
+    channelId: string,
+    userId: string
+  ): Promise<ChannelMembershipSnapshot>;
+
+  getChannelMemberCount(channelId: string): Promise<number>;
+
+  joinChannel(
+    channelId: string,
+    userId: string,
+    joinedAt?: Date
+  ): Promise<{ joinedAt: Date; memberCount: number }>;
+
+  leaveChannel(
+    channelId: string,
+    userId: string
+  ): Promise<{ memberCount: number }>;
 }

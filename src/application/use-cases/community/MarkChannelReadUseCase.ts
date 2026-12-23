@@ -25,6 +25,7 @@ export class MarkChannelReadUseCase implements IMarkChannelReadUseCase {
     if (!channel) {
       throw new AppError(ErrorCodes.COMMUNITY_CHANNEL_NOT_FOUND);
     }
+    await this._coordinator.assertChannelMember(channel.id, userId);
 
     const readAt = new Date();
     await this._channelRepo.markChannelRead(

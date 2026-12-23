@@ -80,6 +80,7 @@ export const ErrorMessages = {
   COMMUNITY_CHANNEL_ALREADY_EXISTS: "A community channel with this slug already exists.",
   COMMUNITY_CHANNEL_ARCHIVED: "This community channel is archived and no longer accepts messages.",
   COMMUNITY_CHANNEL_READ_ONLY: "Only administrators can post in this announcement channel.",
+  COMMUNITY_CHANNEL_NOT_JOINED: "You must join this channel before participating.",
   COMMUNITY_MESSAGE_NOT_FOUND: "Community message not found.",
   COMMUNITY_MESSAGE_ALREADY_DELETED: "This message has already been deleted.",
   COMMUNITY_MESSAGE_EDIT_FORBIDDEN: "You can only edit your own messages.",

@@ -349,6 +349,11 @@ export const HttpErrorMap: Record<
     message: ErrorMessages.COMMUNITY_CHANNEL_READ_ONLY,
   },
 
+  [ErrorCodes.COMMUNITY_CHANNEL_NOT_JOINED]: {
+    status: HttpStatus.FORBIDDEN,
+    message: ErrorMessages.COMMUNITY_CHANNEL_NOT_JOINED,
+  },
+
   [ErrorCodes.COMMUNITY_MESSAGE_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: ErrorMessages.COMMUNITY_MESSAGE_NOT_FOUND,

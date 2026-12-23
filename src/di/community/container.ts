@@ -5,6 +5,8 @@ import { EditCommunityMessageUseCase } from "../../application/use-cases/communi
 import { GetChannelMessagesUseCase } from "../../application/use-cases/community/GetChannelMessagesUseCase";
 import { GetCommunityChannelsUseCase } from "../../application/use-cases/community/GetCommunityChannelsUseCase";
 import { GetCommunityReportsUseCase } from "../../application/use-cases/community/GetCommunityReportsUseCase";
+import { JoinCommunityChannelUseCase } from "../../application/use-cases/community/JoinCommunityChannelUseCase";
+import { LeaveCommunityChannelUseCase } from "../../application/use-cases/community/LeaveCommunityChannelUseCase";
 import { MarkChannelReadUseCase } from "../../application/use-cases/community/MarkChannelReadUseCase";
 import { ModerateCommunityUserUseCase } from "../../application/use-cases/community/ModerateCommunityUserUseCase";
 import { PinCommunityMessageUseCase } from "../../application/use-cases/community/PinCommunityMessageUseCase";
@@ -61,6 +63,14 @@ const getCommunityChannelsUseCase = new GetCommunityChannelsUseCase(
   communityChannelRepository,
   communityCoordinator,
   communityRealtimeService
+);
+const joinCommunityChannelUseCase = new JoinCommunityChannelUseCase(
+  communityChannelRepository,
+  communityCoordinator
+);
+const leaveCommunityChannelUseCase = new LeaveCommunityChannelUseCase(
+  communityChannelRepository,
+  communityCoordinator
 );
 const getChannelMessagesUseCase = new GetChannelMessagesUseCase(
   communityChannelRepository,
@@ -127,6 +137,8 @@ export const reviewCommunityReportUseCase = new ReviewCommunityReportUseCase(
 
 export const communityController = new CommunityController(
   getCommunityChannelsUseCase,
+  joinCommunityChannelUseCase,
+  leaveCommunityChannelUseCase,
   getChannelMessagesUseCase,
   sendCommunityMessageUseCase,
   editCommunityMessageUseCase,

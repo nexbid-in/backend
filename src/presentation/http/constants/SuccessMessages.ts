@@ -83,6 +83,8 @@ export const SuccessMessages = {
   COMMUNITY_CHANNELS_RETRIEVED: "Community channels retrieved successfully",
   COMMUNITY_CHANNEL_CREATED: "Community channel created successfully",
   COMMUNITY_CHANNEL_UPDATED: "Community channel updated successfully",
+  COMMUNITY_CHANNEL_JOINED: "Joined community channel successfully",
+  COMMUNITY_CHANNEL_LEFT: "Left community channel successfully",
   COMMUNITY_MESSAGES_RETRIEVED: "Community messages retrieved successfully",
   COMMUNITY_MESSAGE_SENT: "Message sent successfully",
   COMMUNITY_MESSAGE_UPDATED: "Message updated successfully",

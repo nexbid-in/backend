@@ -38,8 +38,11 @@ export class UpdateCommunityChannelUseCase
     });
 
     const updated = await this._channelRepo.update(channel);
-    this._coordinator.emitChannelUpdated(updated, "ADMIN");
+    const memberCount = await this._channelRepo.getChannelMemberCount(updated.id);
+    this._coordinator.emitChannelUpdated(updated, "ADMIN", memberCount);
 
-    return CommunityDTOMapper.toStandaloneChannelDTO(updated, "ADMIN");
+    return CommunityDTOMapper.toStandaloneChannelDTO(updated, "ADMIN", {
+      memberCount,
+    });
   }
 }

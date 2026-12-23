@@ -7,6 +7,7 @@ import {
 } from "../../../domain/entities/community/CommunityChannel";
 import {
   ChannelListItemView,
+  ChannelMembershipSnapshot,
   ICommunityChannelRepository,
 } from "../../../domain/repositories/community/ICommunityChannelRepository";
 
@@ -87,6 +88,11 @@ export class CommunityChannelRepository implements ICommunityChannelRepository {
       const channels = await prisma.communityChannel.findMany({
         where: includeArchived ? {} : { isArchived: false },
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        include: {
+          _count: {
+            select: { members: true },
+          },
+        },
       });
 
       if (channels.length === 0) {
@@ -95,7 +101,13 @@ export class CommunityChannelRepository implements ICommunityChannelRepository {
 
       const channelIds = channels.map((c) => c.id);
 
-      const [readStates, latestMessages] = await Promise.all([
+      const [memberships, readStates, latestMessages] = await Promise.all([
+        prisma.communityChannelMember.findMany({
+          where: {
+            userId,
+            channelId: { in: channelIds },
+          },
+        }),
         prisma.communityChannelReadState.findMany({
           where: {
             userId,
@@ -115,30 +127,43 @@ export class CommunityChannelRepository implements ICommunityChannelRepository {
         ),
       ]);
 
+      const membershipMap = new Map(memberships.map((m) => [m.channelId, m]));
       const readStateMap = new Map(readStates.map((r) => [r.channelId, r]));
 
       const unreadCounts = await Promise.all(
         channels.map((channel) => {
+          const membership = membershipMap.get(channel.id);
+          if (!membership) {
+            return Promise.resolve(0);
+          }
+
           const readState = readStateMap.get(channel.id);
+          const effectiveCutoff =
+            readState && readState.lastReadAt > membership.joinedAt
+              ? readState.lastReadAt
+              : membership.joinedAt;
+
           return prisma.communityMessage.count({
             where: {
               channelId: channel.id,
               deletedAt: null,
               senderId: { not: userId },
-              ...(readState
-                ? { createdAt: { gt: readState.lastReadAt } }
-                : {}),
+              createdAt: { gt: effectiveCutoff },
             },
           });
         })
       );
 
       return channels.map((raw, idx) => {
+        const membership = membershipMap.get(raw.id);
         const readState = readStateMap.get(raw.id);
         const latest = latestMessages[idx];
 
         return {
           channel: this.toDomain(raw),
+          isJoined: Boolean(membership),
+          joinedAt: membership?.joinedAt ?? null,
+          memberCount: raw._count.members,
           unreadCount: unreadCounts[idx] ?? 0,
           lastReadAt: readState?.lastReadAt ?? null,
           lastMessagePreview: latest
@@ -237,6 +262,138 @@ export class CommunityChannelRepository implements ICommunityChannelRepository {
           lastReadAt: readAt,
           lastReadMessageId: lastReadMessageId ?? null,
         },
+      });
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async isUserMember(channelId: string, userId: string): Promise<boolean> {
+    try {
+      const member = await prisma.communityChannelMember.findUnique({
+        where: {
+          channelId_userId: { channelId, userId },
+        },
+        select: { id: true },
+      });
+      return Boolean(member);
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async getMembershipSnapshot(
+    channelId: string,
+    userId: string
+  ): Promise<ChannelMembershipSnapshot> {
+    try {
+      const [member, memberCount] = await Promise.all([
+        prisma.communityChannelMember.findUnique({
+          where: {
+            channelId_userId: { channelId, userId },
+          },
+          select: { joinedAt: true },
+        }),
+        prisma.communityChannelMember.count({
+          where: { channelId },
+        }),
+      ]);
+
+      return {
+        isJoined: Boolean(member),
+        joinedAt: member?.joinedAt ?? null,
+        memberCount,
+      };
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async getChannelMemberCount(channelId: string): Promise<number> {
+    try {
+      return await prisma.communityChannelMember.count({
+        where: { channelId },
+      });
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async joinChannel(
+    channelId: string,
+    userId: string,
+    joinedAt: Date = new Date()
+  ): Promise<{ joinedAt: Date; memberCount: number }> {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const existing = await tx.communityChannelMember.findUnique({
+          where: {
+            channelId_userId: { channelId, userId },
+          },
+        });
+
+        let effectiveJoinedAt = existing?.joinedAt ?? joinedAt;
+
+        if (!existing) {
+          const created = await tx.communityChannelMember.create({
+            data: {
+              channelId,
+              userId,
+              joinedAt,
+            },
+          });
+          effectiveJoinedAt = created.joinedAt;
+
+          await tx.communityChannelReadState.upsert({
+            where: {
+              channelId_userId: { channelId, userId },
+            },
+            update: {
+              lastReadAt: effectiveJoinedAt,
+              lastReadMessageId: null,
+            },
+            create: {
+              channelId,
+              userId,
+              lastReadAt: effectiveJoinedAt,
+              lastReadMessageId: null,
+            },
+          });
+        }
+
+        const memberCount = await tx.communityChannelMember.count({
+          where: { channelId },
+        });
+
+        return {
+          joinedAt: effectiveJoinedAt,
+          memberCount,
+        };
+      });
+    } catch (error) {
+      handlePrismaError(error);
+    }
+  }
+
+  async leaveChannel(
+    channelId: string,
+    userId: string
+  ): Promise<{ memberCount: number }> {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        await tx.communityChannelMember.deleteMany({
+          where: { channelId, userId },
+        });
+
+        await tx.communityChannelReadState.deleteMany({
+          where: { channelId, userId },
+        });
+
+        const memberCount = await tx.communityChannelMember.count({
+          where: { channelId },
+        });
+
+        return { memberCount };
       });
     } catch (error) {
       handlePrismaError(error);

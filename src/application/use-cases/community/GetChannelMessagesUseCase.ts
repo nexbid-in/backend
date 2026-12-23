@@ -34,15 +34,22 @@ export class GetChannelMessagesUseCase implements IGetChannelMessagesUseCase {
       throw new AppError(ErrorCodes.COMMUNITY_CHANNEL_NOT_FOUND);
     }
 
-    const result = await this._messageRepo.findChannelMessages({
-      channelId: channel.id,
-      viewerId: userId,
-      before: query.before,
-      limit: query.limit,
-    });
+    const [membership, result] = await Promise.all([
+      this._channelRepo.getMembershipSnapshot(channel.id, userId),
+      this._messageRepo.findChannelMessages({
+        channelId: channel.id,
+        viewerId: userId,
+        before: query.before,
+        limit: query.limit,
+      }),
+    ]);
 
     return {
-      channel: CommunityDTOMapper.toStandaloneChannelDTO(channel, role),
+      channel: CommunityDTOMapper.toStandaloneChannelDTO(
+        channel,
+        role,
+        membership
+      ),
       messages: result.items.map((view) => CommunityDTOMapper.toMessageDTO(view)),
       pinnedMessages: result.pinnedMessages.map((view) =>
         CommunityDTOMapper.toMessageDTO(view)

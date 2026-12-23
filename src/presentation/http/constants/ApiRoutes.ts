@@ -138,6 +138,8 @@ export const ApiRoutes = {
     BASE: "/community",
     UPLOAD_SIGNATURE: "/upload-signature",
     CHANNELS: "/channels",
+    CHANNEL_JOIN: "/channels/:channelId/join",
+    CHANNEL_LEAVE: "/channels/:channelId/leave",
     CHANNEL_MESSAGES: "/channels/:channelId/messages",
     CHANNEL_READ: "/channels/:channelId/read",
     MESSAGE_ITEM: "/messages/:messageId",

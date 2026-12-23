@@ -43,6 +43,7 @@ export class SendCommunityMessageUseCase implements ISendCommunityMessageUseCase
     }
 
     channel.assertCanPost(role);
+    await this._coordinator.assertChannelMember(channel.id, userId);
 
     if (role !== "ADMIN") {
       const allowed = await this._rateLimiter.incrementAndCheck(

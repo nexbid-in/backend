@@ -39,6 +39,7 @@ export class EditCommunityMessageUseCase implements IEditCommunityMessageUseCase
     if (channel.isArchived) {
       throw new AppError(ErrorCodes.COMMUNITY_CHANNEL_ARCHIVED);
     }
+    await this._coordinator.assertChannelMember(channel.id, userId);
 
     message.edit(userId, payload.body);
 

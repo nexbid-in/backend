@@ -53,6 +53,7 @@ model User {
   communityReadStates       CommunityChannelReadState[]
   communityModeration       CommunityUserModeration?
   communityReportsFiled     CommunityMessageReport[]
+  communityChannelMembers   CommunityChannelMember[]
 }
 
 // =============================================================
@@ -610,8 +611,22 @@ model CommunityChannel {
 
   messages      CommunityMessage[]
   readStates    CommunityChannelReadState[]
+  members       CommunityChannelMember[]
 
   @@index([isArchived, sortOrder])
+}
+
+model CommunityChannelMember {
+  id        String           @id @default(uuid())
+  channelId String
+  channel   CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime         @default(now())
+
+  @@unique([channelId, userId])
+  @@index([userId])
+  @@index([channelId])
 }
 
 model CommunityMessage {

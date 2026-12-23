@@ -28,6 +28,9 @@ export class CommunityDTOMapper {
       type: view.channel.type,
       isArchived: view.channel.isArchived,
       isReadOnly: view.channel.isReadOnlyForRole(userRole),
+      isJoined: view.isJoined,
+      joinedAt: view.joinedAt ? view.joinedAt.toISOString() : null,
+      memberCount: view.memberCount,
       sortOrder: view.channel.sortOrder,
       unreadCount: view.unreadCount,
       lastReadAt: view.lastReadAt ? view.lastReadAt.toISOString() : null,
@@ -47,7 +50,12 @@ export class CommunityDTOMapper {
 
   static toStandaloneChannelDTO(
     channel: CommunityChannel,
-    userRole: string
+    userRole: string,
+    membership?: {
+      isJoined?: boolean;
+      joinedAt?: Date | null;
+      memberCount?: number;
+    }
   ): CommunityChannelSummaryDTO {
     return {
       id: channel.id,
@@ -57,6 +65,9 @@ export class CommunityDTOMapper {
       type: channel.type,
       isArchived: channel.isArchived,
       isReadOnly: channel.isReadOnlyForRole(userRole),
+      isJoined: membership?.isJoined ?? false,
+      joinedAt: membership?.joinedAt ? membership.joinedAt.toISOString() : null,
+      memberCount: membership?.memberCount ?? 0,
       sortOrder: channel.sortOrder,
       unreadCount: 0,
       lastReadAt: null,

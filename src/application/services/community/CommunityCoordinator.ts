@@ -80,6 +80,13 @@ export class CommunityCoordinator {
     return { id, role, fullName };
   }
 
+  async assertChannelMember(channelId: string, userId: string): Promise<void> {
+    const isMember = await this._channelRepo.isUserMember(channelId, userId);
+    if (!isMember) {
+      throw new AppError(ErrorCodes.COMMUNITY_CHANNEL_NOT_JOINED);
+    }
+  }
+
   validateAttachmentUrls(attachmentUrls?: string[]): string[] {
     if (!attachmentUrls || attachmentUrls.length === 0) {
       return [];
@@ -135,10 +142,20 @@ export class CommunityCoordinator {
     );
   }
 
-  emitChannelUpdated(channel: CommunityChannel, actorRole: string): void {
+  emitChannelUpdated(
+    channel: CommunityChannel,
+    actorRole: string,
+    memberCount = 0
+  ): void {
     this._realtimeService.emitChannelUpdated(
-      CommunityDTOMapper.toStandaloneChannelDTO(channel, actorRole)
+      CommunityDTOMapper.toStandaloneChannelDTO(channel, actorRole, {
+        memberCount,
+      })
     );
+  }
+
+  emitChannelMembershipUpdated(channelId: string, memberCount: number): void {
+    this._realtimeService.emitChannelMembershipUpdated(channelId, memberCount);
   }
 
   emitReactionUpdated(

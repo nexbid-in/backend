@@ -20,6 +20,18 @@ router.get(
   communityController.getChannels.bind(communityController)
 );
 
+router.post(
+  ApiRoutes.COMMUNITY.CHANNEL_JOIN,
+  authMiddleware,
+  communityController.joinChannel.bind(communityController)
+);
+
+router.post(
+  ApiRoutes.COMMUNITY.CHANNEL_LEAVE,
+  authMiddleware,
+  communityController.leaveChannel.bind(communityController)
+);
+
 router.get(
   ApiRoutes.COMMUNITY.CHANNEL_MESSAGES,
   authMiddleware,

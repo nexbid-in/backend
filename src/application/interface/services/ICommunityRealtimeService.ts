@@ -34,6 +34,8 @@ export interface ICommunityRealtimeService {
 
   emitChannelUpdated(channel: CommunityChannelSummaryDTO): void;
 
+  emitChannelMembershipUpdated(channelId: string, memberCount: number): void;
+
   emitUserModerationUpdated(
     userId: string,
     moderation: CommunityUserModerationStatusDTO

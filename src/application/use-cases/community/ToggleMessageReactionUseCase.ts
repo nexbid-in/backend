@@ -49,6 +49,7 @@ export class ToggleMessageReactionUseCase
     if (channel.isArchived) {
       throw new AppError(ErrorCodes.COMMUNITY_CHANNEL_ARCHIVED);
     }
+    await this._coordinator.assertChannelMember(channel.id, userId);
 
     const { reactions, channelId } = await this._messageRepo.toggleReaction(
       message.id,

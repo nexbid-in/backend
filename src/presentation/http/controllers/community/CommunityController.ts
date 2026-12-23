@@ -4,6 +4,8 @@ import { IDeleteCommunityMessageUseCase } from "../../../../application/interfac
 import { IEditCommunityMessageUseCase } from "../../../../application/interface/use-cases/community/IEditCommunityMessageUseCase";
 import { IGetChannelMessagesUseCase } from "../../../../application/interface/use-cases/community/IGetChannelMessagesUseCase";
 import { IGetCommunityChannelsUseCase } from "../../../../application/interface/use-cases/community/IGetCommunityChannelsUseCase";
+import { IJoinCommunityChannelUseCase } from "../../../../application/interface/use-cases/community/IJoinCommunityChannelUseCase";
+import { ILeaveCommunityChannelUseCase } from "../../../../application/interface/use-cases/community/ILeaveCommunityChannelUseCase";
 import { IMarkChannelReadUseCase } from "../../../../application/interface/use-cases/community/IMarkChannelReadUseCase";
 import { IReportCommunityMessageUseCase } from "../../../../application/interface/use-cases/community/IReportCommunityMessageUseCase";
 import { ISendCommunityMessageUseCase } from "../../../../application/interface/use-cases/community/ISendCommunityMessageUseCase";
@@ -34,6 +36,8 @@ import {
 export class CommunityController {
   constructor(
     private readonly _getChannelsUseCase: IGetCommunityChannelsUseCase,
+    private readonly _joinChannelUseCase: IJoinCommunityChannelUseCase,
+    private readonly _leaveChannelUseCase: ILeaveCommunityChannelUseCase,
     private readonly _getChannelMessagesUseCase: IGetChannelMessagesUseCase,
     private readonly _sendMessageUseCase: ISendCommunityMessageUseCase,
     private readonly _editMessageUseCase: IEditCommunityMessageUseCase,
@@ -91,6 +95,48 @@ export class CommunityController {
         res,
         HttpStatus.OK,
         SuccessMessages.COMMUNITY_CHANNELS_RETRIEVED,
+        result
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async joinChannel(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const { userId } = this.requireAuth(req);
+      const { channelId } = channelIdParamsSchema.parse(req.params);
+      const result = await this._joinChannelUseCase.execute(userId, channelId);
+
+      ApiResponse.success(
+        res,
+        HttpStatus.OK,
+        SuccessMessages.COMMUNITY_CHANNEL_JOINED,
+        result
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async leaveChannel(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const { userId } = this.requireAuth(req);
+      const { channelId } = channelIdParamsSchema.parse(req.params);
+      const result = await this._leaveChannelUseCase.execute(userId, channelId);
+
+      ApiResponse.success(
+        res,
+        HttpStatus.OK,
+        SuccessMessages.COMMUNITY_CHANNEL_LEFT,
         result
       );
     } catch (error) {
