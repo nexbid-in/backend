@@ -24,6 +24,7 @@ import {
     communityChannelRepository,
     communityWebSocketGateway,
 } from "./di/community/container";
+import { priceAlertEvaluator } from "./di/alerts/container";
 import { MarketWebSocketGateway } from "./infrastructure/websocket/MarketWebSocketGateway";
 
 /**
@@ -52,7 +53,9 @@ const startServer = async () => {
             marketDataService,
             marketDataService,
             marketSymbolRegistry,
-            instrumentStatusBroadcaster
+            instrumentStatusBroadcaster,
+            undefined,
+            (symbol) => priceAlertEvaluator.hasActiveAlertsForSymbol(symbol)
         );
 
         server.on("upgrade", (request, socket, head) => {
@@ -86,6 +89,7 @@ const startServer = async () => {
         await communityChannelRepository.ensureDefaultChannels();
         await eodOrderExpiryCron.expireStaleDayOrders();
         await orderMatchingEngine.start();
+        await priceAlertEvaluator.start();
 
         const PORT = env.PORT;
         server.listen(PORT, () => {

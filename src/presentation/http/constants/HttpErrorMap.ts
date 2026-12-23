@@ -423,5 +423,15 @@ export const HttpErrorMap: Record<
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.COMMUNITY_CANNOT_MODERATE_ADMIN,
   },
+
+  [ErrorCodes.PRICE_ALERT_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: ErrorMessages.PRICE_ALERT_NOT_FOUND,
+  },
+
+  [ErrorCodes.PRICE_ALERT_LIMIT_EXCEEDED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.PRICE_ALERT_LIMIT_EXCEEDED,
+  },
 };
 

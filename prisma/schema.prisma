@@ -54,6 +54,7 @@ model User {
   communityModeration       CommunityUserModeration?
   communityReportsFiled     CommunityMessageReport[]
   communityChannelMembers   CommunityChannelMember[]
+  priceAlerts               PriceAlert[]
 }
 
 // =============================================================
@@ -174,6 +175,7 @@ model Stock {
   orders         Order[]
   positions      Position[]
   trades         Trade[]
+  priceAlerts    PriceAlert[]
 
   @@index([symbol])
   @@index([name])
@@ -441,6 +443,7 @@ enum NotificationType {
   TICKET_CREATED
   TICKET_REPLIED
   TICKET_STATUS_CHANGED
+  PRICE_ALERT_TRIGGERED
 }
 
 enum NotificationSeverity {
@@ -718,6 +721,49 @@ model CommunityMessageReport {
 
   @@unique([messageId, reporterId])
   @@index([status, createdAt(sort: Desc)])
+}
+
+// =============================================================
+// 15. PRICE ALERTS & REAL-TIME TRIGGERS
+// =============================================================
+
+enum PriceAlertCondition {
+  ABOVE
+  BELOW
+  CROSSING
+}
+
+enum PriceAlertStatus {
+  ACTIVE
+  TRIGGERED
+  DISABLED
+}
+
+model PriceAlert {
+  id                String              @id @default(uuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockId           String?
+  stock             Stock?              @relation(fields: [stockId], references: [id], onDelete: SetNull)
+
+  symbol            String
+  exchange          String              @default("NSE")
+  condition         PriceAlertCondition
+  targetPrice       Decimal             @db.Decimal(15, 2)
+  note              String?
+  status            PriceAlertStatus    @default(ACTIVE)
+
+  lastObservedPrice Decimal?            @db.Decimal(15, 2)
+  triggeredPrice    Decimal?            @db.Decimal(15, 2)
+  triggeredAt       DateTime?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, status])
+  @@index([symbol, status])
+  @@index([status])
 }
 
 

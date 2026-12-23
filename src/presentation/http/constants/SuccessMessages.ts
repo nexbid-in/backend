@@ -97,4 +97,9 @@ export const SuccessMessages = {
   COMMUNITY_REPORT_REVIEWED: "Community report reviewed successfully",
   COMMUNITY_USER_MODERATED: "Community moderation status updated successfully",
   COMMUNITY_UPLOAD_SIGNATURE_GENERATED: "Community attachment upload signature generated successfully",
+
+  PRICE_ALERTS_RETRIEVED: "Price alerts retrieved successfully",
+  PRICE_ALERT_CREATED: "Price alert created successfully",
+  PRICE_ALERT_UPDATED: "Price alert updated successfully",
+  PRICE_ALERT_DELETED: "Price alert deleted successfully",
 } as const;
