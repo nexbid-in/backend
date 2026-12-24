@@ -117,21 +117,6 @@ export class CommunityMessageRepository implements ICommunityMessageRepository {
     }
   }
 
-  async findViewById(
-    id: string,
-    viewerId: string
-  ): Promise<CommunityMessageView | null> {
-    try {
-      const row = await prisma.communityMessage.findUnique({
-        where: { id },
-        include: messageInclude,
-      });
-      return row ? this.toView(row, viewerId) : null;
-    } catch (error) {
-      handlePrismaError(error);
-    }
-  }
-
   async findChannelMessages(
     options: MessageHistoryQueryOptions
   ): Promise<PaginatedMessagesResult> {

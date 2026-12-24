@@ -10,18 +10,6 @@ export const CommunityMessageType = {
 export type CommunityMessageType =
   (typeof CommunityMessageType)[keyof typeof CommunityMessageType];
 
-export const ALLOWED_COMMUNITY_REACTIONS = [
-  "👍",
-  "🚀",
-  "🔥",
-  "❤️",
-  "👀",
-  "📉",
-] as const;
-
-export type AllowedCommunityReaction =
-  (typeof ALLOWED_COMMUNITY_REACTIONS)[number];
-
 const SINGLE_EMOJI_REGEX =
   /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)$/u;
 

@@ -38,7 +38,7 @@ const authTokenService = new AuthTokenService();
 const rateLimiter = new RedisRateLimiter();
 
 export const communityChannelRepository = new CommunityChannelRepository();
-export const communityMessageRepository = new CommunityMessageRepository();
+const communityMessageRepository = new CommunityMessageRepository();
 export const communityModerationRepository = new CommunityModerationRepository();
 
 export const communityWebSocketGateway = new CommunityWebSocketGateway(
@@ -52,7 +52,7 @@ const communityRealtimeService = new CommunityRealtimeService(
   communityWebSocketGateway
 );
 
-export const communityCoordinator = new CommunityCoordinator(
+const communityCoordinator = new CommunityCoordinator(
   communityChannelRepository,
   communityModerationRepository,
   userRepository,

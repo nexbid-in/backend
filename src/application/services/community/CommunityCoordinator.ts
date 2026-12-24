@@ -51,12 +51,6 @@ export class CommunityCoordinator {
     };
   }
 
-  async getModerationState(
-    userId: string
-  ): Promise<CommunityUserModeration | null> {
-    return this._moderationRepo.findUserModeration(userId);
-  }
-
   async assertCanAccessCommunity(userId: string): Promise<{
     id: string;
     role: string;

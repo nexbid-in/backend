@@ -51,11 +51,6 @@ export interface ICommunityMessageRepository {
 
   findById(id: string): Promise<CommunityMessage | null>;
 
-  findViewById(
-    id: string,
-    viewerId: string
-  ): Promise<CommunityMessageView | null>;
-
   findChannelMessages(
     options: MessageHistoryQueryOptions
   ): Promise<PaginatedMessagesResult>;

@@ -15,7 +15,7 @@ import { notificationService } from "../notification/container";
  * Wires PostgreSQL persistence, real-time tick evaluation engine, notification dispatch,
  * CRUD use cases, and HTTP controller.
  */
-export const priceAlertRepository = new PriceAlertRepository();
+const priceAlertRepository = new PriceAlertRepository();
 
 export const priceAlertEvaluator = new PriceAlertEvaluatorService(
   priceAlertRepository,
