@@ -1,6 +1,9 @@
 import { IUserIdGenerator } from "../../../application/interface/services/IUserIdGenerator";
 
 
+/**
+ * Generates user account identifiers formatted as: `X{FIRST_LETTER}{5_RANDOM_DIGITS}` (e.g. `XA58291`).
+ */
 export class UserIdGenerator implements IUserIdGenerator {
      private SYSTEM_PREFIX = "X";
      private RANDOM_DIGITS = 5;

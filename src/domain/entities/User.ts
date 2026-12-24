@@ -1,128 +1,161 @@
-
+import { Email } from "../value-objects/Email";
+import { AppError } from "../../shared/errors/AppError";
+import { ErrorCodes } from "../../shared/errors/ErrorCodes";
 
 export type UserProps = {
-  // Core Identity
   id: string;
-  email: string;
-  mobile: string;
-  fullName: string;
-  dob: Date;
-  pinHash: string;
+  email: Email;
+  firstName: string;
+  lastName?: string | null;
 
-  // Optional Profile Info
-  gender?: string;
-  incomeRange?: number;
-  occupation?: string;
-  permanentAddress?: string;
-  correspondenceAddress?: string;
-  profileImage?: string;
+  password?: string | null;
+  role?: string;
+  mobile?: string | null;
+  profileImage?: string | null;
+  googleId?: string | null;
 
-  // Account Status
   isBlocked?: boolean;
-  isBanned?: boolean;
-  isActive?: boolean;
 
-  // Metadata
   createdAt?: Date;
+  lastActiveAt?: Date | null;
 };
 
+type UserState = {
+  id: string;
+  email: Email;
+  firstName: string;
+  lastName: string;
+  password: string | null;
+  role: string;
+  mobile: string | null;
+  profileImage: string | null;
+  googleId: string | null;
+  isBlocked: boolean;
+  createdAt: Date;
+  lastActiveAt: Date | null;
+};
+
+/**
+ * User aggregate root representing an authenticated platform trader or administrative operator.
+ */
 export class User {
-  private constructor(private readonly props: UserProps) {}
+  private constructor(private readonly props: UserState) { }
 
   static create(props: UserProps): User {
-
-    if (!props.id) throw new Error("User id is required");
-    if (!props.email) throw new Error("Email is required");
-    if (!props.mobile) throw new Error("Mobile is required");
-    if (!props.fullName) throw new Error("Full name is required");
-    if (!props.pinHash) throw new Error("PIN hash is required");
-
-    if (props.pinHash.length < 20) {
-      throw new Error("PIN must be hashed");
-    }
+    if (!props.id) throw new AppError(ErrorCodes.VALIDATION_FAILED);
+    if (!props.email) throw new AppError(ErrorCodes.VALIDATION_FAILED);
+    if (!props.firstName) throw new AppError(ErrorCodes.VALIDATION_FAILED);
 
     return new User({
       id: props.id,
-      email: props.email.toLowerCase(),
-      mobile: props.mobile,
-      fullName: props.fullName,
-      dob: props.dob,
-      pinHash: props.pinHash, 
-      gender: props.gender,
-      incomeRange: props.incomeRange,
-      occupation: props.occupation,
-      permanentAddress: props.permanentAddress,
-      correspondenceAddress: props.correspondenceAddress,
-      profileImage: props.profileImage,
+      email: props.email,
+      firstName: props.firstName,
+      lastName: props.lastName ?? "",
+      password: props.password ?? null,
+      role: props.role ?? "USER",
+      mobile: props.mobile ?? null,
+      profileImage: props.profileImage ?? null,
+      googleId: props.googleId ?? null,
       isBlocked: props.isBlocked ?? false,
-      isBanned: props.isBanned ?? false,
-      isActive: props.isActive ?? true,
       createdAt: props.createdAt ?? new Date(),
+      lastActiveAt: props.lastActiveAt ?? null,
     });
   }
 
 
-  get id() {
+
+  get id(): string {
     return this.props.id;
   }
 
-  get email() {
+  get email(): Email {
     return this.props.email;
   }
 
-  get mobile() {
+  get mobile(): string | null {
     return this.props.mobile;
   }
 
-  get fullName() {
-    return this.props.fullName;
+  get firstName(): string {
+    return this.props.firstName;
   }
 
-  get dob() {
-    return this.props.dob;
+  get lastName(): string {
+    return this.props.lastName;
   }
 
-  get pinHash() {
-    return this.props.pinHash;
+  get googleId(): string | null {
+    return this.props.googleId;
   }
 
-  get gender() {
-    return this.props.gender;
+  public linkGoogleAccount(googleId: string, profileImage?: string | null): void {
+    if (!this.props.googleId) {
+      this.props.googleId = googleId;
+    }
+    
+    if (!this.props.profileImage && profileImage) {
+      this.props.profileImage = profileImage;
+    }
   }
 
-  get incomeRange() {
-    return this.props.incomeRange;
+  public updateProfile(params: {
+    firstName?: string;
+    lastName?: string;
+    mobile?: string | null;
+    profileImage?: string | null;
+  }): void {
+    if (params.firstName !== undefined && params.firstName.trim() !== "") {
+      this.props.firstName = params.firstName.trim();
+    }
+    if (params.lastName !== undefined) {
+      this.props.lastName = params.lastName.trim();
+    }
+    if (params.mobile !== undefined) {
+      this.props.mobile = params.mobile ? params.mobile.trim() : null;
+    }
+    if (params.profileImage !== undefined) {
+      this.props.profileImage = params.profileImage;
+    }
   }
 
-  get occupation() {
-    return this.props.occupation;
+  get password(): string | null {
+    return this.props.password;
   }
 
-  get permanentAddress() {
-    return this.props.permanentAddress;
+  public updatePassword(newPasswordHash: string): void {
+    this.props.password = newPasswordHash;
   }
 
-  get correspondenceAddress() {
-    return this.props.correspondenceAddress;
-  }
-
-  get profileImage() {
+  get profileImage(): string | null {
     return this.props.profileImage;
   }
 
-  get isActive() {
-    return this.props.isActive ?? true;
+  get isBlocked(): boolean {
+    return this.props.isBlocked;
   }
 
-  get isBlocked() {
-    return this.props.isBlocked ?? false;
+  public block(): void {
+    this.props.isBlocked = true;
   }
 
-  get isBanned() {
-    return this.props.isBanned ?? false;
+  public unblock(): void {
+    this.props.isBlocked = false;
   }
 
-  get createdAt() {
-    return this.props.createdAt ?? new Date();
+  get createdAt(): Date {
+    return this.props.createdAt;
   }
+
+  get lastActiveAt(): Date | null {
+    return this.props.lastActiveAt;
+  }
+
+  public markAsActive(): void {
+    this.props.lastActiveAt = new Date();
+  }
+
+  get role(): string {
+    return this.props.role;
+  }
+
 }

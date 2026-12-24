@@ -1,38 +1,800 @@
+// =============================================================
+// 1. DATABASE CONFIGURATION & CLIENT GENERATOR
+// =============================================================
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/infrastructure/generated/prisma"
+  output   = "../src/infrastructure/database/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+// =============================================================
+// 2. USER & AUTHENTICATION MANAGEMENT
+// =============================================================
 
+enum Role {
+  USER
+  ADMIN
+}
 
 model User {
-  // Core Identity
-  id         String   @id
-  email      String   @unique
-  mobile     String   @unique
-  fullName   String
-  dob        DateTime @db.Date
-  pinHash    String
+  id                 String              @id
+  email              String              @unique
+  mobile             String?
+  profileImage       String?
+  isBlocked          Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  firstName          String
+  googleId           String?             @unique
+  lastName           String
+  password           String?
+  role               Role                @default(USER)
+  lastActiveAt       DateTime?
 
-  // Optional Profile Info
-  gender                String?
-  incomeRange           Int?
-  occupation            String?
-  permanentAddress      String?
-  correspondenceAddress String?
-  profileImage          String?
-
-  // Account Status
-  isBlocked Boolean @default(false)
-  isBanned  Boolean @default(false)
-  isActive  Boolean @default(true)
-
-  // Metadata
-  createdAt DateTime @default(now())
+  // Relations
+  wallet             Wallet?
+  walletTransactions WalletTransaction[]
+  paymentOrders      PaymentOrder[]
+  watchlistItems     WatchlistItem[]
+  orders             Order[]
+  positions          Position[]
+  trades             Trade[]
+  journalNotes       JournalNote[]
+  journalTags        JournalTag[]
+  notifications      Notification[]
+  notificationReads  NotificationRead[]
+  supportTickets            SupportTicket[]
+  ticketMessages            TicketMessage[]
+  communityMessages         CommunityMessage[]
+  communityReactions        CommunityMessageReaction[]
+  communityReadStates       CommunityChannelReadState[]
+  communityModeration       CommunityUserModeration?
+  communityReportsFiled     CommunityMessageReport[]
+  communityChannelMembers   CommunityChannelMember[]
+  priceAlerts               PriceAlert[]
+  currencyRateConfigsUpdated VirtualCurrencyConfig[]      @relation("CurrencyRateConfigUpdatedBy")
+  currencyRateHistories      VirtualCurrencyRateHistory[] @relation("CurrencyRateHistoryUpdatedBy")
 }
+
+// =============================================================
+// 3. WALLET & FUNDS MANAGEMENT
+// =============================================================
+
+enum WalletStatus {
+  ACTIVE
+  FROZEN
+  SUSPENDED
+}
+
+model Wallet {
+  id                 String              @id @default(uuid())
+  userId             String              @unique
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Margins & Balances (Decimal for exact financial precision)
+  balance            Decimal             @default(0.00) @db.Decimal(15, 2)
+  usedMargin         Decimal             @default(0.00) @db.Decimal(15, 2)
+  totalVirtualBought Decimal             @default(0.00) @db.Decimal(15, 2)
+  totalRealSpent     Decimal             @default(0.00) @db.Decimal(15, 2)
+
+  status             WalletStatus        @default(ACTIVE)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  transactions       WalletTransaction[]
+}
+
+// =============================================================
+// 4. WALLET TRANSACTIONS LEDGER
+// =============================================================
+
+enum WalletTransactionType {
+  TOPUP
+  BUY
+  SELL
+  BONUS
+}
+
+model WalletTransaction {
+  id           String                @id @default(uuid())
+  walletId     String
+  wallet       Wallet                @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  referenceId  String                @unique
+  type         WalletTransactionType
+  amount       Decimal               @db.Decimal(15, 2)
+  balanceAfter Decimal               @db.Decimal(15, 2)
+  description  String
+  metadata     Json?
+
+  createdAt    DateTime              @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([walletId, createdAt(sort: Desc)])
+}
+
+// =============================================================
+// 5. PAYMENT ORDERS & GATEWAY LIFECYCLE
+// =============================================================
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model PaymentOrder {
+  id            String        @id
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  orderId       String        @unique
+  paymentId     String?
+  realAmount    Decimal       @db.Decimal(12, 2)
+  virtualAmount Decimal       @db.Decimal(15, 2)
+  status        PaymentStatus @default(PENDING)
+  auditRemark   String?
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  supportTickets SupportTicket[]
+
+  @@index([userId])
+}
+
+// =============================================================
+// 6. STOCK MASTER (APPROVED INSTRUMENTS DIRECTORY)
+// =============================================================
+
+enum InstrumentType {
+  EQUITY
+  INDEX
+}
+
+model Stock {
+  id             String          @id @default(uuid())
+  symbol         String          @unique
+  name           String
+  exchange       String          @default("NSE")
+  sector         String?
+  type           InstrumentType  @default(EQUITY)
+  feedSymbol     String?         @unique
+
+  isActive         Boolean         @default(true)
+  isTradable       Boolean         @default(true)
+  deactivatedPrice Decimal?        @db.Decimal(15, 2)
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  watchlistItems WatchlistItem[]
+  orders         Order[]
+  positions      Position[]
+  trades         Trade[]
+  priceAlerts    PriceAlert[]
+
+  @@index([symbol])
+  @@index([name])
+  @@index([type])
+  @@index([isActive])
+  @@index([feedSymbol])
+}
+
+// =============================================================
+// 7. USER WATCHLIST MANAGEMENT
+// =============================================================
+
+model WatchlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  stockId   String
+  stock     Stock    @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  order     Int      @default(0) // Position for custom list drag-and-drop reordering
+  createdAt DateTime @default(now())
+
+  @@unique([userId, stockId])
+  @@index([userId])
+}
+
+// =============================================================
+// 8. TRADING & ORDER MANAGEMENT
+// =============================================================
+
+enum OrderSide {
+  BUY
+  SELL
+}
+
+enum OrderType {
+  MARKET
+  LIMIT
+  SL
+  SL_M
+}
+
+enum ProductType {
+  CNC
+  MIS
+}
+
+enum OrderStatus {
+  PENDING
+  EXECUTED
+  CANCELLED
+  REJECTED
+}
+
+enum PositionSide {
+  LONG
+  SHORT
+  CLOSED
+}
+
+model Order {
+  id              String       @id @default(uuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockId         String
+  stock           Stock        @relation(fields: [stockId], references: [id], onDelete: Cascade)
+  symbol          String
+
+  side            OrderSide
+  orderType       OrderType    @default(MARKET)
+  productType     ProductType  @default(MIS)
+  status          OrderStatus  @default(PENDING)
+
+  quantity        Int
+  filledQuantity  Int          @default(0)
+
+  price           Decimal?     @db.Decimal(12, 2)
+  averagePrice    Decimal?     @db.Decimal(12, 2)
+  triggerPrice    Decimal?     @db.Decimal(12, 2)
+
+  rejectionReason String?
+  blockedMargin   Decimal      @default(0.00) @db.Decimal(15, 2)
+  isAmo           Boolean      @default(false)
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  trades          Trade[]
+  supportTickets  SupportTicket[]
+
+  @@index([userId, status])
+  @@index([symbol, status])
+  @@index([status, isAmo])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+// =============================================================
+// 9. PORTFOLIO POSITIONS
+// =============================================================
+
+model Position {
+  id              String        @id @default(uuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockId         String
+  stock           Stock         @relation(fields: [stockId], references: [id], onDelete: Cascade)
+  symbol          String
+
+  productType     ProductType   @default(MIS)
+  side            PositionSide  @default(LONG)
+
+  quantity        Int           @default(0) // Net open quantity (always positive)
+  buyQty          Int           @default(0)
+  buyAmount       Decimal       @default(0.00) @db.Decimal(15, 2)
+  sellQty         Int           @default(0)
+  sellAmount      Decimal       @default(0.00) @db.Decimal(15, 2)
+
+  averagePrice    Decimal       @default(0.00) @db.Decimal(12, 2)
+  realizedPnL     Decimal       @default(0.00) @db.Decimal(15, 2)
+  blockedMargin   Decimal       @default(0.00) @db.Decimal(15, 2)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([userId, symbol, productType])
+  @@index([userId, side])
+}
+
+// =============================================================
+// 10. TRADE EXECUTIONS LEDGER
+// =============================================================
+
+model Trade {
+  id          String      @id @default(uuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockId     String
+  stock       Stock       @relation(fields: [stockId], references: [id], onDelete: Cascade)
+  symbol      String
+
+  side        OrderSide
+  productType ProductType
+  quantity    Int
+  price       Decimal     @db.Decimal(12, 2)
+  tradeValue  Decimal     @db.Decimal(15, 2)
+  realizedPnL Decimal     @default(0.00) @db.Decimal(15, 2)
+
+  // Regulatory & Brokerage Charges (Indian Stock Broker Standards)
+  brokerage               Decimal     @default(0.00) @db.Decimal(12, 2)
+  stt                     Decimal     @default(0.00) @db.Decimal(12, 2)
+  exchangeTurnoverCharges Decimal     @default(0.00) @db.Decimal(12, 2)
+  sebiCharges             Decimal     @default(0.00) @db.Decimal(12, 2)
+  stampDuty               Decimal     @default(0.00) @db.Decimal(12, 2)
+  gst                     Decimal     @default(0.00) @db.Decimal(12, 2)
+  totalCharges            Decimal     @default(0.00) @db.Decimal(12, 2)
+
+  executedAt  DateTime    @default(now())
+
+  journalNoteLinks JournalNoteTrade[]
+
+  @@index([userId, executedAt(sort: Desc)])
+  @@index([userId, symbol, productType, executedAt(sort: Desc)])
+  @@index([orderId])
+}
+
+// =============================================================
+// 11. TRADING JOURNAL (NOTES & TAGS)
+// =============================================================
+
+enum JournalMood {
+  DISCIPLINED
+  CONFIDENT
+  NEUTRAL
+  ANXIOUS
+  FOMO
+  GREEDY
+  REVENGE
+}
+
+enum JournalTagCategory {
+  STRATEGY
+  MISTAKE
+  GENERAL
+}
+
+model JournalNote {
+  id        String       @id @default(uuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tradeDate String       // IST trading day (YYYY-MM-DD) for calendar grouping
+  title     String
+  content   String
+  mood      JournalMood?
+  rating    Int?
+
+  trades    JournalNoteTrade[]
+  tags      JournalNoteTag[]
+
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([userId, tradeDate(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model JournalTag {
+  id        String             @id @default(uuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name      String
+  category  JournalTagCategory @default(GENERAL)
+  color     String             @default("#10B981")
+
+  notes     JournalNoteTag[]
+
+  createdAt DateTime           @default(now())
+
+  @@unique([userId, name])
+  @@index([userId, category])
+}
+
+model JournalNoteTrade {
+  noteId  String
+  note    JournalNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tradeId String
+  trade   Trade       @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tradeId])
+  @@index([tradeId])
+}
+
+model JournalNoteTag {
+  noteId String
+  note   JournalNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    JournalTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@index([tagId])
+}
+
+// =============================================================
+// 12. NOTIFICATIONS (IN-APP & REAL-TIME ALERTS)
+// =============================================================
+
+enum NotificationType {
+  ORDER_EXECUTED
+  ORDER_REJECTED
+  ORDER_CANCELLED
+  AMO_DISPATCHED
+  AUTO_SQUARE_OFF
+  EOD_ORDER_EXPIRED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  WALLET_STATUS_CHANGED
+  ACCOUNT_STATUS_CHANGED
+  INSTRUMENT_LISTED
+  INSTRUMENT_STATUS_CHANGED
+  SYSTEM_ANNOUNCEMENT
+  TICKET_CREATED
+  TICKET_REPLIED
+  TICKET_STATUS_CHANGED
+  PRICE_ALERT_TRIGGERED
+  CURRENCY_RATE_UPDATED
+}
+
+enum NotificationSeverity {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+}
+
+model Notification {
+  id        String               @id @default(uuid())
+  userId    String?
+  user      User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isGlobal  Boolean              @default(false)
+
+  type      NotificationType
+  severity  NotificationSeverity @default(INFO)
+  title     String
+  message   String
+  isRead    Boolean              @default(false)
+  readAt    DateTime?
+  metadata  Json?
+  dedupKey  String?              @unique
+
+  reads     NotificationRead[]
+
+  createdAt DateTime             @default(now())
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([isGlobal, createdAt(sort: Desc)])
+}
+
+model NotificationRead {
+  id             String       @id @default(uuid())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@unique([notificationId, userId])
+  @@index([userId, notificationId])
+}
+
+// =============================================================
+// 13. SUPPORT TICKET SYSTEM
+// =============================================================
+
+enum TicketCategory {
+  PAYMENTS_AND_WALLET
+  ORDERS_AND_TRADING
+  PORTFOLIO_AND_CHARGES
+  ACCOUNT_AND_SECURITY
+  BUG_OR_GENERAL
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_USER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketSenderRole {
+  USER
+  ADMIN
+  SYSTEM
+}
+
+model SupportTicket {
+  id                    String           @id @default(uuid())
+  ticketNumber          String           @unique
+  userId                String
+  user                  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  category              TicketCategory
+  priority              TicketPriority   @default(MEDIUM)
+  status                TicketStatus     @default(OPEN)
+  subject               String
+
+  relatedOrderId        String?
+  relatedOrder          Order?           @relation(fields: [relatedOrderId], references: [id], onDelete: SetNull)
+  relatedPaymentOrderId String?
+  relatedPaymentOrder   PaymentOrder?    @relation(fields: [relatedPaymentOrderId], references: [id], onDelete: SetNull)
+
+  lastMessageAt         DateTime         @default(now())
+  lastMessageBy         TicketSenderRole @default(USER)
+  reopenCount           Int              @default(0)
+  resolvedAt            DateTime?
+  closedAt              DateTime?
+
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  messages              TicketMessage[]
+
+  @@index([userId, status, lastMessageAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, priority, lastMessageAt(sort: Desc)])
+  @@index([status, resolvedAt])
+  @@index([category, status])
+}
+
+model TicketMessage {
+  id             String           @id @default(uuid())
+  ticketId       String
+  ticket         SupportTicket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId       String?
+  sender         User?            @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  senderRole     TicketSenderRole
+  body           String
+  attachmentUrls String[]         @default([])
+
+  createdAt      DateTime         @default(now())
+
+  @@index([ticketId, createdAt(sort: Asc)])
+}
+
+// =============================================================
+// 14. COMMUNITY CHAT & MODERATION
+// =============================================================
+
+enum CommunityChannelType {
+  PUBLIC
+  ANNOUNCEMENT
+}
+
+enum CommunityMessageType {
+  TEXT
+  SYSTEM
+}
+
+enum CommunityReportReason {
+  SPAM
+  ABUSE
+  SCAM_OR_PUMP
+  FINANCIAL_ADVICE_SPAM
+  OTHER
+}
+
+enum CommunityReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+model CommunityChannel {
+  id            String               @id @default(uuid())
+  slug          String               @unique
+  name          String
+  description   String
+  type          CommunityChannelType @default(PUBLIC)
+  isArchived    Boolean              @default(false)
+  sortOrder     Int                  @default(0)
+  lastMessageAt DateTime?
+
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  messages      CommunityMessage[]
+  readStates    CommunityChannelReadState[]
+  members       CommunityChannelMember[]
+
+  @@index([isArchived, sortOrder])
+}
+
+model CommunityChannelMember {
+  id        String           @id @default(uuid())
+  channelId String
+  channel   CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime         @default(now())
+
+  @@unique([channelId, userId])
+  @@index([userId])
+  @@index([channelId])
+}
+
+model CommunityMessage {
+  id               String               @id @default(uuid())
+  channelId        String
+  channel          CommunityChannel     @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  senderId         String
+  sender           User                 @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  parentMessageId  String?
+  parentMessage    CommunityMessage?    @relation("CommunityMessageReplies", fields: [parentMessageId], references: [id], onDelete: SetNull)
+  replies          CommunityMessage[]   @relation("CommunityMessageReplies")
+
+  type             CommunityMessageType @default(TEXT)
+  body             String
+  attachmentUrls   String[]             @default([])
+  isPinned         Boolean              @default(false)
+  editedAt         DateTime?
+  deletedAt        DateTime?
+  deletedById      String?
+
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  reactions        CommunityMessageReaction[]
+  reports          CommunityMessageReport[]
+
+  @@index([channelId, createdAt(sort: Desc)])
+  @@index([senderId, createdAt(sort: Desc)])
+  @@index([channelId, isPinned])
+}
+
+model CommunityMessageReaction {
+  id        String           @id @default(uuid())
+  messageId String
+  message   CommunityMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+
+  createdAt DateTime         @default(now())
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+}
+
+model CommunityChannelReadState {
+  id                String           @id @default(uuid())
+  channelId         String
+  channel           CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt        DateTime         @default(now())
+  lastReadMessageId String?
+
+  @@unique([channelId, userId])
+  @@index([userId])
+}
+
+model CommunityUserModeration {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isMuted       Boolean  @default(false)
+  mutedUntil    DateTime?
+  isBanned      Boolean  @default(false)
+  reason        String?
+  moderatedById String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CommunityMessageReport {
+  id             String                @id @default(uuid())
+  messageId      String
+  message        CommunityMessage      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reporterId     String
+  reporter       User                  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason         CommunityReportReason
+  details        String?
+  status         CommunityReportStatus @default(PENDING)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  resolutionNote String?
+
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([messageId, reporterId])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+// =============================================================
+// 15. PRICE ALERTS & REAL-TIME TRIGGERS
+// =============================================================
+
+enum PriceAlertCondition {
+  ABOVE
+  BELOW
+  CROSSING
+}
+
+enum PriceAlertStatus {
+  ACTIVE
+  TRIGGERED
+  DISABLED
+}
+
+model PriceAlert {
+  id                String              @id @default(uuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockId           String?
+  stock             Stock?              @relation(fields: [stockId], references: [id], onDelete: SetNull)
+
+  symbol            String
+  exchange          String              @default("NSE")
+  condition         PriceAlertCondition
+  targetPrice       Decimal             @db.Decimal(15, 2)
+  note              String?
+  status            PriceAlertStatus    @default(ACTIVE)
+
+  lastObservedPrice Decimal?            @db.Decimal(15, 2)
+  triggeredPrice    Decimal?            @db.Decimal(15, 2)
+  triggeredAt       DateTime?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, status])
+  @@index([symbol, status])
+  @@index([status])
+}
+
+// =============================================================
+// 16. PLATFORM ECONOMY CONFIGURATION & RATE HISTORY
+// =============================================================
+
+model VirtualCurrencyConfig {
+  id          String   @id @default(uuid())
+  key         String   @unique @default("DEFAULT")
+  rate        Decimal  @db.Decimal(10, 2)
+  updatedById String?
+  updatedBy   User?    @relation("CurrencyRateConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model VirtualCurrencyRateHistory {
+  id           String   @id @default(uuid())
+  previousRate Decimal  @db.Decimal(10, 2)
+  newRate      Decimal  @db.Decimal(10, 2)
+  reason       String?
+  updatedById  String?
+  updatedBy    User?    @relation("CurrencyRateHistoryUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+}
+
 

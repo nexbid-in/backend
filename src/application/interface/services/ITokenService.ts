@@ -1,19 +1,8 @@
-
-
-export interface IRegistrationTokenService {
-    generate(email: string): string;
-    verify(token: string): IRegistrationVerifyTokenOutput;
-}
-
-export interface IRegistrationVerifyTokenOutput {
-    email: string;
-}
+import { AuthTokenServiceDTO } from "../../dto/internal/AuthTokenServiceDTO";
 
 export interface IAuthTokenService {
-    generate(payload: IAuthTokenServiceInput): string;
-}
-
-export interface IAuthTokenServiceInput {
-    userId: string;
-    email: string;
+    generateAccessToken(payload: AuthTokenServiceDTO): string;
+    generateRefreshToken(payload: AuthTokenServiceDTO): string;
+    verifyAccessToken(token: string): AuthTokenServiceDTO;
+    verifyRefreshToken(token: string): AuthTokenServiceDTO;
 }

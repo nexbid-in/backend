@@ -9,7 +9,8 @@ export default defineConfig([
     ignores: [
       "dist/**",
       "node_modules/**",
-      "eslint.config.mjs"
+      "eslint.config.mjs",
+      "src/infrastructure/database/generated/**"
     ]
   },
 
@@ -37,10 +38,18 @@ export default defineConfig([
       }
     },
     rules: {
-      "@typescript-eslint/no-unused-vars": "error",
+      "@typescript-eslint/triple-slash-reference": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_"
+        }
+      ],
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-floating-promises": "error",
-      "@typescript-eslint/explicit-function-return-type": "off"
+      "@typescript-eslint/explicit-function-return-type": "off",
+      "no-empty": ["error", { "allowEmptyCatch": true }]
     }
   }
 ]);

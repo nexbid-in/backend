@@ -1,0 +1,55 @@
+import { Trade } from "../../../domain/entities/trading/Trade";
+import { TradePersistenceDTO } from "../../dto/internal/TradePersistenceDTO";
+import { Money } from "../../../domain/value-objects/Money";
+
+export class TradePersistenceMapper {
+  static toPrisma(trade: Trade) {
+    return {
+      id: trade.id,
+      orderId: trade.orderId,
+      userId: trade.userId,
+      stockId: trade.stockId,
+      symbol: trade.symbol,
+      side: trade.side,
+      productType: trade.productType,
+      quantity: trade.quantity,
+      price: trade.price.toString(),
+      tradeValue: trade.tradeValue.toString(),
+      realizedPnL: trade.realizedPnL.toString(),
+      brokerage: trade.brokerage.toString(),
+      stt: trade.stt.toString(),
+      exchangeTurnoverCharges: trade.exchangeTurnoverCharges.toString(),
+      sebiCharges: trade.sebiCharges.toString(),
+      stampDuty: trade.stampDuty.toString(),
+      gst: trade.gst.toString(),
+      totalCharges: trade.totalCharges.toString(),
+      executedAt: trade.executedAt,
+    };
+  }
+
+  static toDomain(raw: TradePersistenceDTO): Trade {
+    return Trade.create({
+      id: raw.id,
+      orderId: raw.orderId,
+      userId: raw.userId,
+      stockId: raw.stockId,
+      symbol: raw.symbol,
+      side: raw.side,
+      productType: raw.productType,
+      quantity: raw.quantity,
+      price: Money.of(String(raw.price)),
+      tradeValue: Money.of(String(raw.tradeValue)),
+      realizedPnL: Money.of(String(raw.realizedPnL)),
+      charges: {
+        brokerage: Money.of(String(raw.brokerage ?? 0)),
+        stt: Money.of(String(raw.stt ?? 0)),
+        exchangeTurnoverCharges: Money.of(String(raw.exchangeTurnoverCharges ?? 0)),
+        sebiCharges: Money.of(String(raw.sebiCharges ?? 0)),
+        stampDuty: Money.of(String(raw.stampDuty ?? 0)),
+        gst: Money.of(String(raw.gst ?? 0)),
+        totalCharges: Money.of(String(raw.totalCharges ?? 0)),
+      },
+      executedAt: raw.executedAt,
+    });
+  }
+}

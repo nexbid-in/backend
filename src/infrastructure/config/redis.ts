@@ -1,31 +1,47 @@
 import IORedis from "ioredis";
 import { logger } from "../logging/logger";
+import { env } from "./env";
 
 const redis = new IORedis({
-  host: process.env.REDIS_HOST,
-  port: Number(process.env.REDIS_PORT ?? 6379),
+  host: env.REDIS_HOST,
+  port: env.REDIS_PORT,
+  username: env.REDIS_PASSWORD ? env.REDIS_USERNAME : undefined,
+  password: env.REDIS_PASSWORD || undefined,
   maxRetriesPerRequest: null,
-  enableReadyCheck: true, 
+  enableReadyCheck: true,
+  lazyConnect: true,
 });
 
-export function connectRedis(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    redis.once("ready", () => {
-      logger.info("Redis connected");
-      resolve();
-    });
+redis.on("error", (err: Error) => {
+  if (redis.status !== "connecting") {
+    logger.error({ err }, "Redis error");
+  }
+});
 
-    redis.once("error", (err: any) => {
-      logger.error("Redis connection failed", err);
-      reject(err);
-    });
-  });
+export async function connectRedis(): Promise<void> {
+  if (redis.status === "ready") {
+    logger.info("Redis connected");
+    return;
+  }
+
+  try {
+    await redis.connect();
+    logger.info("Redis connected");
+  } catch (err: unknown) {
+    logger.error({ err }, "Redis connection failed");
+    throw err;
+  }
 }
 
-process.on("SIGINT", async () => {
-  logger.info("Closing redis");
-  await redis.quit();
-  process.exit(0);
+process.on("SIGINT", () => {
+  void (async () => {
+    logger.info("Closing redis");
+    try {
+      await redis.quit();
+    } finally {
+      process.exit(0);
+    }
+  })();
 });
 
 export default redis;
