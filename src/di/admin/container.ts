@@ -42,6 +42,17 @@ import { AdminDashboardQueryRepository } from "../../infrastructure/repositories
 import { GetAdminDashboardUseCase } from "../../application/use-cases/admin/GetAdminDashboardUseCase";
 import { AdminDashboardController } from "../../presentation/http/controllers/admin/AdminDashboardController";
 import { AdminSupportController } from "../../presentation/http/controllers/admin/AdminSupportController";
+import { AdminCommunityController } from "../../presentation/http/controllers/admin/AdminCommunityController";
+import {
+  communityModerationRepository,
+  createCommunityChannelUseCase,
+  deleteCommunityMessageUseCase,
+  getCommunityReportsUseCase,
+  moderateCommunityUserUseCase,
+  pinCommunityMessageUseCase,
+  reviewCommunityReportUseCase,
+  updateCommunityChannelUseCase,
+} from "../community/container";
 import {
   getAdminSupportMetricsUseCase,
   getAdminTicketDetailUseCase,
@@ -53,9 +64,13 @@ import { getUploadSignatureUseCase } from "../user/container";
 import {
   paymentGatewayService,
   paymentOrderRepository,
+  virtualCurrencyRateRepository,
+  virtualCurrencyRateService,
   walletRepository,
   walletTopupSettlementService,
 } from "../wallet/container";
+import { GetAdminCurrencyRateUseCase } from "../../application/use-cases/admin/GetAdminCurrencyRateUseCase";
+import { UpdateAdminCurrencyRateUseCase } from "../../application/use-cases/admin/UpdateAdminCurrencyRateUseCase";
 import { env } from "../../infrastructure/config/env";
 import { logger } from "../../infrastructure/logging/logger";
 import { notificationService } from "../notification/container";
@@ -68,7 +83,10 @@ import { watchlistRepository } from "../watchlist/container";
  * and admin HTTP controllers.
  */
 const userRepository = new UserRepository();
-const getUsersUseCase = new GetUsersUseCase(userRepository);
+const getUsersUseCase = new GetUsersUseCase(
+  userRepository,
+  communityModerationRepository
+);
 const updateUserStatusUseCase = new UpdateUserStatusUseCase(
   userRepository,
   walletRepository,
@@ -177,13 +195,24 @@ const updateAdminWalletStatusUseCase = new UpdateAdminWalletStatusUseCase(
   walletRepository,
   notificationService
 );
+const getAdminCurrencyRateUseCase = new GetAdminCurrencyRateUseCase(
+  virtualCurrencyRateRepository,
+  virtualCurrencyRateService
+);
+const updateAdminCurrencyRateUseCase = new UpdateAdminCurrencyRateUseCase(
+  virtualCurrencyRateRepository,
+  virtualCurrencyRateService,
+  notificationService
+);
 
 export const adminFundsController = new AdminFundsController(
   getAdminFundsMetricsUseCase,
   getAdminPaymentOrdersUseCase,
   reconcileAdminPaymentOrderUseCase,
   getAdminWalletsUseCase,
-  updateAdminWalletStatusUseCase
+  updateAdminWalletStatusUseCase,
+  getAdminCurrencyRateUseCase,
+  updateAdminCurrencyRateUseCase
 );
 
 const adminDashboardQueryRepository = new AdminDashboardQueryRepository();
@@ -202,4 +231,14 @@ export const adminSupportController = new AdminSupportController(
   replyToAdminTicketUseCase,
   updateAdminTicketStatusUseCase,
   getUploadSignatureUseCase
+);
+
+export const adminCommunityController = new AdminCommunityController(
+  createCommunityChannelUseCase,
+  updateCommunityChannelUseCase,
+  pinCommunityMessageUseCase,
+  deleteCommunityMessageUseCase,
+  moderateCommunityUserUseCase,
+  getCommunityReportsUseCase,
+  reviewCommunityReportUseCase
 );

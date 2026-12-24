@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { PaymentStatus } from "../../../domain/entities/PaymentOrder";
+import {
+  MAX_RATE_CHANGE_REASON_LENGTH,
+  MAX_VIRTUAL_CURRENCY_RATE,
+  MIN_VIRTUAL_CURRENCY_RATE,
+} from "../../../domain/entities/wallet/VirtualCurrencyRate";
 
 /**
  * Request validation schemas for administrative platform revenue, payment reconciliation,
@@ -33,4 +38,31 @@ export const updateWalletStatusParamsSchema = z.object({
 
 export const updateWalletStatusBodySchema = z.object({
   status: z.enum(["ACTIVE", "FROZEN"]),
+});
+
+export const getAdminCurrencyRateQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const updateAdminCurrencyRateBodySchema = z.object({
+  rate: z.coerce
+    .number()
+    .finite("Rate must be a valid number")
+    .min(
+      MIN_VIRTUAL_CURRENCY_RATE,
+      `Rate must be at least ${MIN_VIRTUAL_CURRENCY_RATE}`
+    )
+    .max(
+      MAX_VIRTUAL_CURRENCY_RATE,
+      `Rate cannot exceed ${MAX_VIRTUAL_CURRENCY_RATE}`
+    ),
+  reason: z
+    .string()
+    .trim()
+    .max(
+      MAX_RATE_CHANGE_REASON_LENGTH,
+      `Reason cannot exceed ${MAX_RATE_CHANGE_REASON_LENGTH} characters`
+    )
+    .optional(),
 });

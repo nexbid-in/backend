@@ -42,6 +42,7 @@ export const ApiRoutes = {
     RECONCILE_PAYMENT: "/funds/payments/:paymentOrderId/reconcile",
     FUNDS_WALLETS: "/funds/wallets",
     UPDATE_WALLET_STATUS: "/funds/wallets/:userId/status",
+    FUNDS_CURRENCY_RATE: "/funds/currency-rate",
     BROADCAST_NOTIFICATION: "/notifications/broadcast",
     TICKETS: "/tickets",
     TICKET_METRICS: "/tickets/metrics",
@@ -49,6 +50,13 @@ export const ApiRoutes = {
     TICKET_DETAILS: "/tickets/:id",
     TICKET_MESSAGES: "/tickets/:id/messages",
     TICKET_STATUS: "/tickets/:id/status",
+    COMMUNITY_CHANNELS: "/community/channels",
+    COMMUNITY_CHANNEL_ITEM: "/community/channels/:channelId",
+    COMMUNITY_MESSAGE_PIN: "/community/messages/:messageId/pin",
+    COMMUNITY_MESSAGE_DELETE: "/community/messages/:messageId",
+    COMMUNITY_USER_MODERATION: "/community/users/:userId/moderation",
+    COMMUNITY_REPORTS: "/community/reports",
+    COMMUNITY_REPORT_REVIEW: "/community/reports/:reportId",
   },
 
   WALLET: {
@@ -125,5 +133,24 @@ export const ApiRoutes = {
     ITEM: "/:id",
     MESSAGES: "/:id/messages",
     CLOSE: "/:id/close",
+  },
+
+  COMMUNITY: {
+    BASE: "/community",
+    UPLOAD_SIGNATURE: "/upload-signature",
+    CHANNELS: "/channels",
+    CHANNEL_JOIN: "/channels/:channelId/join",
+    CHANNEL_LEAVE: "/channels/:channelId/leave",
+    CHANNEL_MESSAGES: "/channels/:channelId/messages",
+    CHANNEL_READ: "/channels/:channelId/read",
+    MESSAGE_ITEM: "/messages/:messageId",
+    MESSAGE_REACTIONS: "/messages/:messageId/reactions",
+    MESSAGE_REPORT: "/messages/:messageId/report",
+  },
+
+  ALERTS: {
+    BASE: "/alerts",
+    ROOT: "/",
+    ITEM: "/:alertId",
   },
 } as const;

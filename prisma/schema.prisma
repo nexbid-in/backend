@@ -46,8 +46,17 @@ model User {
   journalTags        JournalTag[]
   notifications      Notification[]
   notificationReads  NotificationRead[]
-  supportTickets     SupportTicket[]
-  ticketMessages     TicketMessage[]
+  supportTickets            SupportTicket[]
+  ticketMessages            TicketMessage[]
+  communityMessages         CommunityMessage[]
+  communityReactions        CommunityMessageReaction[]
+  communityReadStates       CommunityChannelReadState[]
+  communityModeration       CommunityUserModeration?
+  communityReportsFiled     CommunityMessageReport[]
+  communityChannelMembers   CommunityChannelMember[]
+  priceAlerts               PriceAlert[]
+  currencyRateConfigsUpdated VirtualCurrencyConfig[]      @relation("CurrencyRateConfigUpdatedBy")
+  currencyRateHistories      VirtualCurrencyRateHistory[] @relation("CurrencyRateHistoryUpdatedBy")
 }
 
 // =============================================================
@@ -168,6 +177,7 @@ model Stock {
   orders         Order[]
   positions      Position[]
   trades         Trade[]
+  priceAlerts    PriceAlert[]
 
   @@index([symbol])
   @@index([name])
@@ -435,6 +445,8 @@ enum NotificationType {
   TICKET_CREATED
   TICKET_REPLIED
   TICKET_STATUS_CHANGED
+  PRICE_ALERT_TRIGGERED
+  CURRENCY_RATE_UPDATED
 }
 
 enum NotificationSeverity {
@@ -560,6 +572,229 @@ model TicketMessage {
   createdAt      DateTime         @default(now())
 
   @@index([ticketId, createdAt(sort: Asc)])
+}
+
+// =============================================================
+// 14. COMMUNITY CHAT & MODERATION
+// =============================================================
+
+enum CommunityChannelType {
+  PUBLIC
+  ANNOUNCEMENT
+}
+
+enum CommunityMessageType {
+  TEXT
+  SYSTEM
+}
+
+enum CommunityReportReason {
+  SPAM
+  ABUSE
+  SCAM_OR_PUMP
+  FINANCIAL_ADVICE_SPAM
+  OTHER
+}
+
+enum CommunityReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+model CommunityChannel {
+  id            String               @id @default(uuid())
+  slug          String               @unique
+  name          String
+  description   String
+  type          CommunityChannelType @default(PUBLIC)
+  isArchived    Boolean              @default(false)
+  sortOrder     Int                  @default(0)
+  lastMessageAt DateTime?
+
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  messages      CommunityMessage[]
+  readStates    CommunityChannelReadState[]
+  members       CommunityChannelMember[]
+
+  @@index([isArchived, sortOrder])
+}
+
+model CommunityChannelMember {
+  id        String           @id @default(uuid())
+  channelId String
+  channel   CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime         @default(now())
+
+  @@unique([channelId, userId])
+  @@index([userId])
+  @@index([channelId])
+}
+
+model CommunityMessage {
+  id               String               @id @default(uuid())
+  channelId        String
+  channel          CommunityChannel     @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  senderId         String
+  sender           User                 @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  parentMessageId  String?
+  parentMessage    CommunityMessage?    @relation("CommunityMessageReplies", fields: [parentMessageId], references: [id], onDelete: SetNull)
+  replies          CommunityMessage[]   @relation("CommunityMessageReplies")
+
+  type             CommunityMessageType @default(TEXT)
+  body             String
+  attachmentUrls   String[]             @default([])
+  isPinned         Boolean              @default(false)
+  editedAt         DateTime?
+  deletedAt        DateTime?
+  deletedById      String?
+
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  reactions        CommunityMessageReaction[]
+  reports          CommunityMessageReport[]
+
+  @@index([channelId, createdAt(sort: Desc)])
+  @@index([senderId, createdAt(sort: Desc)])
+  @@index([channelId, isPinned])
+}
+
+model CommunityMessageReaction {
+  id        String           @id @default(uuid())
+  messageId String
+  message   CommunityMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+
+  createdAt DateTime         @default(now())
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+}
+
+model CommunityChannelReadState {
+  id                String           @id @default(uuid())
+  channelId         String
+  channel           CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt        DateTime         @default(now())
+  lastReadMessageId String?
+
+  @@unique([channelId, userId])
+  @@index([userId])
+}
+
+model CommunityUserModeration {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isMuted       Boolean  @default(false)
+  mutedUntil    DateTime?
+  isBanned      Boolean  @default(false)
+  reason        String?
+  moderatedById String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CommunityMessageReport {
+  id             String                @id @default(uuid())
+  messageId      String
+  message        CommunityMessage      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reporterId     String
+  reporter       User                  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason         CommunityReportReason
+  details        String?
+  status         CommunityReportStatus @default(PENDING)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  resolutionNote String?
+
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([messageId, reporterId])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+// =============================================================
+// 15. PRICE ALERTS & REAL-TIME TRIGGERS
+// =============================================================
+
+enum PriceAlertCondition {
+  ABOVE
+  BELOW
+  CROSSING
+}
+
+enum PriceAlertStatus {
+  ACTIVE
+  TRIGGERED
+  DISABLED
+}
+
+model PriceAlert {
+  id                String              @id @default(uuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockId           String?
+  stock             Stock?              @relation(fields: [stockId], references: [id], onDelete: SetNull)
+
+  symbol            String
+  exchange          String              @default("NSE")
+  condition         PriceAlertCondition
+  targetPrice       Decimal             @db.Decimal(15, 2)
+  note              String?
+  status            PriceAlertStatus    @default(ACTIVE)
+
+  lastObservedPrice Decimal?            @db.Decimal(15, 2)
+  triggeredPrice    Decimal?            @db.Decimal(15, 2)
+  triggeredAt       DateTime?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, status])
+  @@index([symbol, status])
+  @@index([status])
+}
+
+// =============================================================
+// 16. PLATFORM ECONOMY CONFIGURATION & RATE HISTORY
+// =============================================================
+
+model VirtualCurrencyConfig {
+  id          String   @id @default(uuid())
+  key         String   @unique @default("DEFAULT")
+  rate        Decimal  @db.Decimal(10, 2)
+  updatedById String?
+  updatedBy   User?    @relation("CurrencyRateConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model VirtualCurrencyRateHistory {
+  id           String   @id @default(uuid())
+  previousRate Decimal  @db.Decimal(10, 2)
+  newRate      Decimal  @db.Decimal(10, 2)
+  reason       String?
+  updatedById  String?
+  updatedBy    User?    @relation("CurrencyRateHistoryUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
 }
 
 

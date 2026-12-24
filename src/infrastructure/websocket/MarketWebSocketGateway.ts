@@ -47,7 +47,8 @@ export class MarketWebSocketGateway {
     private readonly _quoteReader: IMarketQuoteReader,
     private readonly _symbolRegistry: IMarketSymbolRegistry,
     private readonly _statusBroadcaster?: InstrumentStatusBroadcaster,
-    private readonly _symbolAliases: SymbolAliasLookup = buildSymbolAliasLookup()
+    private readonly _symbolAliases: SymbolAliasLookup = buildSymbolAliasLookup(),
+    private readonly _shouldRetainSymbol?: (symbol: string) => boolean
   ) {
     this.wss = new WebSocketServer({ noServer: true });
     this.initialize();
@@ -238,6 +239,11 @@ export class MarketWebSocketGateway {
     const timer = setTimeout(() => {
       const current = this.symbolSubscribers.get(cleanSym);
       if (!current || current.size === 0) {
+        if (this._shouldRetainSymbol?.(cleanSym)) {
+          this.symbolSubscribers.delete(cleanSym);
+          this.brokerUnsubscribeTimers.delete(cleanSym);
+          return;
+        }
         logger.info({ cleanSym }, logMessage);
         void this._marketStream.unsubscribe([cleanSym]);
         this.symbolSubscribers.delete(cleanSym);

@@ -18,6 +18,9 @@ import { WalletController } from "../../presentation/http/controllers/wallet/Wal
 
 import { WalletTopupSettlementService } from "../../application/services/wallet/WalletTopupSettlementService";
 import { SignupBonusService } from "../../application/services/wallet/SignupBonusService";
+import { VirtualCurrencyRateService } from "../../application/services/wallet/VirtualCurrencyRateService";
+import { RedisCurrencyRateCache } from "../../infrastructure/redis/RedisCurrencyRateCache";
+import { VirtualCurrencyRateRepository } from "../../infrastructure/repositories/wallet/VirtualCurrencyRateRepository";
 import { BusinessIdGenerator } from "../../infrastructure/services/idGenerator/BusinessIdGenerator";
 import { notificationService } from "../notification/container";
 
@@ -30,6 +33,14 @@ import { notificationService } from "../notification/container";
 export const walletRepository = new WalletRepository();
 const walletTransactionRepository = new WalletTransactionRepository();
 export const paymentOrderRepository = new PaymentOrderRepository();
+export const virtualCurrencyRateRepository = new VirtualCurrencyRateRepository();
+const currencyRateCache = new RedisCurrencyRateCache();
+export const virtualCurrencyRateService = new VirtualCurrencyRateService(
+  virtualCurrencyRateRepository,
+  currencyRateCache,
+  env.VIRTUAL_CURRENCY_RATE,
+  logger
+);
 const userRepository = new UserRepository();
 const idGenerator = new BusinessIdGenerator();
 export const paymentGatewayService = new RazorpayService(
@@ -51,7 +62,7 @@ export const signupBonusService = new SignupBonusService(
 const getWalletOverviewUseCase = new GetWalletOverviewUseCase(
   walletRepository,
   userRepository,
-  env.VIRTUAL_CURRENCY_RATE
+  virtualCurrencyRateService
 );
 
 const getWalletStatementUseCase = new GetWalletStatementUseCase(
@@ -65,7 +76,7 @@ const createTopupOrderUseCase = new CreateTopupOrderUseCase(
   paymentOrderRepository,
   paymentGatewayService,
   idGenerator,
-  env.VIRTUAL_CURRENCY_RATE
+  virtualCurrencyRateService
 );
 
 const verifyTopupPaymentUseCase = new VerifyTopupPaymentUseCase(

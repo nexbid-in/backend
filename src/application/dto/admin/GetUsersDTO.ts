@@ -1,3 +1,5 @@
+import { CommunityUserModerationStatusDTO } from "../community/CommunityDTOs";
+
 export type GetUsersQueryDTO = {
     page: number;
     limit: number;
@@ -14,6 +16,7 @@ export type AdminUserListItemDTO = {
     isBlocked: boolean;
     createdAt: Date;
     lastActiveAt: Date | null;
+    communityModeration?: CommunityUserModerationStatusDTO;
 }
 
 export type PaginatedUsersResponseDTO = {

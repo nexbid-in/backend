@@ -8,6 +8,7 @@ import { IWalletRepository } from "../../../domain/repositories/wallet/IWalletRe
 import { IPaymentOrderRepository } from "../../../domain/repositories/payment/IPaymentOrderRepository";
 import { IPaymentGatewayService } from "../../interface/services/IPaymentGatewayService";
 import { IIdGenerator } from "../../interface/services/IIdGenerator";
+import { IVirtualCurrencyRateService } from "../../interface/services/IVirtualCurrencyRateService";
 import { PaymentOrder, PaymentStatus } from "../../../domain/entities/PaymentOrder";
 import { AppError } from "../../../shared/errors/AppError";
 import { ErrorCodes } from "../../../shared/errors/ErrorCodes";
@@ -27,7 +28,7 @@ export class CreateTopupOrderUseCase implements ICreateTopupOrderUseCase {
     private readonly _paymentOrderRepo: IPaymentOrderRepository,
     private readonly _paymentGateway: IPaymentGatewayService,
     private readonly _idGenerator: IIdGenerator,
-    private readonly _virtualCurrencyRate: number = 10
+    private readonly _rateService: IVirtualCurrencyRateService
   ) {}
 
   async execute(data: CreateTopupOrderRequestDTO): Promise<CreateTopupOrderResponseDTO> {
@@ -45,7 +46,10 @@ export class CreateTopupOrderUseCase implements ICreateTopupOrderUseCase {
       throw new AppError(ErrorCodes.WALLET_FROZEN);
     }
 
-    const virtualAmount = data.realAmount * this._virtualCurrencyRate;
+    const virtualCurrencyRate = await this._rateService.getCurrentRate();
+    const virtualAmount = Number(
+      (data.realAmount * virtualCurrencyRate).toFixed(2)
+    );
     const internalOrderId = this._idGenerator.generate("TOP");
 
     const amountInPaise = Math.round(data.realAmount * 100);

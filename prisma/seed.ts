@@ -29,6 +29,40 @@ async function main() {
     console.log('Email: admin@nexbid.com');
     console.log('Password: Admin@123');
   }
+
+  const defaultChannels = [
+    {
+      slug: 'general',
+      name: 'General',
+      description: 'Open discussion for NexBid traders, platform questions, and market chatter.',
+      type: 'PUBLIC' as const,
+      sortOrder: 1,
+    },
+    {
+      slug: 'market-discussion',
+      name: 'Market Discussion',
+      description: 'Live market commentary on NIFTY, BANKNIFTY, indices, and sector trends.',
+      type: 'PUBLIC' as const,
+      sortOrder: 2,
+    },
+    {
+      slug: 'announcements',
+      name: 'Announcements',
+      description: 'Official NexBid platform updates, maintenance notices, and community guidelines.',
+      type: 'ANNOUNCEMENT' as const,
+      sortOrder: 0,
+    },
+  ];
+
+  for (const channel of defaultChannels) {
+    await prisma.communityChannel.upsert({
+      where: { slug: channel.slug },
+      update: {},
+      create: channel,
+    });
+  }
+
+  console.log('✅ Default community channels ensured!');
 }
 
 main()

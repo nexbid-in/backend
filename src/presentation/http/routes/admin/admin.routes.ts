@@ -6,6 +6,7 @@ import {
   adminFundsController,
   adminDashboardController,
   adminSupportController,
+  adminCommunityController,
 } from "../../../../di/admin/container";
 import { requireRole } from "../../middlewares/roleMiddleware";
 import { authMiddleware } from "../../../../di/auth/container";
@@ -144,6 +145,20 @@ router.patch(
 );
 
 router.get(
+  ApiRoutes.ADMIN.FUNDS_CURRENCY_RATE,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.getCurrencyRate.bind(adminFundsController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.FUNDS_CURRENCY_RATE,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.updateCurrencyRate.bind(adminFundsController)
+);
+
+router.get(
   ApiRoutes.ADMIN.BROADCAST_NOTIFICATION,
   authMiddleware,
   requireRole(["ADMIN"]),
@@ -197,6 +212,55 @@ router.patch(
   authMiddleware,
   requireRole(["ADMIN"]),
   adminSupportController.updateTicketStatus.bind(adminSupportController)
+);
+
+router.post(
+  ApiRoutes.ADMIN.COMMUNITY_CHANNELS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.createChannel.bind(adminCommunityController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.COMMUNITY_CHANNEL_ITEM,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.updateChannel.bind(adminCommunityController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.COMMUNITY_MESSAGE_PIN,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.pinMessage.bind(adminCommunityController)
+);
+
+router.delete(
+  ApiRoutes.ADMIN.COMMUNITY_MESSAGE_DELETE,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.deleteMessage.bind(adminCommunityController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.COMMUNITY_USER_MODERATION,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.moderateUser.bind(adminCommunityController)
+);
+
+router.get(
+  ApiRoutes.ADMIN.COMMUNITY_REPORTS,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.getReports.bind(adminCommunityController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.COMMUNITY_REPORT_REVIEW,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminCommunityController.reviewReport.bind(adminCommunityController)
 );
 
 export default router;
