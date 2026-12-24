@@ -145,6 +145,20 @@ router.patch(
 );
 
 router.get(
+  ApiRoutes.ADMIN.FUNDS_CURRENCY_RATE,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.getCurrencyRate.bind(adminFundsController)
+);
+
+router.patch(
+  ApiRoutes.ADMIN.FUNDS_CURRENCY_RATE,
+  authMiddleware,
+  requireRole(["ADMIN"]),
+  adminFundsController.updateCurrencyRate.bind(adminFundsController)
+);
+
+router.get(
   ApiRoutes.ADMIN.BROADCAST_NOTIFICATION,
   authMiddleware,
   requireRole(["ADMIN"]),

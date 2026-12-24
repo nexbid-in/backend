@@ -105,6 +105,9 @@ export const ErrorCodes = {
 
   PRICE_ALERT_NOT_FOUND: "PRICE_ALERT_NOT_FOUND",
   PRICE_ALERT_LIMIT_EXCEEDED: "PRICE_ALERT_LIMIT_EXCEEDED",
+
+  INVALID_CURRENCY_RATE: "INVALID_CURRENCY_RATE",
+  CURRENCY_RATE_UNCHANGED: "CURRENCY_RATE_UNCHANGED",
 } as const;
 
 export type ErrorCodes = (typeof ErrorCodes)[keyof typeof ErrorCodes];

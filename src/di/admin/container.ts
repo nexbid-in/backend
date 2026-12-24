@@ -64,9 +64,13 @@ import { getUploadSignatureUseCase } from "../user/container";
 import {
   paymentGatewayService,
   paymentOrderRepository,
+  virtualCurrencyRateRepository,
+  virtualCurrencyRateService,
   walletRepository,
   walletTopupSettlementService,
 } from "../wallet/container";
+import { GetAdminCurrencyRateUseCase } from "../../application/use-cases/admin/GetAdminCurrencyRateUseCase";
+import { UpdateAdminCurrencyRateUseCase } from "../../application/use-cases/admin/UpdateAdminCurrencyRateUseCase";
 import { env } from "../../infrastructure/config/env";
 import { logger } from "../../infrastructure/logging/logger";
 import { notificationService } from "../notification/container";
@@ -191,13 +195,24 @@ const updateAdminWalletStatusUseCase = new UpdateAdminWalletStatusUseCase(
   walletRepository,
   notificationService
 );
+const getAdminCurrencyRateUseCase = new GetAdminCurrencyRateUseCase(
+  virtualCurrencyRateRepository,
+  virtualCurrencyRateService
+);
+const updateAdminCurrencyRateUseCase = new UpdateAdminCurrencyRateUseCase(
+  virtualCurrencyRateRepository,
+  virtualCurrencyRateService,
+  notificationService
+);
 
 export const adminFundsController = new AdminFundsController(
   getAdminFundsMetricsUseCase,
   getAdminPaymentOrdersUseCase,
   reconcileAdminPaymentOrderUseCase,
   getAdminWalletsUseCase,
-  updateAdminWalletStatusUseCase
+  updateAdminWalletStatusUseCase,
+  getAdminCurrencyRateUseCase,
+  updateAdminCurrencyRateUseCase
 );
 
 const adminDashboardQueryRepository = new AdminDashboardQueryRepository();

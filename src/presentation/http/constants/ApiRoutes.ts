@@ -42,6 +42,7 @@ export const ApiRoutes = {
     RECONCILE_PAYMENT: "/funds/payments/:paymentOrderId/reconcile",
     FUNDS_WALLETS: "/funds/wallets",
     UPDATE_WALLET_STATUS: "/funds/wallets/:userId/status",
+    FUNDS_CURRENCY_RATE: "/funds/currency-rate",
     BROADCAST_NOTIFICATION: "/notifications/broadcast",
     TICKETS: "/tickets",
     TICKET_METRICS: "/tickets/metrics",

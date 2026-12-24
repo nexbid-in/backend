@@ -433,5 +433,15 @@ export const HttpErrorMap: Record<
     status: HttpStatus.BAD_REQUEST,
     message: ErrorMessages.PRICE_ALERT_LIMIT_EXCEEDED,
   },
+
+  [ErrorCodes.INVALID_CURRENCY_RATE]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.INVALID_CURRENCY_RATE,
+  },
+
+  [ErrorCodes.CURRENCY_RATE_UNCHANGED]: {
+    status: HttpStatus.BAD_REQUEST,
+    message: ErrorMessages.CURRENCY_RATE_UNCHANGED,
+  },
 };
 

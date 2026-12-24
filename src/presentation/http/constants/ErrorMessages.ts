@@ -98,4 +98,7 @@ export const ErrorMessages = {
 
   PRICE_ALERT_NOT_FOUND: "Price alert not found.",
   PRICE_ALERT_LIMIT_EXCEEDED: "Active price alert limit reached. Maximum 50 active alerts allowed per user.",
+
+  INVALID_CURRENCY_RATE: "Virtual currency rate must be between 1 and 10,000.",
+  CURRENCY_RATE_UNCHANGED: "New virtual currency rate must differ from the current rate.",
 } as const;

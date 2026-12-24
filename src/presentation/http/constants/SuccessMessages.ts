@@ -37,6 +37,8 @@ export const SuccessMessages = {
   ADMIN_PAYMENT_RECONCILED: "Payment order reconciliation processed",
   ADMIN_WALLETS_RETRIEVED: "User wallets retrieved successfully",
   ADMIN_WALLET_STATUS_UPDATED: "Wallet status updated successfully",
+  ADMIN_CURRENCY_RATE_RETRIEVED: "Virtual currency rate retrieved successfully",
+  ADMIN_CURRENCY_RATE_UPDATED: "Virtual currency rate updated successfully",
   WATCHLIST_RETRIEVED: "Watchlist retrieved successfully",
   WATCHLIST_ITEM_ADDED: "Stock added to watchlist successfully",
   WATCHLIST_ITEM_REMOVED: "Stock removed from watchlist successfully",

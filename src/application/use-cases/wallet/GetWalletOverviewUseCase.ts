@@ -6,13 +6,14 @@ import {
   GetWalletOverviewRequestDTO,
   GetWalletOverviewResponseDTO,
 } from "../../dto/wallet/GetWalletOverviewDTO";
+import { IVirtualCurrencyRateService } from "../../interface/services/IVirtualCurrencyRateService";
 import { IGetWalletOverviewUseCase } from "../../interface/use-cases/wallet/IGetWalletOverviewUseCase";
 
 export class GetWalletOverviewUseCase implements IGetWalletOverviewUseCase {
   constructor(
     private readonly _walletRepo: IWalletRepository,
     private readonly _userRepo: IUserRepository,
-    private readonly _virtualCurrencyRate: number = 10
+    private readonly _rateService: IVirtualCurrencyRateService
   ) {}
 
   async execute(data: GetWalletOverviewRequestDTO): Promise<GetWalletOverviewResponseDTO> {
@@ -26,7 +27,10 @@ export class GetWalletOverviewUseCase implements IGetWalletOverviewUseCase {
       throw new AppError(ErrorCodes.ACCOUNT_BLOCKED);
     }
 
-    const wallet = await this._walletRepo.findOrCreateByUserId(data.userId);
+    const [wallet, rate] = await Promise.all([
+      this._walletRepo.findOrCreateByUserId(data.userId),
+      this._rateService.getCurrentRate(),
+    ]);
 
     return {
       balance: wallet.balance.toNumber(),
@@ -37,8 +41,8 @@ export class GetWalletOverviewUseCase implements IGetWalletOverviewUseCase {
       tradingStatus: wallet.status,
       exchangeRate: {
         real: 1,
-        virtual: this._virtualCurrencyRate,
-        ratio: this._virtualCurrencyRate,
+        virtual: rate,
+        ratio: rate,
       },
     };
   }
