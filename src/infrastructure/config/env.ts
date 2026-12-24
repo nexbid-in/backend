@@ -8,6 +8,10 @@ const envSchema = z.object({
     PORT: z.string().default("7000").transform(Number),
 
     CLIENT_URL: z.string().url("CLIENT_URL must be a valid URL"),
+    COOKIE_DOMAIN: z
+        .string()
+        .optional()
+        .transform((val) => (val && val.trim() !== "" ? val.trim() : undefined)),
 
     DATABASE_URL: z.string().url(),
 
